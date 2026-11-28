@@ -140,10 +140,6 @@ def extract_rollup_value(prop: dict | None) -> str:
 # دوال التوقيت والديدلاين (توقيت القاهرة)
 # =========================================================
 def parse_deadline_cairo(raw_date: str) -> tuple[datetime, bool]:
-    """
-    تحوّل تاريخ Notion إلى datetime بتوقيت القاهرة.
-    ترجع: (deadline_dt, is_date_only)
-    """
     if "T" in raw_date:
         normalized = raw_date.replace("Z", "+00:00")
         dt = datetime.fromisoformat(normalized)
@@ -234,7 +230,7 @@ def main() -> None:
     today_str = now_cairo.strftime("%Y-%m-%d")
     last_updated_str = now_cairo.strftime("%Y-%m-%d %H:%M (Cairo)")
 
-    # 1. قراءة الفرق (Teams DB) لجلب اسم الفريق والخطة
+    # 1. قراءة الفرق (Teams DB)
     teams_map: dict[str, dict[str, str]] = {}
     for page in query_notion_database(teams_db_id):
         props = page["properties"]
@@ -351,28 +347,31 @@ def main() -> None:
             }
         )
 
-    # حفظ data.json بنفس الهيكل والمفاتيح المطلوبة
     output_payload = widget_records[0] if len(widget_records) == 1 else widget_records
     OUTPUT_JSON_PATH.write_text(
         json.dumps(output_payload, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
 
-    # 6. بناء وإرسال التقرير اليومي المختصر عبر Telegram للكوتش فقط
-    not_solved_lines: list[str] = []
+    # 6. بناء وإرسال التقرير اليومي المدمج عبر Telegram للكوتش فقط
+    solved_lines: list[str] = []
+    excused_lines: list[str] = []
+    missed_lines: list[str] = []
     due_soon_lines: list[str] = []
     overdue_lines: list[str] = []
 
     for member in members_by_id.values():
         safe_name = html.escape(member["name"] or "بدون اسم")
         safe_team = html.escape(member["team"] or "غير محدد")
+        label = f"<b>{safe_name}</b> ({safe_team} | 🔥 {member['streak']})"
 
-        if not member["solved_today"]:
-            if today_str in member["excused_dates"]:
-                excuse_txt = html.escape(member["excuse_reason_today"] or "عذر مسجل بدون تفاصيل")
-            else:
-                excuse_txt = "لا يوجد عذر"
-            not_solved_lines.append(f"• <b>{safe_name}</b> ({safe_team}) — {excuse_txt}")
+        if member["solved_today"]:
+            solved_lines.append(f"✅ {label}")
+        elif today_str in member["excused_dates"]:
+            excuse_txt = html.escape(member["excuse_reason_today"] or "بدون سبب")
+            excused_lines.append(f"🟡 {label} — <i>{excuse_txt}</i>")
+        else:
+            missed_lines.append(f"❌ {label} — لا يوجد عذر")
 
         for t_meta in member["tasks_meta"]:
             safe_task = html.escape(t_meta["name"] or "مهمة بدون اسم")
@@ -391,8 +390,14 @@ def main() -> None:
         f"📊 <b>تقرير ECPC 2027 اليومي — {today_str}</b>",
         f"🕒 توقيت القاهرة: {now_cairo.strftime('%H:%M')}",
         "",
-        f"❌ <b>لم يحلّوا اليوم ({len(not_solved_lines)}):</b>",
-        *(not_solved_lines or ["ممتاز! الجميع حلّ اليوم."]),
+        f"✅ <b>حلّوا اليوم ({len(solved_lines)}):</b>",
+        *(solved_lines or ["لا يوجد."]),
+        "",
+        f"🟡 <b>أعذار اليوم ({len(excused_lines)}):</b>",
+        *(excused_lines or ["لا يوجد."]),
+        "",
+        f"❌ <b>لم يحلّوا بدون عذر ({len(missed_lines)}):</b>",
+        *(missed_lines or ["ممتاز! الكل ملتزم."]),
         "",
         f"⏳ <b>مهام متبقي عليها 24 ساعة أو أقل ({len(due_soon_lines)}):</b>",
         *(due_soon_lines or ["لا يوجد."]),
