@@ -1,0 +1,58 @@
+name: ECPC 2027 Daily Sync & Report
+
+on:
+  schedule:
+    # تحديث صامت كل 4 ساعات لتحديث الـ Widget و Notion بدون إرسال رسالة Telegram
+    - cron: "0 6,10,14,18 * * *"
+    # التشغيل الليلي الرئيسي: الساعة 11:50 مساءً بتوقيت القاهرة (21:50 UTC شتاءً) مع إرسال تقرير Telegram
+    - cron: "50 21 * * *"
+  workflow_dispatch:
+    inputs:
+      send_report:
+        description: "إرسال تقرير Telegram الآن؟"
+        required: true
+        default: "true"
+        type: choice
+        options:
+          - "true"
+          - "false"
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run ECPC 2027 Sync Script
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          TEAMS_DB_ID: ${{ secrets.TEAMS_DB_ID }}
+          MEMBERS_DB_ID: ${{ secrets.MEMBERS_DB_ID }}
+          TASKS_DB_ID: ${{ secrets.TASKS_DB_ID }}
+          EXCUSES_DB_ID: ${{ secrets.EXCUSES_DB_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          WIDGET_BASE_URL: ${{ secrets.WIDGET_BASE_URL }}
+          SEND_TELEGRAM_REPORT: ${{ github.event_name == 'workflow_dispatch' && inputs.send_report || (github.event.schedule == '50 21 * * *' && 'true' || 'false') }}
+        run: python sync_system.py
+
+      - name: Commit and push updated widget data
+        run: |
+          git config user.name "ECPC-2027-Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/
+          git diff --staged --quiet || git commit -m "chore: update trainee widget data"
+          git push
