@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ECPC 2027 | لوحة المتدرب</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-navy: #070d19;
+      --card-navy: #0f172a;
+      --card-border: #1e293b;
+      --cyan-primary: #06b6d4;
+      --cyan-glow: #22d3ee;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --warning: #f59e0b;
+      --warning-bg: rgba(245, 158, 11, 0.14);
+      --info: #38bdf8;
+      --info-bg: rgba(56, 189, 248, 0.14);
+      --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-navy);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 20px 14px 40px;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .profile-card {
+      background: linear-gradient(145deg, #111c33 0%, var(--card-navy) 100%);
+      border: 1px solid var(--card-border);
+      border-top: 3px solid var(--cyan-primary);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .profile-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .trainee-name {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .trainee-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .meta-badge {
+      background: rgba(6, 182, 212, 0.12);
+      color: var(--cyan-glow);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .handle-badge {
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text-muted);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      direction: ltr;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .stat-box {
+      background: rgba(7, 13, 25, 0.65);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .stat-value.streak {
+      color: var(--warning);
+    }
+
+    .section {
+      margin-bottom: 26px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .count-pill {
+      background: var(--card-border);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .task-card {
+      background: var(--card-navy);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .task-card:hover {
+      border-color: var(--cyan-primary);
+      transform: translateY(-1px);
+    }
+
+    .task-card.overdue {
+      border-right: 4px solid var(--danger);
+    }
+
+    .task-card.upnext {
+      border-right: 4px solid var(--cyan-primary);
+    }
+
+    .task-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .task-name {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .badges-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .badge-category {
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .priority-urgent {
+      background: var(--danger-bg);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .priority-important {
+      background: var(--warning-bg);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .priority-maybe {
+      background: var(--info-bg);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .task-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(30, 41, 59, 0.7);
+    }
+
+    .deadline-text {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      direction: ltr;
+    }
+
+    .deadline-text.is-overdue {
+      color: #fca5a5;
+    }
+
+    .btn-open {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--cyan-primary);
+      color: #042f2e;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 7px 16px;
+      border-radius: 10px;
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-open:hover {
+      background: var(--cyan-glow);
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.4);
+    }
+
+    .btn-open.disabled {
+      background: #334155;
+      color: #94a3b8;
+      pointer-events: none;
+    }
+
+    .empty-state {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px dashed var(--card-border);
+      border-radius: 12px;
+      padding: 18px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .error-box {
+      background: var(--danger-bg);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      border-radius: 14px;
+      padding: 24px;
+      text-align: center;
+      margin-top: 40px;
+    }
+
+    .error-box h2 {
+      color: #fca5a5;
+      margin-bottom: 8px;
+      font-size: 1.2rem;
+    }
+
+    .excuse-wrapper {
+      margin-top: 30px;
+      text-align: center;
+    }
+
+    .btn-excuse {
+      display: inline-block;
+      width: 100%;
+      background: transparent;
+      color: #fca5a5;
+      border: 1.5px solid rgba(239, 68, 68, 0.55);
+      border-radius: 12px;
+      padding: 13px 18px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.95rem;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn-excuse:hover {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+    }
+
+    .last-updated {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 480px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+      .task-footer {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .btn-open {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="app">
+    <div class="empty-state">جاري تحميل بيانات المتدرب...</div>
+  </div>
+
+  <script>
+    const EXCUSE_FORM_URL = "https://tidal-xylophone-3f9.notion.site/4269f76abfb38071bc80f2d4c78f92a1?pvs=105";
+
+    function getCairoTodayISO() {
+      const formatter = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Africa/Cairo",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      });
+      return formatter.format(new Date());
+    }
+
+    function getPriorityClass(priority) {
+      const p = (priority || "").trim().toLowerCase();
+      if (p === "urgent") return "priority-urgent";
+      if (p === "important") return "priority-important";
+      return "priority-maybe";
+    }
+
+    function escapeHTML(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function renderTaskCard(task, isOverdue) {
+      const priorityClass = getPriorityClass(task.priority);
+      const hasUrl = task.url && task.url.trim() !== "";
+      const buttonHTML = hasUrl
+        ? `<a href="${escapeHTML(task.url)}" target="_blank" rel="noopener noreferrer" class="btn-open">ابدأ الآن / شاهد</a>`
+        : `<span class="btn-open disabled">لا يوجد رابط</span>`;
+
+      return `
+        <article class="task-card ${isOverdue ? "overdue" : "upnext"}">
+          <div class="task-header">
+            <h3 class="task-name">${escapeHTML(task.name)}</h3>
+          </div>
+          <div class="badges-row">
+            <span class="badge badge-category">${escapeHTML(task.category || "عام")}</span>
+            <span class="badge ${priorityClass}">${escapeHTML(task.priority || "Maybe Useful")}</span>
+          </div>
+          <div class="task-footer">
+            <span class="deadline-text ${isOverdue ? "is-overdue" : ""}">
+              📅 Deadline: ${escapeHTML(task.deadline)}
+            </span>
+            ${buttonHTML}
+          </div>
+        </article>
+      `;
+    }
+
+    function renderError(title, message) {
+      document.getElementById("app").innerHTML = `
+        <div class="error-box">
+          <h2>${escapeHTML(title)}</h2>
+          <p>${escapeHTML(message)}</p>
+        </div>
+      `;
+    }
+
+    async function initWidget() {
+      const params = new URLSearchParams(window.location.search);
+      const rawId = params.get("id");
+
+      if (!rawId || !/^[a-zA-Z0-9_-]+$/.test(rawId.trim())) {
+        renderError(
+          "الرابط غير مكتمل",
+          "تأكد من فتح الرابط الخاص بك كاملاً كما أرسله لك الكوتش."
+        );
+        return;
+      }
+
+      const traineeId = rawId.trim();
+
+      try {
+        const response = await fetch(`data/${traineeId}.json?t=${Date.now()}`, {
+          cache: "no-store"
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const member = await response.json();
+        const todayCairo = getCairoTodayISO();
+
+        const pendingWithDeadline = (member.tasks || []).filter(
+          (t) => !t.check && t.deadline && t.deadline.trim() !== ""
+        );
+
+        const overdueTasks = pendingWithDeadline
+          .filter((t) => t.deadline.slice(0, 10) < todayCairo)
+          .sort((a, b) => a.deadline.localeCompare(b.deadline));
+
+        const upNextTasks = pendingWithDeadline
+          .filter((t) => t.deadline.slice(0, 10) >= todayCairo)
+          .sort((a, b) => a.deadline.localeCompare(b.deadline));
+
+        const solvedIcon = member.solved_today ? "✅ تم الحل" : "❌ لم يُحل بعد";
+        const lastUpdatedText = member.last_updated
+          ? `آخر تحديث للبيانات: ${escapeHTML(member.last_updated)}`
+          : "";
+
+        document.title = `${member.name} | ECPC 2027`;
+
+        document.getElementById("app").innerHTML = `
+          <header class="profile-card">
+            <div class="profile-top">
+              <div>
+                <h1 class="trainee-name">${escapeHTML(member.name)}</h1>
+                <div class="trainee-meta">
+                  <span class="meta-badge">الفريق: ${escapeHTML(member.team || "غير محدد")}</span>
+                  <span class="meta-badge">الخطة: ${escapeHTML(member.plan || "غير محدد")}</span>
+                  <span class="meta-badge handle-badge">@${escapeHTML(member.handle || "")}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="stats-grid">
+              <div class="stat-box">
+                <span class="stat-label">حالة الحل اليوم</span>
+                <span class="stat-value">${solvedIcon}</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">الاستمرارية (Streak)</span>
+                <span class="stat-value streak">🔥 ${Number(member.streak || 0)} يوم</span>
+              </div>
+            </div>
+          </header>
+
+          <section class="section">
+            <div class="section-header">
+              <h2 class="section-title">🔴 متأخرات (Overdue)</h2>
+              <span class="count-pill">${overdueTasks.length}</span>
+            </div>
+            <div class="task-list">
+              ${
+                overdueTasks.length > 0
+                  ? overdueTasks.map((t) => renderTaskCard(t, true)).join("")
+                  : `<div class="empty-state">ممتاز! لا توجد مهام متأخرة حالياً.</div>`
+              }
+            </div>
+          </section>
+
+          <section class="section">
+            <div class="section-header">
+              <h2 class="section-title">🔥 الديدلاين القادم (Up Next)</h2>
+              <span class="count-pill">${upNextTasks.length}</span>
+            </div>
+            <div class="task-list">
+              ${
+                upNextTasks.length > 0
+                  ? upNextTasks.map((t) => renderTaskCard(t, false)).join("")
+                  : `<div class="empty-state">لا توجد مهام قادمة بديدلاين محدد حالياً.</div>`
+              }
+            </div>
+          </section>
+
+          <div class="excuse-wrapper">
+            <a href="${escapeHTML(EXCUSE_FORM_URL)}" target="_blank" rel="noopener noreferrer" class="btn-excuse">
+              لم أتمكن من الحل اليوم - تسجيل عذر
+            </a>
+          </div>
+
+          ${lastUpdatedText ? `<p class="last-updated">${lastUpdatedText}</p>` : ""}
+        `;
+      } catch (err) {
+        renderError(
+          "تعذر تحميل البيانات",
+          "تأكد من صحة الرابط أو تواصل مع الكوتش."
+        );
+      }
+    }
+
+    initWidget();
+  </script>
+</body>
+</html>

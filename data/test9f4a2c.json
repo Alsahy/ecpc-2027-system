@@ -1,0 +1,27 @@
+{
+  "last_updated": "2026-11-28 21:30 (Cairo)",
+  "name": "عبد الرحمن شريف",
+  "handle": "Body_sh",
+  "team": "Tanta_Knights",
+  "plan": "RTD",
+  "solved_today": true,
+  "streak": 14,
+  "tasks": [
+    {
+      "name": "Binary Search on Answer - Practice Sheet",
+      "category": "Topics",
+      "priority": "Urgent",
+      "deadline": "2026-11-24",
+      "url": "https://codeforces.com/edu/course/2/lesson/6",
+      "check": false
+    },
+    {
+      "name": "Graph Traversal (DFS & BFS) - Core Problems",
+      "category": "Topics",
+      "priority": "Urgent",
+      "deadline": "2026-12-02",
+      "url": "https://cses.fi/problemset/",
+      "check": false
+    }
+  ]
+}
