@@ -1,21 +1,10 @@
-name: ECPC 2027 Daily Sync & Report
+name: ECPC 2027 Daily Sync
 
 on:
   schedule:
-    # تحديث صامت كل 4 ساعات لتحديث الـ Widget و Notion بدون إرسال رسالة Telegram
-    - cron: "0 6,10,14,18 * * *"
-    # التشغيل الليلي الرئيسي: الساعة 11:50 مساءً بتوقيت القاهرة (21:50 UTC شتاءً) مع إرسال تقرير Telegram
-    - cron: "50 21 * * *"
+    # يعمل يومياً الساعة 11:00 مساءً بتوقيت القاهرة (21:00 UTC)
+    - cron: "0 21 * * *"
   workflow_dispatch:
-    inputs:
-      send_report:
-        description: "إرسال تقرير Telegram الآن؟"
-        required: true
-        default: "true"
-        type: choice
-        options:
-          - "true"
-          - "false"
 
 permissions:
   contents: write
@@ -36,23 +25,21 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Run ECPC 2027 Sync Script
+      - name: Run automation script
         env:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
-          TEAMS_DB_ID: ${{ secrets.TEAMS_DB_ID }}
-          MEMBERS_DB_ID: ${{ secrets.MEMBERS_DB_ID }}
-          TASKS_DB_ID: ${{ secrets.TASKS_DB_ID }}
-          EXCUSES_DB_ID: ${{ secrets.EXCUSES_DB_ID }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          WIDGET_BASE_URL: ${{ secrets.WIDGET_BASE_URL }}
-          SEND_TELEGRAM_REPORT: ${{ github.event_name == 'workflow_dispatch' && inputs.send_report || (github.event.schedule == '50 21 * * *' && 'true' || 'false') }}
-        run: python sync_system.py
+        run: python automation.py
 
-      - name: Commit and push updated widget data
+      - name: Commit and push updated data.json
         run: |
-          git config user.name "ECPC-2027-Bot"
-          git config user.email "bot@users.noreply.github.com"
-          git add data/
-          git diff --staged --quiet || git commit -m "chore: update trainee widget data"
-          git push
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data.json
+          if git diff --cached --quiet; then
+            echo "No changes to data.json"
+          else
+            git commit -m "chore: update data.json"
+            git push
+          fi
