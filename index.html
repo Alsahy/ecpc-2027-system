@@ -46,6 +46,47 @@
       margin: 0 auto;
     }
 
+    .compact-controls {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    #trainee-filter {
+      flex: 1;
+      background: var(--card-navy);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      color: var(--text-main);
+      font-size: 0.85rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    #trainee-filter:focus {
+      border-color: var(--cyan-primary);
+    }
+
+    #compact-btn {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: var(--text-muted);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    #compact-btn:hover {
+      border-color: var(--cyan-primary);
+      color: var(--cyan-glow);
+    }
+
     .profile-card {
       background: linear-gradient(145deg, #111c33 0%, var(--card-navy) 100%);
       border: 1px solid var(--card-border);
@@ -170,7 +211,7 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
-      transition: border-color 0.2s ease, transform 0.15s ease;
+      transition: border-color 0.2s ease, transform 0.15s ease, opacity 0.2s ease;
     }
 
     .task-card:hover {
@@ -186,11 +227,38 @@
       border-right: 4px solid var(--cyan-primary);
     }
 
+    .task-card.is-done {
+      opacity: 0.55;
+      border-right-color: var(--success);
+    }
+
+    .task-card.is-done .task-name {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
     .task-header {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 10px;
+    }
+
+    .task-check-wrap {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .task-checkbox {
+      width: 20px;
+      height: 20px;
+      margin-top: 4px;
+      accent-color: var(--cyan-primary);
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
     .task-name {
@@ -301,7 +369,7 @@
       border-radius: 14px;
       padding: 24px;
       text-align: center;
-      margin-top: 40px;
+      margin-top: 20px;
     }
 
     .error-box h2 {
@@ -341,6 +409,114 @@
       color: var(--text-muted);
     }
 
+    /* الوضع المدمج (Compact Mode) */
+    body.compact-mode {
+      padding: 8px;
+    }
+
+    body.compact-mode .container {
+      max-width: 340px;
+      margin: 0 auto;
+    }
+
+    body.compact-mode .profile-card {
+      padding: 12px;
+      margin-bottom: 12px;
+      border-radius: 12px;
+    }
+
+    body.compact-mode .profile-top {
+      margin-bottom: 10px;
+    }
+
+    body.compact-mode .trainee-name {
+      font-size: 1.05rem;
+    }
+
+    body.compact-mode .trainee-meta {
+      gap: 4px;
+    }
+
+    body.compact-mode .meta-badge {
+      font-size: 0.72rem;
+      padding: 1px 7px;
+    }
+
+    body.compact-mode .stats-grid {
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+
+    body.compact-mode .stat-box {
+      padding: 6px 10px;
+    }
+
+    body.compact-mode .stat-label {
+      font-size: 0.76rem;
+    }
+
+    body.compact-mode .stat-value {
+      font-size: 0.95rem;
+    }
+
+    body.compact-mode .section {
+      margin-bottom: 16px;
+    }
+
+    body.compact-mode .section-header {
+      margin-bottom: 8px;
+    }
+
+    body.compact-mode .section-title {
+      font-size: 0.92rem;
+    }
+
+    body.compact-mode .task-list {
+      gap: 8px;
+    }
+
+    body.compact-mode .task-card {
+      padding: 10px;
+      gap: 8px;
+      border-radius: 10px;
+    }
+
+    body.compact-mode .task-name {
+      font-size: 0.88rem;
+    }
+
+    body.compact-mode .badges-row {
+      gap: 4px;
+    }
+
+    body.compact-mode .badge {
+      font-size: 0.68rem;
+      padding: 2px 6px;
+    }
+
+    body.compact-mode .task-footer {
+      padding-top: 6px;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: space-between;
+    }
+
+    body.compact-mode .deadline-text {
+      font-size: 0.74rem;
+    }
+
+    body.compact-mode .btn-open {
+      width: auto !important;
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 7px;
+    }
+
+    body.compact-mode .btn-excuse {
+      padding: 9px;
+      font-size: 0.82rem;
+    }
+
     @media (max-width: 480px) {
       .stats-grid {
         grid-template-columns: 1fr;
@@ -356,12 +532,29 @@
   </style>
 </head>
 <body>
-  <div class="container" id="app">
-    <div class="empty-state">جاري تحميل بيانات المتدرب...</div>
+  <div class="container">
+    <div class="compact-controls">
+      <input
+        type="text"
+        id="trainee-filter"
+        placeholder="بحث باسم المتدرب أو الهاندل..."
+        oninput="filterTrainee()"
+      />
+      <button type="button" onclick="toggleCompactMode()" id="compact-btn" title="تبديل العرض المدمج">
+        📱 مدمج
+      </button>
+    </div>
+
+    <div id="app">
+      <div class="empty-state">جاري تحميل بيانات المتدرب...</div>
+    </div>
   </div>
 
   <script>
     const EXCUSE_FORM_URL = "https://tidal-xylophone-3f9.notion.site/4269f76abfb38071bc80f2d4c78f92a1?pvs=105";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwtMEc8AQDnPaRQ9oZjSfox21hHAmBDdmiHw1MzGLpBXixWl_2juxLQgZ-T0p7uCOoj/exec";
+
+    let cachedPayload = null;
 
     function getCairoTodayISO() {
       const formatter = new Intl.DateTimeFormat("en-CA", {
@@ -389,6 +582,49 @@
         .replace(/'/g, "&#039;");
     }
 
+    function applyCompactPreference() {
+      const saved = localStorage.getItem("ecpc_compact_mode") === "true";
+      document.body.classList.toggle("compact-mode", saved);
+      const btn = document.getElementById("compact-btn");
+      if (btn) {
+        btn.textContent = saved ? "📺 طبيعي" : "📱 مدمج";
+        btn.style.borderColor = saved ? "var(--cyan-primary)" : "";
+      }
+    }
+
+    function toggleCompactMode() {
+      const isCompact = document.body.classList.toggle("compact-mode");
+      localStorage.setItem("ecpc_compact_mode", isCompact);
+      applyCompactPreference();
+    }
+
+    async function toggleTask(pageId, checkboxEl) {
+      if (!pageId) {
+        checkboxEl.checked = !checkboxEl.checked;
+        alert("معرّف المهمة غير موجود. تأكد من إضافة id للمهام في automation.py.");
+        return;
+      }
+
+      const card = checkboxEl.closest(".task-card");
+      checkboxEl.disabled = true;
+
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ page_id: pageId, checked: checkboxEl.checked })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "Update failed");
+        if (card) card.classList.toggle("is-done", checkboxEl.checked);
+      } catch (err) {
+        checkboxEl.checked = !checkboxEl.checked;
+        alert("حدث خطأ أثناء الحفظ، حاول مرة أخرى.");
+      } finally {
+        checkboxEl.disabled = false;
+      }
+    }
+
     function renderTaskCard(task, isOverdue) {
       const priorityClass = getPriorityClass(task.priority);
       const hasUrl = task.url && task.url.trim() !== "";
@@ -397,9 +633,17 @@
         : `<span class="btn-open disabled">لا يوجد رابط</span>`;
 
       return `
-        <article class="task-card ${isOverdue ? "overdue" : "upnext"}">
+        <article class="task-card ${isOverdue ? "overdue" : "upnext"} ${task.check ? "is-done" : ""}">
           <div class="task-header">
-            <h3 class="task-name">${escapeHTML(task.name)}</h3>
+            <label class="task-check-wrap">
+              <input
+                type="checkbox"
+                class="task-checkbox"
+                ${task.check ? "checked" : ""}
+                onchange="toggleTask('${escapeHTML(task.id || "")}', this)"
+              />
+              <h3 class="task-name">${escapeHTML(task.name)}</h3>
+            </label>
           </div>
           <div class="badges-row">
             <span class="badge badge-category">${escapeHTML(task.category || "عام")}</span>
@@ -424,22 +668,162 @@
       `;
     }
 
-    async function initWidget() {
-      const params = new URLSearchParams(window.location.search);
-      const rawId = params.get("id");
+    function renderMember(member) {
+      const todayCairo = getCairoTodayISO();
 
-      if (!rawId || !/^[a-zA-Z0-9_-]+$/.test(rawId.trim())) {
+      const pendingWithDeadline = (member.tasks || []).filter(
+        (t) => !t.check && t.deadline && t.deadline.trim() !== ""
+      );
+
+      const overdueTasks = pendingWithDeadline
+        .filter((t) => t.deadline.slice(0, 10) < todayCairo)
+        .sort((a, b) => a.deadline.localeCompare(b.deadline));
+
+      const upNextTasks = pendingWithDeadline
+        .filter((t) => t.deadline.slice(0, 10) >= todayCairo)
+        .sort((a, b) => a.deadline.localeCompare(b.deadline));
+
+      const solvedIcon = member.solved_today ? "✅ تم الحل" : "❌ لم يُحل بعد";
+      const lastUpdatedText = member.last_updated
+        ? `آخر تحديث للبيانات: ${escapeHTML(member.last_updated)}`
+        : "";
+
+      document.title = `${member.name} | ECPC 2027`;
+
+      document.getElementById("app").innerHTML = `
+        <header class="profile-card">
+          <div class="profile-top">
+            <div>
+              <h1 class="trainee-name">${escapeHTML(member.name)}</h1>
+              <div class="trainee-meta">
+                <span class="meta-badge">الفريق: ${escapeHTML(member.team || "غير محدد")}</span>
+                <span class="meta-badge">الخطة: ${escapeHTML(member.plan || "غير محدد")}</span>
+                <span class="meta-badge handle-badge">@${escapeHTML(member.handle || "")}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <span class="stat-label">حالة الحل اليوم</span>
+              <span class="stat-value">${solvedIcon}</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">الاستمرارية (Streak)</span>
+              <span class="stat-value streak">🔥 ${Number(member.streak || 0)} يوم</span>
+            </div>
+          </div>
+        </header>
+
+        <section class="section">
+          <div class="section-header">
+            <h2 class="section-title">🔴 متأخرات (Overdue)</h2>
+            <span class="count-pill">${overdueTasks.length}</span>
+          </div>
+          <div class="task-list">
+            ${
+              overdueTasks.length > 0
+                ? overdueTasks.map((t) => renderTaskCard(t, true)).join("")
+                : `<div class="empty-state">ممتاز! لا توجد مهام متأخرة حالياً.</div>`
+            }
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-header">
+            <h2 class="section-title">🔥 الديدلاين القادم (Up Next)</h2>
+            <span class="count-pill">${upNextTasks.length}</span>
+          </div>
+          <div class="task-list">
+            ${
+              upNextTasks.length > 0
+                ? upNextTasks.map((t) => renderTaskCard(t, false)).join("")
+                : `<div class="empty-state">لا توجد مهام قادمة بديدلاين محدد حالياً.</div>`
+            }
+          </div>
+        </section>
+
+        <div class="excuse-wrapper">
+          <a href="${escapeHTML(EXCUSE_FORM_URL)}" target="_blank" rel="noopener noreferrer" class="btn-excuse">
+            لم أتمكن من الحل اليوم - تسجيل عذر
+          </a>
+        </div>
+
+        ${lastUpdatedText ? `<p class="last-updated">${lastUpdatedText}</p>` : ""}
+      `;
+    }
+
+    function resolveAndRender(queryKey) {
+      if (!cachedPayload) return;
+
+      if (!Array.isArray(cachedPayload)) {
+        renderMember(cachedPayload);
+        return;
+      }
+
+      if (cachedPayload.length === 1 && !queryKey) {
+        renderMember(cachedPayload[0]);
+        return;
+      }
+
+      const q = (queryKey || "").trim().toLowerCase();
+      if (!q) {
         renderError(
-          "الرابط غير مكتمل",
-          "تأكد من فتح الرابط الخاص بك كاملاً كما أرسله لك الكوتش."
+          "اختر المتدرب",
+          "اكتب اسمك أو الهاندل في خانة البحث بالأعلى، أو افتح الرابط المخصص لك (?handle=YourHandle)."
         );
         return;
       }
 
-      const traineeId = rawId.trim();
+      const member =
+        cachedPayload.find(
+          (m) =>
+            (m.handle || "").trim().toLowerCase() === q ||
+            (m.name || "").trim().toLowerCase() === q
+        ) ||
+        cachedPayload.find(
+          (m) =>
+            (m.handle || "").trim().toLowerCase().includes(q) ||
+            (m.name || "").trim().toLowerCase().includes(q)
+        );
+
+      if (!member) {
+        renderError(
+          "المتدرب غير موجود",
+          "تأكد من صحة الاسم أو الهاندل وحاول مرة أخرى."
+        );
+        return;
+      }
+
+      renderMember(member);
+    }
+
+    function filterTrainee() {
+      const query = document.getElementById("trainee-filter").value.trim();
+      const url = new URL(window.location.href);
+
+      if (query) {
+        url.searchParams.set("handle", query);
+      } else {
+        url.searchParams.delete("handle");
+        url.searchParams.delete("id");
+      }
+
+      window.history.replaceState({}, "", url);
+      resolveAndRender(query);
+    }
+
+    async function initWidget() {
+      applyCompactPreference();
+
+      const params = new URLSearchParams(window.location.search);
+      const initialQuery = (params.get("handle") || params.get("id") || "").trim();
+      if (initialQuery) {
+        document.getElementById("trainee-filter").value = initialQuery;
+      }
 
       try {
-        const response = await fetch(`data/${traineeId}.json?t=${Date.now()}`, {
+        const response = await fetch(`data.json?t=${Date.now()}`, {
           cache: "no-store"
         });
 
@@ -447,93 +831,12 @@
           throw new Error(`HTTP ${response.status}`);
         }
 
-        const member = await response.json();
-        const todayCairo = getCairoTodayISO();
-
-        const pendingWithDeadline = (member.tasks || []).filter(
-          (t) => !t.check && t.deadline && t.deadline.trim() !== ""
-        );
-
-        const overdueTasks = pendingWithDeadline
-          .filter((t) => t.deadline.slice(0, 10) < todayCairo)
-          .sort((a, b) => a.deadline.localeCompare(b.deadline));
-
-        const upNextTasks = pendingWithDeadline
-          .filter((t) => t.deadline.slice(0, 10) >= todayCairo)
-          .sort((a, b) => a.deadline.localeCompare(b.deadline));
-
-        const solvedIcon = member.solved_today ? "✅ تم الحل" : "❌ لم يُحل بعد";
-        const lastUpdatedText = member.last_updated
-          ? `آخر تحديث للبيانات: ${escapeHTML(member.last_updated)}`
-          : "";
-
-        document.title = `${member.name} | ECPC 2027`;
-
-        document.getElementById("app").innerHTML = `
-          <header class="profile-card">
-            <div class="profile-top">
-              <div>
-                <h1 class="trainee-name">${escapeHTML(member.name)}</h1>
-                <div class="trainee-meta">
-                  <span class="meta-badge">الفريق: ${escapeHTML(member.team || "غير محدد")}</span>
-                  <span class="meta-badge">الخطة: ${escapeHTML(member.plan || "غير محدد")}</span>
-                  <span class="meta-badge handle-badge">@${escapeHTML(member.handle || "")}</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="stats-grid">
-              <div class="stat-box">
-                <span class="stat-label">حالة الحل اليوم</span>
-                <span class="stat-value">${solvedIcon}</span>
-              </div>
-              <div class="stat-box">
-                <span class="stat-label">الاستمرارية (Streak)</span>
-                <span class="stat-value streak">🔥 ${Number(member.streak || 0)} يوم</span>
-              </div>
-            </div>
-          </header>
-
-          <section class="section">
-            <div class="section-header">
-              <h2 class="section-title">🔴 متأخرات (Overdue)</h2>
-              <span class="count-pill">${overdueTasks.length}</span>
-            </div>
-            <div class="task-list">
-              ${
-                overdueTasks.length > 0
-                  ? overdueTasks.map((t) => renderTaskCard(t, true)).join("")
-                  : `<div class="empty-state">ممتاز! لا توجد مهام متأخرة حالياً.</div>`
-              }
-            </div>
-          </section>
-
-          <section class="section">
-            <div class="section-header">
-              <h2 class="section-title">🔥 الديدلاين القادم (Up Next)</h2>
-              <span class="count-pill">${upNextTasks.length}</span>
-            </div>
-            <div class="task-list">
-              ${
-                upNextTasks.length > 0
-                  ? upNextTasks.map((t) => renderTaskCard(t, false)).join("")
-                  : `<div class="empty-state">لا توجد مهام قادمة بديدلاين محدد حالياً.</div>`
-              }
-            </div>
-          </section>
-
-          <div class="excuse-wrapper">
-            <a href="${escapeHTML(EXCUSE_FORM_URL)}" target="_blank" rel="noopener noreferrer" class="btn-excuse">
-              لم أتمكن من الحل اليوم - تسجيل عذر
-            </a>
-          </div>
-
-          ${lastUpdatedText ? `<p class="last-updated">${lastUpdatedText}</p>` : ""}
-        `;
+        cachedPayload = await response.json();
+        resolveAndRender(initialQuery);
       } catch (err) {
         renderError(
           "تعذر تحميل البيانات",
-          "تأكد من صحة الرابط أو تواصل مع الكوتش."
+          "تأكد من تشغيل الـ Workflow وتوفر ملف data.json ثم أعد المحاولة."
         );
       }
     }

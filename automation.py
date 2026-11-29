@@ -292,6 +292,7 @@ def main() -> None:
         deadline_dt, _ = parse_deadline_cairo(raw_deadline)
 
         task_obj = {
+			"id": page["id"],
             "name": extract_title(props.get("Task Name")),
             "category": extract_rollup_value(props.get("Category")),
             "url": extract_rollup_value(props.get("URL")),
