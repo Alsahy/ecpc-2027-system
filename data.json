@@ -1,8 +1,8 @@
 [
   {
-    "last_updated": "2026-11-29 16:39 (Cairo)",
+    "last_updated": "2026-11-29 21:50 (Cairo)",
     "name": "Mohammad Elsamdony",
-    "handle": "",
+    "handle": "Elsamadony",
     "team": "Samadony",
     "plan": "RTHF",
     "solved_today": false,
@@ -10,7 +10,7 @@
     "tasks": []
   },
   {
-    "last_updated": "2026-11-29 16:39 (Cairo)",
+    "last_updated": "2026-11-29 21:50 (Cairo)",
     "name": "Malak Karam",
     "handle": "elbaharmalak27",
     "team": "Malak",
@@ -20,7 +20,7 @@
     "tasks": []
   },
   {
-    "last_updated": "2026-11-29 16:39 (Cairo)",
+    "last_updated": "2026-11-29 21:50 (Cairo)",
     "name": "Hassan Mohammad",
     "handle": "naruto_z_z",
     "team": "Hassan",
@@ -30,13 +30,13 @@
     "tasks": []
   },
   {
-    "last_updated": "2026-11-29 16:39 (Cairo)",
+    "last_updated": "2026-11-29 21:50 (Cairo)",
     "name": "Mennah Ragab",
     "handle": "mennah9agab",
     "team": "team_a",
     "plan": "RTP",
-    "solved_today": false,
-    "streak": 0,
+    "solved_today": true,
+    "streak": 1,
     "tasks": [
       {
         "id": "4279f76a-bfb3-8011-b8b4-cfec02dc6008",
@@ -68,7 +68,7 @@
     ]
   },
   {
-    "last_updated": "2026-11-29 16:39 (Cairo)",
+    "last_updated": "2026-11-29 21:50 (Cairo)",
     "name": "Maryam Ehab",
     "handle": "BAMBY_313",
     "team": "team_a",
@@ -106,7 +106,7 @@
     ]
   },
   {
-    "last_updated": "2026-11-29 16:39 (Cairo)",
+    "last_updated": "2026-11-29 21:50 (Cairo)",
     "name": "Haidy Mohammad",
     "handle": "Haidy_147",
     "team": "team1",
@@ -144,13 +144,13 @@
     ]
   },
   {
-    "last_updated": "2026-11-29 16:39 (Cairo)",
+    "last_updated": "2026-11-29 21:50 (Cairo)",
     "name": "Alaa Hany",
     "handle": "AlaaHany41",
     "team": "team1",
     "plan": "RTP",
-    "solved_today": false,
-    "streak": 3,
+    "solved_today": true,
+    "streak": 4,
     "tasks": [
       {
         "id": "4279f76a-bfb3-800a-b314-e96d9a660d70",
@@ -182,7 +182,7 @@
     ]
   },
   {
-    "last_updated": "2026-11-29 16:39 (Cairo)",
+    "last_updated": "2026-11-29 21:50 (Cairo)",
     "name": "Asmaa Mohammad",
     "handle": "_1242007",
     "team": "team_alpha",
@@ -220,7 +220,7 @@
     ]
   },
   {
-    "last_updated": "2026-11-29 16:39 (Cairo)",
+    "last_updated": "2026-11-29 21:50 (Cairo)",
     "name": "Abd-Alrahman Saber",
     "handle": "Body_sh",
     "team": "team_alpha",
@@ -258,7 +258,7 @@
     ]
   },
   {
-    "last_updated": "2026-11-29 16:39 (Cairo)",
+    "last_updated": "2026-11-29 21:50 (Cairo)",
     "name": "Enaam Hatem",
     "handle": "Enaam_",
     "team": "team_alpha",
