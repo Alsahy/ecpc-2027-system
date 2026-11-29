@@ -1,0 +1,52 @@
+name: Generate Team PDF Reports
+
+on:
+  workflow_dispatch:
+    inputs:
+      start_date:
+        description: "تاريخ البداية (YYYY-MM-DD)"
+        required: true
+        type: string
+      end_date:
+        description: "تاريخ النهاية (YYYY-MM-DD)"
+        required: true
+        type: string
+      team_name:
+        description: "اسم فريق محدد (اتركه فارغاً لتوليد تقارير كل الفرق)"
+        required: false
+        default: ""
+        type: string
+
+jobs:
+  build_and_send_reports:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install WeasyPrint system dependencies & Arabic fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libpango-1.0-0 libpangoft2-1.0-0 libcairo2 fonts-hosny-amiri fonts-noto-core
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python packages
+        run: pip install requests tzdata matplotlib weasyprint
+
+      - name: Generate and send PDF reports to Coach Telegram
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ -n "${{ github.event.inputs.team_name }}" ]; then
+            python generate_report.py --team "${{ github.event.inputs.team_name }}" --start "${{ github.event.inputs.start_date }}" --end "${{ github.event.inputs.end_date }}" --send-telegram
+          else
+            python generate_report.py --all --start "${{ github.event.inputs.start_date }}" --end "${{ github.event.inputs.end_date }}" --send-telegram
+          fi
