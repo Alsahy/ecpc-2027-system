@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ECPC 2027 | لوحة متابعة الكوتش</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-navy: #070d19;
+      --card-navy: #0f172a;
+      --subcard-navy: #0b1222;
+      --card-border: #1e293b;
+      --cyan-primary: #06b6d4;
+      --cyan-glow: #22d3ee;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --warning: #f59e0b;
+      --warning-bg: rgba(245, 158, 11, 0.14);
+      --info: #38bdf8;
+      --info-bg: rgba(56, 189, 248, 0.14);
+      --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-navy);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 20px 18px 40px;
+      line-height: 1.55;
+    }
+
+    .page-wrap {
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    /* الهيدر العلوي */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .brand-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .brand-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .summary-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .summary-pill {
+      background: var(--card-navy);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .summary-pill span.num {
+      color: var(--cyan-glow);
+      font-size: 1rem;
+    }
+
+    .summary-pill.danger span.num {
+      color: #fca5a5;
+    }
+
+    /* شريط الفلاتر والبحث */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 22px;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+      background: var(--card-navy);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 9px 14px;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--cyan-primary);
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      background: var(--card-navy);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--cyan-primary);
+      color: var(--text-main);
+    }
+
+    .filter-btn.active {
+      background: rgba(6, 182, 212, 0.16);
+      border-color: var(--cyan-primary);
+      color: var(--cyan-glow);
+    }
+
+    /* شبكة الفرق (Gallery View) */
+    .teams-gallery {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 22px;
+    }
+
+    .team-card {
+      background: linear-gradient(160deg, #111c33 0%, var(--card-navy) 100%);
+      border: 1px solid var(--card-border);
+      border-top: 3px solid var(--cyan-primary);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
+    }
+
+    .team-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .team-title-wrap {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .team-name {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .plan-badge {
+      background: rgba(6, 182, 212, 0.14);
+      color: var(--cyan-glow);
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .team-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .team-stat-chip {
+      background: rgba(7, 13, 25, 0.7);
+      border: 1px solid var(--card-border);
+      padding: 4px 10px;
+      border-radius: 8px;
+      color: var(--text-muted);
+    }
+
+    .team-stat-chip.ok {
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .team-stat-chip.warn {
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    /* شبكة الأعضاء داخل الفريق (3 أعضاء في الصف) */
+    .members-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .member-card {
+      background: var(--subcard-navy);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.2s ease;
+    }
+
+    .member-card:hover {
+      border-color: rgba(6, 182, 212, 0.45);
+    }
+
+    .member-card.has-overdue {
+      border-top: 2px solid var(--danger);
+    }
+
+    .member-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .member-name {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .member-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 3px;
+      font-size: 0.76rem;
+    }
+
+    .member-link {
+      color: var(--cyan-glow);
+      text-decoration: none;
+      direction: ltr;
+    }
+
+    .member-link:hover {
+      text-decoration: underline;
+    }
+
+    .widget-link {
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+
+    .widget-link:hover {
+      color: var(--text-main);
+    }
+
+    .member-kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .kpi-box {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--card-border);
+      border-radius: 9px;
+      padding: 6px 8px;
+      text-align: center;
+    }
+
+    .kpi-label {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    .kpi-val {
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    .kpi-val.streak {
+      color: var(--warning);
+    }
+
+    .kpi-val.overdue {
+      color: #fca5a5;
+    }
+
+    /* قائمة مهام العضو */
+    .tasks-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .tasks-box-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .task-item {
+      background: var(--card-navy);
+      border: 1px solid var(--card-border);
+      border-right: 3px solid var(--cyan-primary);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: opacity 0.2s ease;
+    }
+
+    .task-item.overdue {
+      border-right-color: var(--danger);
+      background: rgba(239, 68, 68, 0.05);
+    }
+
+    .task-item.is-done {
+      opacity: 0.5;
+      border-right-color: var(--success);
+    }
+
+    .task-item.is-done .task-title-link {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .task-row-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .task-checkbox {
+      width: 16px;
+      height: 16px;
+      margin-top: 3px;
+      accent-color: var(--cyan-primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .task-title-link {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-main);
+      text-decoration: none;
+      word-break: break-word;
+      flex: 1;
+    }
+
+    a.task-title-link:hover {
+      color: var(--cyan-glow);
+    }
+
+    .task-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.72rem;
+    }
+
+    .mini-badges {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .mini-badge {
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .badge-cat {
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+    }
+
+    .priority-urgent {
+      background: var(--danger-bg);
+      color: #fca5a5;
+    }
+
+    .priority-important {
+      background: var(--warning-bg);
+      color: #fcd34d;
+    }
+
+    .priority-maybe {
+      background: var(--info-bg);
+      color: #7dd3fc;
+    }
+
+    .deadline-tag {
+      color: var(--text-muted);
+      direction: ltr;
+      font-weight: 600;
+    }
+
+    .deadline-tag.overdue {
+      color: #fca5a5;
+    }
+
+    .empty-tasks {
+      border: 1px dashed var(--card-border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    .state-box {
+      background: var(--card-navy);
+      border: 1px dashed var(--card-border);
+      border-radius: 14px;
+      padding: 28px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 1024px) {
+      .members-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      .members-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <header class="top-bar">
+      <div>
+        <h1 class="brand-title">ECPC 2027 | لوحة متابعة الكوتش</h1>
+        <p class="brand-sub" id="last-updated-bar">جاري تحميل البيانات...</p>
+      </div>
+      <div class="summary-pills" id="summary-pills"></div>
+    </header>
+
+    <div class="controls-bar">
+      <input
+        type="text"
+        id="search-input"
+        class="search-input"
+        placeholder="ابحث باسم الفريق، المتدرب، الهاندل، أو مهمة..."
+        oninput="renderGallery()"
+      />
+      <div class="filter-group">
+        <button type="button" class="filter-btn active" data-filter="all" onclick="setFilter('all', this)">الكل</button>
+        <button type="button" class="filter-btn" data-filter="unsolved" onclick="setFilter('unsolved', this)">❌ لم يحل اليوم</button>
+        <button type="button" class="filter-btn" data-filter="overdue" onclick="setFilter('overdue', this)">🔴 لديه متأخرات</button>
+      </div>
+    </div>
+
+    <main id="gallery" class="teams-gallery">
+      <div class="state-box">جاري تحميل بيانات الفرق...</div>
+    </main>
+  </div>
+
+  <script>
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwtMEc8AQDnPaRQ9oZjSfox21hHAmBDdmiHw1MzGLpBXixWl_2juxLQgZ-T0p7uCOoj/exec";
+
+    let allMembers = [];
+    let activeFilter = "all";
+
+    function getCairoTodayISO() {
+      const formatter = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Africa/Cairo",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      });
+      return formatter.format(new Date());
+    }
+
+    function escapeHTML(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function getPriorityClass(priority) {
+      const p = (priority || "").trim().toLowerCase();
+      if (p === "urgent") return "priority-urgent";
+      if (p === "important") return "priority-important";
+      return "priority-maybe";
+    }
+
+    function setFilter(filterKey, btnEl) {
+      activeFilter = filterKey;
+      document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      renderGallery();
+    }
+
+    async function toggleTask(pageId, checkboxEl) {
+      if (!pageId) {
+        checkboxEl.checked = !checkboxEl.checked;
+        alert("معرّف المهمة غير موجود في data.json.");
+        return;
+      }
+
+      const item = checkboxEl.closest(".task-item");
+      checkboxEl.disabled = true;
+
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ page_id: pageId, checked: checkboxEl.checked })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "Update failed");
+        if (item) item.classList.toggle("is-done", checkboxEl.checked);
+      } catch (err) {
+        checkboxEl.checked = !checkboxEl.checked;
+        alert("تعذر تحديث حالة المهمة في Notion.");
+      } finally {
+        checkboxEl.disabled = false;
+      }
+    }
+
+    function getMemberPendingTasks(member, todayCairo) {
+      const tasks = (member.tasks || []).filter(
+        (t) => !t.check && t.deadline && t.deadline.trim() !== ""
+      );
+      return tasks
+        .map((t) => ({ ...t, isOverdue: t.deadline.slice(0, 10) < todayCairo }))
+        .sort((a, b) => a.deadline.localeCompare(b.deadline));
+    }
+
+    function renderTaskItem(task) {
+      const hasUrl = task.url && task.url.trim() !== "";
+      const titleHTML = hasUrl
+        ? `<a href="${escapeHTML(task.url)}" target="_blank" rel="noopener noreferrer" class="task-title-link">${escapeHTML(task.name)} ↗</a>`
+        : `<span class="task-title-link">${escapeHTML(task.name)}</span>`;
+
+      return `
+        <div class="task-item ${task.isOverdue ? "overdue" : ""} ${task.check ? "is-done" : ""}">
+          <div class="task-row-top">
+            <input
+              type="checkbox"
+              class="task-checkbox"
+              ${task.check ? "checked" : ""}
+              onchange="toggleTask('${escapeHTML(task.id || "")}', this)"
+            />
+            ${titleHTML}
+          </div>
+          <div class="task-meta-row">
+            <div class="mini-badges">
+              <span class="mini-badge badge-cat">${escapeHTML(task.category || "عام")}</span>
+              <span class="mini-badge ${getPriorityClass(task.priority)}">${escapeHTML(task.priority || "Maybe Useful")}</span>
+            </div>
+            <span class="deadline-tag ${task.isOverdue ? "overdue" : ""}">
+              ${task.isOverdue ? "🔴" : "📅"} ${escapeHTML(task.deadline)}
+            </span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMemberCard(member, todayCairo) {
+      const tasks = getMemberPendingTasks(member, todayCairo);
+      const overdueCount = tasks.filter((t) => t.isOverdue).length;
+      const handle = (member.handle || "").trim();
+      const cfUrl = handle ? `https://codeforces.com/profile/${encodeURIComponent(handle)}` : "";
+      const widgetUrl = handle ? `index.html?handle=${encodeURIComponent(handle)}` : "index.html";
+
+      return `
+        <article class="member-card ${overdueCount > 0 ? "has-overdue" : ""}">
+          <div class="member-top">
+            <div>
+              <h3 class="member-name">${escapeHTML(member.name)}</h3>
+              <div class="member-links">
+                ${handle ? `<a href="${cfUrl}" target="_blank" rel="noopener noreferrer" class="member-link">@${escapeHTML(handle)}</a>` : ""}
+                <a href="${widgetUrl}" target="_blank" rel="noopener noreferrer" class="widget-link">• فتح الـ Widget ↗</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="member-kpis">
+            <div class="kpi-box">
+              <span class="kpi-label">اليوم</span>
+              <span class="kpi-val">${member.solved_today ? "✅" : "❌"}</span>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-label">Streak</span>
+              <span class="kpi-val streak">🔥 ${Number(member.streak || 0)}</span>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-label">متأخرات</span>
+              <span class="kpi-val ${overdueCount > 0 ? "overdue" : ""}">${overdueCount}</span>
+            </div>
+          </div>
+
+          <div class="tasks-box">
+            <div class="tasks-box-title">
+              <span>المهام المفتوحة</span>
+              <span>${tasks.length}</span>
+            </div>
+            ${
+              tasks.length > 0
+                ? tasks.map(renderTaskItem).join("")
+                : `<div class="empty-tasks">لا توجد مهام مفتوحة بديدلاين حالياً</div>`
+            }
+          </div>
+        </article>
+      `;
+    }
+
+    function renderSummary(todayCairo) {
+      const teamSet = new Set(allMembers.map((m) => m.team || "بدون فريق"));
+      const solvedCount = allMembers.filter((m) => m.solved_today).length;
+      let totalOverdue = 0;
+
+      allMembers.forEach((m) => {
+        totalOverdue += getMemberPendingTasks(m, todayCairo).filter((t) => t.isOverdue).length;
+      });
+
+      document.getElementById("summary-pills").innerHTML = `
+        <div class="summary-pill">الفرق: <span class="num">${teamSet.size}</span></div>
+        <div class="summary-pill">حلّوا اليوم: <span class="num">${solvedCount} / ${allMembers.length}</span></div>
+        <div class="summary-pill ${totalOverdue > 0 ? "danger" : ""}">متأخرات: <span class="num">${totalOverdue}</span></div>
+      `;
+
+      const lastUpdated = allMembers.find((m) => m.last_updated)?.last_updated;
+      document.getElementById("last-updated-bar").textContent = lastUpdated
+        ? `آخر تحديث للبيانات: ${lastUpdated}`
+        : "عرض حي من data.json";
+    }
+
+    function renderGallery() {
+      const todayCairo = getCairoTodayISO();
+      const query = (document.getElementById("search-input").value || "").trim().toLowerCase();
+
+      const filteredMembers = allMembers.filter((m) => {
+        const tasks = getMemberPendingTasks(m, todayCairo);
+        const hasOverdue = tasks.some((t) => t.isOverdue);
+
+        if (activeFilter === "unsolved" && m.solved_today) return false;
+        if (activeFilter === "overdue" && !hasOverdue) return false;
+
+        if (!query) return true;
+
+        const inMember =
+          (m.name || "").toLowerCase().includes(query) ||
+          (m.handle || "").toLowerCase().includes(query) ||
+          (m.team || "").toLowerCase().includes(query) ||
+          (m.plan || "").toLowerCase().includes(query);
+
+        const inTasks = tasks.some(
+          (t) =>
+            (t.name || "").toLowerCase().includes(query) ||
+            (t.category || "").toLowerCase().includes(query)
+        );
+
+        return inMember || inTasks;
+      });
+
+      const galleryEl = document.getElementById("gallery");
+
+      if (filteredMembers.length === 0) {
+        galleryEl.innerHTML = `<div class="state-box">لا توجد نتائج مطابقة للبحث أو الفلتر الحالي.</div>`;
+        return;
+      }
+
+      // تجميع الأعضاء حسب الفريق
+      const teamsMap = new Map();
+      filteredMembers.forEach((m) => {
+        const teamName = (m.team || "بدون فريق").trim();
+        if (!teamsMap.has(teamName)) {
+          teamsMap.set(teamName, {
+            name: teamName,
+            plan: m.plan || "غير محدد",
+            members: []
+          });
+        }
+        teamsMap.get(teamName).members.push(m);
+      });
+
+      const teamsHTML = Array.from(teamsMap.values())
+        .sort((a, b) => a.name.localeCompare(b.name, "ar"))
+        .map((team) => {
+          const solvedInTeam = team.members.filter((m) => m.solved_today).length;
+          const overdueInTeam = team.members.reduce(
+            (sum, m) => sum + getMemberPendingTasks(m, todayCairo).filter((t) => t.isOverdue).length,
+            0
+          );
+
+          return `
+            <section class="team-card">
+              <div class="team-header">
+                <div class="team-title-wrap">
+                  <h2 class="team-name">${escapeHTML(team.name)}</h2>
+                  <span class="plan-badge">${escapeHTML(team.plan)}</span>
+                </div>
+                <div class="team-stats">
+                  <span class="team-stat-chip ${solvedInTeam === team.members.length ? "ok" : ""}">
+                    حل اليوم: ${solvedInTeam} / ${team.members.length}
+                  </span>
+                  <span class="team-stat-chip ${overdueInTeam > 0 ? "warn" : ""}">
+                    متأخرات: ${overdueInTeam}
+                  </span>
+                </div>
+              </div>
+              <div class="members-grid">
+                ${team.members.map((m) => renderMemberCard(m, todayCairo)).join("")}
+              </div>
+            </section>
+          `;
+        })
+        .join("");
+
+      galleryEl.innerHTML = teamsHTML;
+    }
+
+    async function initCoachDashboard() {
+      try {
+        const res = await fetch(`data.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const payload = await res.json();
+        allMembers = Array.isArray(payload) ? payload : [payload];
+        const todayCairo = getCairoTodayISO();
+        renderSummary(todayCairo);
+        renderGallery();
+      } catch (err) {
+        document.getElementById("gallery").innerHTML = `
+          <div class="state-box">تعذر تحميل data.json. تأكد من تشغيل الـ Workflow ووجود الملف.</div>
+        `;
+      }
+    }
+
+    initCoachDashboard();
+  </script>
+</body>
+</html>
