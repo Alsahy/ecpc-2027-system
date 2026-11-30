@@ -622,20 +622,30 @@
         return;
       }
 
-      const item = checkboxEl.closest(".task-item");
+      const nextChecked = checkboxEl.checked;
       checkboxEl.disabled = true;
 
       try {
         const res = await fetch(APPS_SCRIPT_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ page_id: pageId, checked: checkboxEl.checked })
+          body: JSON.stringify({ page_id: pageId, checked: nextChecked })
         });
         const data = await res.json();
         if (!data.ok) throw new Error(data.error || "Update failed");
-        if (item) item.classList.toggle("is-done", checkboxEl.checked);
+
+        allMembers.forEach((m) => {
+          m.tasks = m.tasks || [];
+          m.completed_tasks = m.completed_tasks || [];
+          const tInOpen = m.tasks.find((t) => String(t.id) === String(pageId));
+          if (tInOpen) tInOpen.check = nextChecked;
+          const tInDone = m.completed_tasks.find((t) => String(t.id) === String(pageId));
+          if (tInDone) tInDone.check = nextChecked;
+        });
+
+        renderGallery();
       } catch (err) {
-        checkboxEl.checked = !checkboxEl.checked;
+        checkboxEl.checked = !nextChecked;
         alert("تعذر تحديث حالة المهمة في Notion.");
       } finally {
         checkboxEl.disabled = false;
