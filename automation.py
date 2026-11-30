@@ -56,6 +56,16 @@ def get_text(prop: dict | None) -> str:
         return (prop.get("url") or "").strip()
     if ptype == "phone_number":
         return (prop.get("phone_number") or "").strip()
+    if ptype == "rollup":
+        rollup = prop.get("rollup") or {}
+        rtype = rollup.get("type")
+        if rtype == "array":
+            for item in rollup.get("array", []):
+                val = get_text(item)
+                if val:
+                    return val
+        elif rtype in ("number", "date"):
+            return str(rollup.get(rtype) or "").strip()
     return ""
 
 
