@@ -1,6 +1,6 @@
 [
   {
-    "last_updated": "2026-11-30 10:19 (Cairo)",
+    "last_updated": "2026-11-30 10:25 (Cairo)",
     "name": "Mohammad Elsamdony",
     "handle": "Elsamadony",
     "team": "Samadony",
@@ -12,7 +12,7 @@
     "completed_tasks": []
   },
   {
-    "last_updated": "2026-11-30 10:19 (Cairo)",
+    "last_updated": "2026-11-30 10:25 (Cairo)",
     "name": "Malak Karam",
     "handle": "elbaharmalak27",
     "team": "Malak",
@@ -24,7 +24,7 @@
     "completed_tasks": []
   },
   {
-    "last_updated": "2026-11-30 10:19 (Cairo)",
+    "last_updated": "2026-11-30 10:25 (Cairo)",
     "name": "Hassan Mohammad",
     "handle": "naruto_z_z",
     "team": "Hassan",
@@ -36,7 +36,7 @@
     "completed_tasks": []
   },
   {
-    "last_updated": "2026-11-30 10:19 (Cairo)",
+    "last_updated": "2026-11-30 10:25 (Cairo)",
     "name": "Mennah Ragab",
     "handle": "mennah9agab",
     "team": "team_a",
@@ -47,7 +47,7 @@
     "tasks": [
       {
         "id": "4279f76a-bfb3-80bb-9c25-d36cf6055c8f",
-        "name": "مهمة بدون اسم",
+        "name": "Number Theory",
         "category": "عام",
         "url": "",
         "priority": "Maybe Useful",
@@ -58,7 +58,7 @@
     "completed_tasks": [
       {
         "id": "4279f76a-bfb3-8011-b8b4-cfec02dc6008",
-        "name": "مهمة بدون اسم",
+        "name": "On Papers Not PC",
         "category": "عام",
         "url": "",
         "priority": "Maybe Useful",
@@ -67,7 +67,7 @@
       },
       {
         "id": "4279f76a-bfb3-8048-bd07-c6b218c794cf",
-        "name": "مهمة بدون اسم",
+        "name": "أهمية دخول الكونتستات",
         "category": "عام",
         "url": "",
         "priority": "Maybe Useful",
@@ -77,7 +77,7 @@
     ]
   },
   {
-    "last_updated": "2026-11-30 10:19 (Cairo)",
+    "last_updated": "2026-11-30 10:25 (Cairo)",
     "name": "Maryam Ehab",
     "handle": "BAMBY_313",
     "team": "team_a",
@@ -88,7 +88,7 @@
     "tasks": [
       {
         "id": "4279f76a-bfb3-80cb-8828-c6d832462599",
-        "name": "مهمة بدون اسم",
+        "name": "Focused vs. Diffused Thinking",
         "category": "عام",
         "url": "",
         "priority": "Maybe Useful",
@@ -97,7 +97,7 @@
       },
       {
         "id": "4279f76a-bfb3-8046-91c0-e15d04a25e9a",
-        "name": "مهمة بدون اسم",
+        "name": "سرعة التعلم في أي شيء",
         "category": "عام",
         "url": "",
         "priority": "Maybe Useful",
@@ -106,7 +106,7 @@
       },
       {
         "id": "4279f76a-bfb3-800a-b195-fe61c7104301",
-        "name": "مهمة بدون اسم",
+        "name": "STLs 2",
         "category": "عام",
         "url": "",
         "priority": "Maybe Useful",
@@ -117,7 +117,7 @@
     "completed_tasks": []
   },
   {
-    "last_updated": "2026-11-30 10:19 (Cairo)",
+    "last_updated": "2026-11-30 10:25 (Cairo)",
     "name": "Haidy Mohammad",
     "handle": "Haidy_147",
     "team": "team1",
@@ -128,7 +128,7 @@
     "tasks": [
       {
         "id": "4279f76a-bfb3-80d3-83fe-d84c58136704",
-        "name": "مهمة بدون اسم",
+        "name": "Focused vs. Diffused Thinking",
         "category": "عام",
         "url": "",
         "priority": "Maybe Useful",
@@ -137,7 +137,7 @@
       },
       {
         "id": "4279f76a-bfb3-8082-9318-cd0ab542b263",
-        "name": "مهمة بدون اسم",
+        "name": "STLs I",
         "category": "عام",
         "url": "",
         "priority": "Maybe Useful",
@@ -148,7 +148,7 @@
     "completed_tasks": [
       {
         "id": "4279f76a-bfb3-805d-934c-c0710761cd10",
-        "name": "مهمة بدون اسم",
+        "name": "مقدمة عن المحتوى",
         "category": "عام",
         "url": "",
         "priority": "Maybe Useful",
@@ -158,7 +158,7 @@
     ]
   },
   {
-    "last_updated": "2026-11-30 10:19 (Cairo)",
+    "last_updated": "2026-11-30 10:25 (Cairo)",
     "name": "Alaa Hany",
     "handle": "AlaaHany41",
     "team": "team1",
@@ -169,7 +169,7 @@
     "tasks": [
       {
         "id": "4279f76a-bfb3-800a-b314-e96d9a660d70",
-        "name": "مهمة بدون اسم",
+        "name": "Focused vs. Diffused Thinking",
         "category": "عام",
         "url": "",
         "priority": "Maybe Useful",
@@ -178,7 +178,7 @@
       },
       {
         "id": "4279f76a-bfb3-8042-b802-c5cd3aecbe51",
-        "name": "مهمة بدون اسم",
+        "name": "سرعة التعلم في أي شيء",
         "category": "عام",
         "url": "",
         "priority": "Maybe Useful",
@@ -187,7 +187,7 @@
       },
       {
         "id": "4279f76a-bfb3-8015-940b-c41b67d5ece9",
-        "name": "مهمة بدون اسم",
+        "name": "STLs II",
         "category": "عام",
         "url": "",
         "priority": "Maybe Useful",
@@ -198,7 +198,7 @@
     "completed_tasks": []
   },
   {
-    "last_updated": "2026-11-30 10:19 (Cairo)",
+    "last_updated": "2026-11-30 10:25 (Cairo)",
     "name": "Asmaa Mohammad",
     "handle": "_1242007",
     "team": "team_alpha",
@@ -209,7 +209,7 @@
     "tasks": [
       {
         "id": "4279f76a-bfb3-80bd-92bc-d2329cea1abb",
-        "name": "مهمة بدون اسم",
+        "name": "Focused vs. Diffused Thinking",
         "category": "عام",
         "url": "",
         "priority": "Maybe Useful",
@@ -218,7 +218,7 @@
       },
       {
         "id": "4279f76a-bfb3-80d8-9865-c2d2c64ea9a1",
-        "name": "مهمة بدون اسم",
+        "name": "أشهر الأخطاء في كتابة الكود",
         "category": "عام",
         "url": "",
         "priority": "Maybe Useful",
@@ -227,7 +227,7 @@
       },
       {
         "id": "4279f76a-bfb3-80b3-97d1-e4e6c7c76774",
-        "name": "مهمة بدون اسم",
+        "name": "Frequency Array & Partial Sum",
         "category": "عام",
         "url": "",
         "priority": "Maybe Useful",
@@ -238,7 +238,7 @@
     "completed_tasks": []
   },
   {
-    "last_updated": "2026-11-30 10:19 (Cairo)",
+    "last_updated": "2026-11-30 10:25 (Cairo)",
     "name": "Abd-Alrahman Saber",
     "handle": "Body_sh",
     "team": "team_alpha",
@@ -249,7 +249,7 @@
     "tasks": [
       {
         "id": "4279f76a-bfb3-80e3-91ef-dbc03e05b387",
-        "name": "مهمة بدون اسم",
+        "name": "Focused vs. Diffused Thinking",
         "category": "عام",
         "url": "",
         "priority": "Maybe Useful",
@@ -257,29 +257,29 @@
         "check": false
       },
       {
-        "id": "4279f76a-bfb3-80f9-8907-f0943e5e5f0b",
-        "name": "مهمة بدون اسم",
+        "id": "4279f76a-bfb3-805d-b7b8-e1fbad4d787a",
+        "name": "Bit Manipulation",
         "category": "عام",
         "url": "",
         "priority": "Maybe Useful",
-        "deadline": "2026-12-02",
+        "deadline": "2026-11-30",
         "check": false
       }
     ],
     "completed_tasks": [
       {
-        "id": "4279f76a-bfb3-805d-b7b8-e1fbad4d787a",
-        "name": "مهمة بدون اسم",
+        "id": "4279f76a-bfb3-80f9-8907-f0943e5e5f0b",
+        "name": "مقدمة عن تحسين سرعة المسائل",
         "category": "عام",
         "url": "",
         "priority": "Maybe Useful",
-        "deadline": "2026-11-30",
+        "deadline": "2026-12-02",
         "check": true
       }
     ]
   },
   {
-    "last_updated": "2026-11-30 10:19 (Cairo)",
+    "last_updated": "2026-11-30 10:25 (Cairo)",
     "name": "Enaam Hatem",
     "handle": "Enaam_",
     "team": "team_alpha",
@@ -290,7 +290,7 @@
     "tasks": [
       {
         "id": "4279f76a-bfb3-804c-9e92-cd1d04ede412",
-        "name": "مهمة بدون اسم",
+        "name": "Approaching Problem Statement",
         "category": "عام",
         "url": "",
         "priority": "Maybe Useful",
@@ -299,7 +299,7 @@
       },
       {
         "id": "4279f76a-bfb3-80a0-97b8-ebb9991f7394",
-        "name": "مهمة بدون اسم",
+        "name": "إيجاد التيستكيس الي موقعة الكود",
         "category": "عام",
         "url": "",
         "priority": "Maybe Useful",
@@ -308,7 +308,7 @@
       },
       {
         "id": "4279f76a-bfb3-8043-bfa2-fd8f564d2378",
-        "name": "مهمة بدون اسم",
+        "name": "Bit Manipulation",
         "category": "عام",
         "url": "",
         "priority": "Maybe Useful",
