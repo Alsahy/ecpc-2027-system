@@ -367,6 +367,9 @@
       <button type="button" onclick="toggleCompactMode()" id="compact-btn" title="تبديل العرض المدمج">
         📱 مدمج
       </button>
+      <button type="button" onclick="refreshData()" id="refresh-btn" title="جلب أحدث نسخة من data.json">
+        🔄 تحديث
+      </button>
     </div>
 
     <div id="app">
@@ -660,46 +663,37 @@
       }
     }
 
-    async function flushBatchUpdates() {
-      if (queuedUpdates.size === 0) return;
-      const entries = Array.from(queuedUpdates.entries());
-      queuedUpdates.clear();
-
-      const items = entries.map(([page_id, info]) => ({
-        page_id,
-        checked: info.targetChecked
-      }));
-
+    async function refreshData() {
+      const btn = document.getElementById("refresh-btn");
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "⏳ جاري التحديث...";
+      }
       try {
-        const res = await fetch(APPS_SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          keepalive: true,
-          body: JSON.stringify({ action: "batch_toggle_tasks", items })
-        });
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error || "Batch update failed");
+        // مسح التعديلات المؤقتة التي تطابقت أو الاعتماد على النسخة المرفوعة مباشرة
+        localStorage.removeItem(CHECK_OVERRIDES_KEY);
+        const response = await fetch(`data.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        cachedPayload = await response.json();
+        const currentQuery = document.getElementById("trainee-filter").value.trim();
+        resolveAndRender(currentQuery);
       } catch (err) {
-        entries.forEach(([page_id, info]) => {
-          saveCheckOverride(page_id, info.fallbackChecked);
-        });
-        if (currentMember) renderMember(currentMember);
-        alert("حدث خطأ أثناء الحفظ في Notion، تم إرجاع الحالة.");
+        alert("تعذر تحديث البيانات حالياً.");
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "🔄 تحديث";
+        }
       }
     }
 
     function toggleTask(pageId, checkboxEl) {
-      if (!pageId) {
-        checkboxEl.checked = !checkboxEl.checked;
-        alert("معرّف المهمة غير موجود.");
-        return;
-      }
-
+      if (!pageId) return;
       const id = String(pageId);
       const nextChecked = checkboxEl.checked;
-      const prevChecked = !nextChecked;
       const archiveOpen = document.querySelector(".archive-details")?.open || false;
 
+      // حفظ الحالة محلياً فوراً حتى لا تتراجع عند Refresh قبل تشغيل الـ Workflow
       saveCheckOverride(id, nextChecked);
       if (currentMember) {
         renderMember(currentMember);
@@ -707,13 +701,13 @@
         if (archiveEl) archiveEl.open = archiveOpen || nextChecked;
       }
 
-      queuedUpdates.set(id, {
-        targetChecked: nextChecked,
-        fallbackChecked: prevChecked
-      });
-
-      clearTimeout(batchTimer);
-      batchTimer = setTimeout(flushBatchUpdates, 500);
+      // إرسال صامت لـ Notion بدون إظهار alerts أو عكس الحالة عند البطء
+      fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        keepalive: true,
+        body: JSON.stringify({ action: "toggle_task", page_id: id, checked: nextChecked })
+      }).catch(() => {});
     }
 
     function renderTaskCard(task, mode) {
