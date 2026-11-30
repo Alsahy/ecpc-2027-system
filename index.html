@@ -423,6 +423,8 @@
 
     let cachedPayload = null;
     let currentMember = null;
+    let batchTimer = null;
+    const queuedUpdates = new Map();
 
     function getCairoTodayISO() {
       return new Intl.DateTimeFormat("en-CA", {
@@ -519,7 +521,6 @@
 
         if (ov) {
           if (Boolean(ov.checked) === Boolean(t.check)) {
-            // data.json أصبح مطابقاً للحالة، نحذف الـ override المؤقت
             delete overrides[tid];
             overridesChanged = true;
           } else {
@@ -659,43 +660,31 @@
       }
     }
 
-    const inFlightTasks = new Set();
-    const pendingTaskStates = new Map();
+    async function flushBatchUpdates() {
+      if (queuedUpdates.size === 0) return;
+      const entries = Array.from(queuedUpdates.entries());
+      queuedUpdates.clear();
 
-    async function syncTaskToServer(pageId, targetChecked, fallbackChecked) {
-      if (inFlightTasks.has(pageId)) {
-        // لو فيه طلب شغال لنفس المهمة، نخزن آخر حالة وصلها المستخدم عشان تتبعت أول ما يخلص
-        pendingTaskStates.set(pageId, { targetChecked, fallbackChecked });
-        return;
-      }
-
-      inFlightTasks.add(pageId);
+      const items = entries.map(([page_id, info]) => ({
+        page_id,
+        checked: info.targetChecked
+      }));
 
       try {
         const res = await fetch(APPS_SCRIPT_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           keepalive: true,
-          body: JSON.stringify({ page_id: pageId, checked: targetChecked })
+          body: JSON.stringify({ action: "batch_toggle_tasks", items })
         });
         const data = await res.json();
-        if (!data.ok) throw new Error(data.error || "Update failed");
+        if (!data.ok) throw new Error(data.error || "Batch update failed");
       } catch (err) {
-        // التراجع فقط لو مفيش حالة أحدث منتظرة لنفس المهمة
-        if (!pendingTaskStates.has(pageId)) {
-          saveCheckOverride(pageId, fallbackChecked);
-          if (currentMember) {
-            renderMember(currentMember);
-          }
-          alert("حدث خطأ أثناء الحفظ في Notion، تم إرجاع الحالة.");
-        }
-      } finally {
-        inFlightTasks.delete(pageId);
-        if (pendingTaskStates.has(pageId)) {
-          const next = pendingTaskStates.get(pageId);
-          pendingTaskStates.delete(pageId);
-          syncTaskToServer(pageId, next.targetChecked, next.fallbackChecked);
-        }
+        entries.forEach(([page_id, info]) => {
+          saveCheckOverride(page_id, info.fallbackChecked);
+        });
+        if (currentMember) renderMember(currentMember);
+        alert("حدث خطأ أثناء الحفظ في Notion، تم إرجاع الحالة.");
       }
     }
 
@@ -711,7 +700,6 @@
       const prevChecked = !nextChecked;
       const archiveOpen = document.querySelector(".archive-details")?.open || false;
 
-      // 1. تحديث فوري للواجهة ولـ localStorage بدون أي تأخير
       saveCheckOverride(id, nextChecked);
       if (currentMember) {
         renderMember(currentMember);
@@ -719,8 +707,13 @@
         if (archiveEl) archiveEl.open = archiveOpen || nextChecked;
       }
 
-      // 2. إرسال آمن في الخلفية يمنع تضارب الضغط المتكرر على نفس المهمة
-      syncTaskToServer(id, nextChecked, prevChecked);
+      queuedUpdates.set(id, {
+        targetChecked: nextChecked,
+        fallbackChecked: prevChecked
+      });
+
+      clearTimeout(batchTimer);
+      batchTimer = setTimeout(flushBatchUpdates, 500);
     }
 
     function renderTaskCard(task, mode) {
