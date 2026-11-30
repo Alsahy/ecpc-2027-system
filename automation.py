@@ -258,6 +258,7 @@ def main() -> None:
             "excused_dates": set(),
             "excuse_reason_today": "",
             "tasks": [],
+            "completed_tasks": [],
             "tasks_meta": [],
         }
 
@@ -278,28 +279,38 @@ def main() -> None:
                 if excuse_date == today_str:
                     members_by_id[m_id]["excuse_reason_today"] = reason
 
-    # 4. قراءة المهام (Tasks Tracking DB) — فقط Check = false ولها Deadline محدد
+    # 4. قراءة المهام (Tasks Tracking DB) — المفتوحة بديدلاين + أرشيف المكتملة
     for page in query_notion_database(tasks_db_id):
         props = page["properties"]
         is_checked = extract_checkbox(props.get("Check"))
         raw_deadline = extract_date_raw(props.get("Deadline"))
         member_rel_ids = extract_relation_ids(props.get("Member"))
 
-        if is_checked or not raw_deadline or not member_rel_ids:
+        if not member_rel_ids:
             continue
 
-        deadline_date_str = raw_deadline[:10]
-        deadline_dt, _ = parse_deadline_cairo(raw_deadline)
+        deadline_date_str = raw_deadline[:10] if raw_deadline else ""
 
         task_obj = {
-			"id": page["id"],
+            "id": page["id"],
             "name": extract_title(props.get("Task Name")),
             "category": extract_rollup_value(props.get("Category")),
             "url": extract_rollup_value(props.get("URL")),
             "priority": extract_select(props.get("Priority")) or "Maybe Useful",
             "deadline": deadline_date_str,
-            "check": False,
+            "check": is_checked,
         }
+
+        if is_checked:
+            for m_id in member_rel_ids:
+                if m_id in members_by_id:
+                    members_by_id[m_id]["completed_tasks"].append(task_obj)
+            continue
+
+        if not raw_deadline:
+            continue
+
+        deadline_dt, _ = parse_deadline_cairo(raw_deadline)
 
         for m_id in member_rel_ids:
             if m_id in members_by_id:
@@ -345,6 +356,7 @@ def main() -> None:
                 "solved_today": solved_today,
                 "streak": streak,
                 "tasks": member["tasks"],
+                "completed_tasks": member["completed_tasks"],
             }
         )
 

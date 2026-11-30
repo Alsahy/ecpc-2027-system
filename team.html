@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ECPC 2027 | مساحة الفريق المشتركة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-navy: #070d19;
+      --card-navy: #0f172a;
+      --subcard-navy: #0b1222;
+      --card-border: #1e293b;
+      --cyan-primary: #06b6d4;
+      --cyan-glow: #22d3ee;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --warning: #f59e0b;
+      --warning-bg: rgba(245, 158, 11, 0.14);
+      --info: #38bdf8;
+      --info-bg: rgba(56, 189, 248, 0.14);
+      --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-navy);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 18px 16px 36px;
+      line-height: 1.55;
+    }
+
+    .page-wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    /* هيدر الفريق */
+    .team-hero {
+      background: linear-gradient(155deg, #111c33 0%, var(--card-navy) 100%);
+      border: 1px solid var(--card-border);
+      border-top: 3px solid var(--cyan-primary);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
+    }
+
+    .team-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .team-name {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .plan-badge {
+      background: rgba(6, 182, 212, 0.14);
+      color: var(--cyan-glow);
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .team-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .hero-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .hero-pill {
+      background: rgba(7, 13, 25, 0.72);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 8px 14px;
+      text-align: center;
+      min-width: 105px;
+    }
+
+    .hero-pill-label {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .hero-pill-val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--cyan-glow);
+    }
+
+    .hero-pill-val.ok {
+      color: #6ee7b7;
+    }
+
+    .hero-pill-val.warn {
+      color: #fca5a5;
+    }
+
+    /* قائمة اختيار الفريق عند عدم وجود ?team= */
+    .team-selector-box {
+      background: var(--card-navy);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+      max-width: 560px;
+      margin: 40px auto;
+    }
+
+    .team-selector-box h2 {
+      font-size: 1.2rem;
+      margin-bottom: 10px;
+    }
+
+    .team-selector-box p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .team-links-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .team-pick-btn {
+      background: var(--subcard-navy);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      text-decoration: none;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      transition: all 0.2s ease;
+    }
+
+    .team-pick-btn:hover {
+      border-color: var(--cyan-primary);
+      color: var(--cyan-glow);
+    }
+
+    /* شبكة أعضاء الفريق */
+    .members-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .member-card {
+      background: var(--card-navy);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .member-card.has-overdue {
+      border-top: 3px solid var(--danger);
+    }
+
+    .member-card.all-good {
+      border-top: 3px solid var(--success);
+    }
+
+    .member-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .member-name {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .cf-handle {
+      display: inline-block;
+      margin-top: 2px;
+      font-size: 0.78rem;
+      color: var(--cyan-glow);
+      text-decoration: none;
+      direction: ltr;
+    }
+
+    .cf-handle:hover {
+      text-decoration: underline;
+    }
+
+    .member-kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .kpi-box {
+      background: var(--subcard-navy);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 7px 6px;
+      text-align: center;
+    }
+
+    .kpi-label {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    .kpi-val {
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .kpi-val.streak {
+      color: var(--warning);
+    }
+
+    .kpi-val.rate {
+      color: #6ee7b7;
+    }
+
+    /* شريط التقدم */
+    .progress-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--subcard-navy);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--card-border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--cyan-primary), var(--success));
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* قائمة المهام (للقراءة والمشاركة) */
+    .tasks-section-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .tasks-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .task-item {
+      background: var(--subcard-navy);
+      border: 1px solid var(--card-border);
+      border-right: 3px solid var(--cyan-primary);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .task-item.overdue {
+      border-right-color: var(--danger);
+      background: rgba(239, 68, 68, 0.05);
+    }
+
+    .task-item.done {
+      border-right-color: var(--success);
+      opacity: 0.8;
+    }
+
+    .task-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-main);
+      text-decoration: none;
+      word-break: break-word;
+    }
+
+    a.task-title:hover {
+      color: var(--cyan-glow);
+    }
+
+    .task-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.72rem;
+    }
+
+    .mini-badges {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .mini-badge {
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .badge-cat {
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+    }
+
+    .priority-urgent {
+      background: var(--danger-bg);
+      color: #fca5a5;
+    }
+
+    .priority-important {
+      background: var(--warning-bg);
+      color: #fcd34d;
+    }
+
+    .priority-maybe {
+      background: var(--info-bg);
+      color: #7dd3fc;
+    }
+
+    .deadline-tag {
+      color: var(--text-muted);
+      direction: ltr;
+      font-weight: 600;
+    }
+
+    .deadline-tag.overdue {
+      color: #fca5a5;
+    }
+
+    .empty-tasks {
+      border: 1px dashed var(--card-border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+    }
+
+    .done-details {
+      margin-top: auto;
+      border-top: 1px solid var(--card-border);
+      padding-top: 10px;
+    }
+
+    .done-summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      user-select: none;
+    }
+
+    .done-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .done-details[open] .done-summary {
+      color: #6ee7b7;
+      margin-bottom: 8px;
+    }
+
+    .state-box {
+      background: var(--card-navy);
+      border: 1px dashed var(--card-border);
+      border-radius: 14px;
+      padding: 28px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 1024px) {
+      .members-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      .members-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap" id="app">
+    <div class="state-box">جاري تحميل بيانات الفريق...</div>
+  </div>
+
+  <script>
+    function getCairoTodayISO() {
+      const formatter = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Africa/Cairo",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      });
+      return formatter.format(new Date());
+    }
+
+    function escapeHTML(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function getPriorityClass(priority) {
+      const p = (priority || "").trim().toLowerCase();
+      if (p === "urgent") return "priority-urgent";
+      if (p === "important") return "priority-important";
+      return "priority-maybe";
+    }
+
+    function renderTaskItem(task, isDone) {
+      const hasUrl = task.url && task.url.trim() !== "";
+      const titleHTML = hasUrl
+        ? `<a href="${escapeHTML(task.url)}" target="_blank" rel="noopener noreferrer" class="task-title">${escapeHTML(task.name)} ↗</a>`
+        : `<span class="task-title">${escapeHTML(task.name)}</span>`;
+
+      const statusClass = isDone ? "done" : (task.isOverdue ? "overdue" : "");
+      const rightMeta = isDone
+        ? `<span class="deadline-tag">✅ مكتملة</span>`
+        : `<span class="deadline-tag ${task.isOverdue ? "overdue" : ""}">${task.isOverdue ? "🔴" : "📅"} ${escapeHTML(task.deadline)}</span>`;
+
+      return `
+        <div class="task-item ${statusClass}">
+          ${titleHTML}
+          <div class="task-meta">
+            <div class="mini-badges">
+              <span class="mini-badge badge-cat">${escapeHTML(task.category || "عام")}</span>
+              <span class="mini-badge ${getPriorityClass(task.priority)}">${escapeHTML(task.priority || "Maybe Useful")}</span>
+            </div>
+            ${rightMeta}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMemberCard(member, todayCairo) {
+      const pending = (member.tasks || [])
+        .filter((t) => !t.check && t.deadline && t.deadline.trim() !== "")
+        .map((t) => ({ ...t, isOverdue: t.deadline.slice(0, 10) < todayCairo }))
+        .sort((a, b) => a.deadline.localeCompare(b.deadline));
+
+      const completed = (member.completed_tasks || [])
+        .slice()
+        .sort((a, b) => (b.deadline || "").localeCompare(a.deadline || ""));
+
+      const overdueCount = pending.filter((t) => t.isOverdue).length;
+      const totalTasks = pending.length + completed.length;
+      const rate = totalTasks > 0 ? Math.round((completed.length / totalTasks) * 100) : 100;
+
+      const handle = (member.handle || "").trim();
+      const cfUrl = handle ? `https://codeforces.com/profile/${encodeURIComponent(handle)}` : "";
+      const cardTone = overdueCount > 0 ? "has-overdue" : "all-good";
+
+      return `
+        <article class="member-card ${cardTone}">
+          <div class="member-head">
+            <div>
+              <h2 class="member-name">${escapeHTML(member.name)}</h2>
+              ${handle ? `<a href="${cfUrl}" target="_blank" rel="noopener noreferrer" class="cf-handle">@${escapeHTML(handle)}</a>` : ""}
+            </div>
+          </div>
+
+          <div class="member-kpis">
+            <div class="kpi-box">
+              <span class="kpi-label">حل اليوم</span>
+              <span class="kpi-val">${member.solved_today ? "✅" : "❌"}</span>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-label">Streak</span>
+              <span class="kpi-val streak">🔥 ${Number(member.streak || 0)}</span>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-label">الإنجاز</span>
+              <span class="kpi-val rate">${rate}%</span>
+            </div>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-meta">
+              <span>المكتمل: ${completed.length} / ${totalTasks}</span>
+              <span>متأخرات: ${overdueCount}</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width: ${rate}%"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="tasks-section-title">
+              <span>المهام المفتوحة</span>
+              <span>${pending.length}</span>
+            </div>
+            <div class="tasks-list">
+              ${
+                pending.length > 0
+                  ? pending.map((t) => renderTaskItem(t, false)).join("")
+                  : `<div class="empty-tasks">لا توجد مهام مفتوحة حالياً</div>`
+              }
+            </div>
+          </div>
+
+          <details class="done-details">
+            <summary class="done-summary">
+              <span>📦 المهام المكتملة</span>
+              <span>${completed.length}</span>
+            </summary>
+            <div class="tasks-list">
+              ${
+                completed.length > 0
+                  ? completed.map((t) => renderTaskItem(t, true)).join("")
+                  : `<div class="empty-tasks">لا توجد مهام مكتملة بعد</div>`
+              }
+            </div>
+          </details>
+        </article>
+      `;
+    }
+
+    function renderTeamSelector(allMembers) {
+      const teamNames = Array.from(
+        new Set(allMembers.map((m) => (m.team || "").trim()).filter(Boolean))
+      ).sort((a, b) => a.localeCompare(b, "ar"));
+
+      document.getElementById("app").innerHTML = `
+        <div class="team-selector-box">
+          <h2>اختر الفريق</h2>
+          <p>افتح مساحة فريقك من القائمة أو استخدم الرابط المباشر (?team=TeamName).</p>
+          <div class="team-links-grid">
+            ${
+              teamNames.length > 0
+                ? teamNames
+                    .map(
+                      (name) =>
+                        `<a class="team-pick-btn" href="team.html?team=${encodeURIComponent(name)}">${escapeHTML(name)}</a>`
+                    )
+                    .join("")
+                : `<div class="empty-tasks">لا توجد فرق مسجلة في data.json بعد.</div>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTeamPage(teamMembers) {
+      const todayCairo = getCairoTodayISO();
+      const teamName = teamMembers[0].team || "الفريق";
+      const plan = teamMembers[0].plan || "غير محدد";
+      const lastUpdated = teamMembers.find((m) => m.last_updated)?.last_updated || "";
+
+      const solvedTodayCount = teamMembers.filter((m) => m.solved_today).length;
+      let totalDone = 0;
+      let totalAll = 0;
+      let totalOverdue = 0;
+
+      teamMembers.forEach((m) => {
+        const pending = (m.tasks || []).filter((t) => !t.check && t.deadline && t.deadline.trim() !== "");
+        const done = (m.completed_tasks || []).length;
+        totalDone += done;
+        totalAll += done + pending.length;
+        totalOverdue += pending.filter((t) => t.deadline.slice(0, 10) < todayCairo).length;
+      });
+
+      const teamRate = totalAll > 0 ? Math.round((totalDone / totalAll) * 100) : 100;
+      document.title = `${teamName} | ECPC 2027`;
+
+      document.getElementById("app").innerHTML = `
+        <header class="team-hero">
+          <div>
+            <div class="team-title-row">
+              <h1 class="team-name">فريق ${escapeHTML(teamName)}</h1>
+              <span class="plan-badge">الخطة: ${escapeHTML(plan)}</span>
+            </div>
+            <p class="team-sub">${lastUpdated ? `آخر تحديث: ${escapeHTML(lastUpdated)}` : "لوحة متابعة الفريق المشتركة"}</p>
+          </div>
+          <div class="hero-stats">
+            <div class="hero-pill">
+              <span class="hero-pill-label">حلّوا اليوم</span>
+              <span class="hero-pill-val ${solvedTodayCount === teamMembers.length ? "ok" : ""}">
+                ${solvedTodayCount} / ${teamMembers.length}
+              </span>
+            </div>
+            <div class="hero-pill">
+              <span class="hero-pill-label">إنجاز الفريق</span>
+              <span class="hero-pill-val ok">${teamRate}%</span>
+            </div>
+            <div class="hero-pill">
+              <span class="hero-pill-label">متأخرات</span>
+              <span class="hero-pill-val ${totalOverdue > 0 ? "warn" : "ok"}">${totalOverdue}</span>
+            </div>
+          </div>
+        </header>
+
+        <main class="members-grid">
+          ${teamMembers.map((m) => renderMemberCard(m, todayCairo)).join("")}
+        </main>
+      `;
+    }
+
+    async function initTeamPage() {
+      const params = new URLSearchParams(window.location.search);
+      const requestedTeam = (params.get("team") || "").trim().toLowerCase();
+
+      try {
+        const res = await fetch(`data.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const payload = await res.json();
+        const allMembers = Array.isArray(payload) ? payload : [payload];
+
+        if (!requestedTeam) {
+          renderTeamSelector(allMembers);
+          return;
+        }
+
+        const matched = allMembers.filter(
+          (m) => (m.team || "").trim().toLowerCase() === requestedTeam
+        );
+
+        if (matched.length === 0) {
+          document.getElementById("app").innerHTML = `
+            <div class="state-box">لم يتم العثور على فريق بهذا الاسم. تأكد من الرابط (?team=TeamName).</div>
+          `;
+          return;
+        }
+
+        renderTeamPage(matched);
+      } catch (err) {
+        document.getElementById("app").innerHTML = `
+          <div class="state-box">تعذر تحميل data.json. تأكد من تشغيل الـ Workflow وتوفر الملف.</div>
+        `;
+      }
+    }
+
+    initTeamPage();
+  </script>
+</body>
+</html>
