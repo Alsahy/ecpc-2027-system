@@ -98,14 +98,17 @@ def check_solved_today_cf(handle: str, today_iso: str) -> bool:
     url = f"https://codeforces.com/api/user.status?handle={urllib.parse.quote(handle)}&from=1&count=25"
     try:
         res = requests.get(url, timeout=15)
+        print(f"[CF DEBUG] handle={handle} status={res.status_code} today_cairo={today_iso}")
         if res.status_code != 200:
             return False
         data = res.json()
         if data.get("status") != "OK":
+            print(f"[CF DEBUG] handle={handle} api_status={data.get('status')} comment={data.get('comment')}")
             return False
         for sub in data.get("result", []):
             if sub.get("verdict") == "OK":
                 sub_date = datetime.fromtimestamp(sub["creationTimeSeconds"], CAIRO_TZ).strftime("%Y-%m-%d")
+                print(f"[CF DEBUG] handle={handle} ok_sub_date={sub_date}")
                 if sub_date == today_iso:
                     return True
     except Exception as e:
