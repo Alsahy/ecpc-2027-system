@@ -659,39 +659,68 @@
       }
     }
 
-    async function toggleTask(pageId, checkboxEl) {
+    const inFlightTasks = new Set();
+    const pendingTaskStates = new Map();
+
+    async function syncTaskToServer(pageId, targetChecked, fallbackChecked) {
+      if (inFlightTasks.has(pageId)) {
+        // لو فيه طلب شغال لنفس المهمة، نخزن آخر حالة وصلها المستخدم عشان تتبعت أول ما يخلص
+        pendingTaskStates.set(pageId, { targetChecked, fallbackChecked });
+        return;
+      }
+
+      inFlightTasks.add(pageId);
+
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          keepalive: true,
+          body: JSON.stringify({ page_id: pageId, checked: targetChecked })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "Update failed");
+      } catch (err) {
+        // التراجع فقط لو مفيش حالة أحدث منتظرة لنفس المهمة
+        if (!pendingTaskStates.has(pageId)) {
+          saveCheckOverride(pageId, fallbackChecked);
+          if (currentMember) {
+            renderMember(currentMember);
+          }
+          alert("حدث خطأ أثناء الحفظ في Notion، تم إرجاع الحالة.");
+        }
+      } finally {
+        inFlightTasks.delete(pageId);
+        if (pendingTaskStates.has(pageId)) {
+          const next = pendingTaskStates.get(pageId);
+          pendingTaskStates.delete(pageId);
+          syncTaskToServer(pageId, next.targetChecked, next.fallbackChecked);
+        }
+      }
+    }
+
+    function toggleTask(pageId, checkboxEl) {
       if (!pageId) {
         checkboxEl.checked = !checkboxEl.checked;
         alert("معرّف المهمة غير موجود.");
         return;
       }
 
+      const id = String(pageId);
       const nextChecked = checkboxEl.checked;
-      checkboxEl.disabled = true;
+      const prevChecked = !nextChecked;
+      const archiveOpen = document.querySelector(".archive-details")?.open || false;
 
-      try {
-        const res = await fetch(APPS_SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ page_id: pageId, checked: nextChecked })
-        });
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error || "Update failed");
-
-        saveCheckOverride(pageId, nextChecked);
-
-        if (currentMember) {
-          const archiveOpen = document.querySelector(".archive-details")?.open || false;
-          renderMember(currentMember);
-          const archiveEl = document.querySelector(".archive-details");
-          if (archiveEl) archiveEl.open = archiveOpen || nextChecked;
-        }
-      } catch (err) {
-        checkboxEl.checked = !nextChecked;
-        alert("حدث خطأ أثناء الحفظ، حاول مرة أخرى.");
-      } finally {
-        checkboxEl.disabled = false;
+      // 1. تحديث فوري للواجهة ولـ localStorage بدون أي تأخير
+      saveCheckOverride(id, nextChecked);
+      if (currentMember) {
+        renderMember(currentMember);
+        const archiveEl = document.querySelector(".archive-details");
+        if (archiveEl) archiveEl.open = archiveOpen || nextChecked;
       }
+
+      // 2. إرسال آمن في الخلفية يمنع تضارب الضغط المتكرر على نفس المهمة
+      syncTaskToServer(id, nextChecked, prevChecked);
     }
 
     function renderTaskCard(task, mode) {
