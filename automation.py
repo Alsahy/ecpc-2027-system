@@ -98,17 +98,14 @@ def check_solved_today_cf(handle: str, today_iso: str) -> bool:
     url = f"https://codeforces.com/api/user.status?handle={urllib.parse.quote(handle)}&from=1&count=25"
     try:
         res = requests.get(url, timeout=15)
-        print(f"[CF DEBUG] handle={handle} status={res.status_code} today_cairo={today_iso}")
         if res.status_code != 200:
             return False
         data = res.json()
         if data.get("status") != "OK":
-            print(f"[CF DEBUG] handle={handle} api_status={data.get('status')} comment={data.get('comment')}")
             return False
         for sub in data.get("result", []):
             if sub.get("verdict") == "OK":
                 sub_date = datetime.fromtimestamp(sub["creationTimeSeconds"], CAIRO_TZ).strftime("%Y-%m-%d")
-                print(f"[CF DEBUG] handle={handle} ok_sub_date={sub_date}")
                 if sub_date == today_iso:
                     return True
     except Exception as e:
@@ -189,10 +186,18 @@ def main():
         member_ids = get_relation_ids(props.get("Member"))
         if not member_ids:
             continue
+		
+        task_title = ""
+        for p in props.values():
+            if p.get("type") == "title":
+                task_title = get_text(p)
+                break
+        if not task_title:
+            task_title = get_text(props.get("Name"))
 
         task_obj = {
             "id": page["id"],
-            "name": get_text(props.get("Name")) or "مهمة بدون اسم",
+            "name": task_title or "مهمة بدون اسم",
             "category": get_text(props.get("Category")) or "عام",
             "url": get_text(props.get("URL")),
             "priority": get_text(props.get("Priority")) or "Maybe Useful",
