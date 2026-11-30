@@ -348,6 +348,7 @@ def main() -> None:
 
         widget_records.append(
             {
+                "id": m_id,
                 "last_updated": last_updated_str,
                 "name": member["name"],
                 "handle": member["handle"],

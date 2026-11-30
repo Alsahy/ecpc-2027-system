@@ -11,6 +11,7 @@
     :root {
       --bg-navy: #070d19;
       --card-navy: #0f172a;
+      --subcard-navy: #0b1222;
       --card-border: #1e293b;
       --cyan-primary: #06b6d4;
       --cyan-glow: #22d3ee;
@@ -26,11 +27,7 @@
       --success-bg: rgba(16, 185, 129, 0.14);
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: 'Cairo', system-ui, -apple-system, sans-serif;
@@ -41,16 +38,9 @@
       line-height: 1.6;
     }
 
-    .container {
-      max-width: 720px;
-      margin: 0 auto;
-    }
+    .container { max-width: 720px; margin: 0 auto; }
 
-    .compact-controls {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
+    .compact-controls { display: flex; gap: 8px; margin-bottom: 14px; }
 
     #trainee-filter {
       flex: 1;
@@ -63,10 +53,7 @@
       font-family: inherit;
       outline: none;
     }
-
-    #trainee-filter:focus {
-      border-color: var(--cyan-primary);
-    }
+    #trainee-filter:focus { border-color: var(--cyan-primary); }
 
     #compact-btn {
       background: #1e293b;
@@ -81,11 +68,7 @@
       white-space: nowrap;
       transition: all 0.2s ease;
     }
-
-    #compact-btn:hover {
-      border-color: var(--cyan-primary);
-      color: var(--cyan-glow);
-    }
+    #compact-btn:hover { border-color: var(--cyan-primary); color: var(--cyan-glow); }
 
     .profile-card {
       background: linear-gradient(145deg, #111c33 0%, var(--card-navy) 100%);
@@ -106,18 +89,8 @@
       margin-bottom: 16px;
     }
 
-    .trainee-name {
-      font-size: 1.4rem;
-      font-weight: 800;
-      color: var(--text-main);
-    }
-
-    .trainee-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 6px;
-    }
+    .trainee-name { font-size: 1.4rem; font-weight: 800; color: var(--text-main); }
+    .trainee-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 
     .meta-badge {
       background: rgba(6, 182, 212, 0.12);
@@ -136,12 +109,21 @@
       direction: ltr;
     }
 
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
+    .add-task-btn {
+      background: rgba(6, 182, 212, 0.16);
+      border: 1px solid var(--cyan-primary);
+      color: var(--cyan-glow);
+      border-radius: 10px;
+      padding: 7px 14px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
     }
+    .add-task-btn:hover { background: var(--cyan-primary); color: #070d19; }
 
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
     .stat-box {
       background: rgba(7, 13, 25, 0.65);
       border: 1px solid var(--card-border);
@@ -151,26 +133,11 @@
       align-items: center;
       justify-content: space-between;
     }
+    .stat-label { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; }
+    .stat-value { font-size: 1.15rem; font-weight: 800; }
+    .stat-value.streak { color: var(--warning); }
 
-    .stat-label {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    .stat-value {
-      font-size: 1.15rem;
-      font-weight: 800;
-    }
-
-    .stat-value.streak {
-      color: var(--warning);
-    }
-
-    .section {
-      margin-bottom: 26px;
-    }
-
+    .section { margin-bottom: 26px; }
     .section-header {
       display: flex;
       align-items: center;
@@ -179,15 +146,7 @@
       padding-bottom: 6px;
       border-bottom: 1px solid var(--card-border);
     }
-
-    .section-title {
-      font-size: 1.1rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
+    .section-title { font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
     .count-pill {
       background: var(--card-border);
       color: var(--text-muted);
@@ -197,12 +156,7 @@
       font-weight: 700;
     }
 
-    .task-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
+    .task-list { display: flex; flex-direction: column; gap: 12px; }
     .task-card {
       background: var(--card-navy);
       border: 1px solid var(--card-border);
@@ -213,104 +167,24 @@
       gap: 12px;
       transition: border-color 0.2s ease, transform 0.15s ease, opacity 0.2s ease;
     }
+    .task-card:hover { border-color: var(--cyan-primary); transform: translateY(-1px); }
+    .task-card.overdue { border-right: 4px solid var(--danger); }
+    .task-card.upnext { border-right: 4px solid var(--cyan-primary); }
+    .task-card.archived { border-right: 4px solid var(--success); opacity: 0.85; }
+    .task-card.is-done { opacity: 0.6; border-right-color: var(--success); }
+    .task-card.is-done .task-name { text-decoration: line-through; color: var(--text-muted); }
 
-    .task-card:hover {
-      border-color: var(--cyan-primary);
-      transform: translateY(-1px);
-    }
+    .task-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .task-check-wrap { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; width: 100%; }
+    .task-checkbox { width: 20px; height: 20px; margin-top: 4px; accent-color: var(--cyan-primary); cursor: pointer; flex-shrink: 0; }
+    .task-name { font-size: 1.02rem; font-weight: 700; color: var(--text-main); word-break: break-word; }
 
-    .task-card.overdue {
-      border-right: 4px solid var(--danger);
-    }
-
-    .task-card.upnext {
-      border-right: 4px solid var(--cyan-primary);
-    }
-
-    .task-card.archived {
-      border-right: 4px solid var(--success);
-      opacity: 0.85;
-    }
-
-    .task-card.is-done {
-      opacity: 0.6;
-      border-right-color: var(--success);
-    }
-
-    .task-card.is-done .task-name {
-      text-decoration: line-through;
-      color: var(--text-muted);
-    }
-
-    .task-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-    }
-
-    .task-check-wrap {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      cursor: pointer;
-      width: 100%;
-    }
-
-    .task-checkbox {
-      width: 20px;
-      height: 20px;
-      margin-top: 4px;
-      accent-color: var(--cyan-primary);
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .task-name {
-      font-size: 1.02rem;
-      font-weight: 700;
-      color: var(--text-main);
-      word-break: break-word;
-    }
-
-    .badges-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .badge {
-      font-size: 0.76rem;
-      font-weight: 700;
-      padding: 3px 10px;
-      border-radius: 8px;
-      white-space: nowrap;
-    }
-
-    .badge-category {
-      background: rgba(148, 163, 184, 0.14);
-      color: #cbd5e1;
-      border: 1px solid rgba(148, 163, 184, 0.2);
-    }
-
-    .priority-urgent {
-      background: var(--danger-bg);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.35);
-    }
-
-    .priority-important {
-      background: var(--warning-bg);
-      color: #fcd34d;
-      border: 1px solid rgba(245, 158, 11, 0.35);
-    }
-
-    .priority-maybe {
-      background: var(--info-bg);
-      color: #7dd3fc;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-    }
+    .badges-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .badge { font-size: 0.76rem; font-weight: 700; padding: 3px 10px; border-radius: 8px; white-space: nowrap; }
+    .badge-category { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.2); }
+    .priority-urgent { background: var(--danger-bg); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .priority-important { background: var(--warning-bg); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .priority-maybe { background: var(--info-bg); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
 
     .task-footer {
       display: flex;
@@ -321,17 +195,8 @@
       padding-top: 8px;
       border-top: 1px solid rgba(30, 41, 59, 0.7);
     }
-
-    .deadline-text {
-      font-size: 0.84rem;
-      color: var(--text-muted);
-      font-weight: 600;
-      direction: ltr;
-    }
-
-    .deadline-text.is-overdue {
-      color: #fca5a5;
-    }
+    .deadline-text { font-size: 0.84rem; color: var(--text-muted); font-weight: 600; direction: ltr; }
+    .deadline-text.is-overdue { color: #fca5a5; }
 
     .btn-open {
       display: inline-flex;
@@ -346,30 +211,10 @@
       border-radius: 10px;
       transition: background 0.2s ease, box-shadow 0.2s ease;
     }
+    .btn-open:hover { background: var(--cyan-glow); box-shadow: 0 0 14px rgba(34, 211, 238, 0.4); }
+    .btn-open.secondary { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .btn-open.disabled { background: #334155; color: #94a3b8; pointer-events: none; }
 
-    .btn-open:hover {
-      background: var(--cyan-glow);
-      box-shadow: 0 0 14px rgba(34, 211, 238, 0.4);
-    }
-
-    .btn-open.secondary {
-      background: rgba(16, 185, 129, 0.16);
-      color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.35);
-    }
-
-    .btn-open.secondary:hover {
-      background: rgba(16, 185, 129, 0.28);
-      box-shadow: none;
-    }
-
-    .btn-open.disabled {
-      background: #334155;
-      color: #94a3b8;
-      pointer-events: none;
-    }
-
-    /* أرشيف المهام المكتملة */
     .archive-details {
       background: rgba(15, 23, 42, 0.5);
       border: 1px solid var(--card-border);
@@ -377,7 +222,6 @@
       padding: 12px 16px;
       margin-bottom: 26px;
     }
-
     .archive-summary {
       list-style: none;
       cursor: pointer;
@@ -389,17 +233,8 @@
       color: var(--text-muted);
       user-select: none;
     }
-
-    .archive-summary::-webkit-details-marker {
-      display: none;
-    }
-
-    .archive-details[open] .archive-summary {
-      color: var(--text-main);
-      margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--card-border);
-    }
+    .archive-summary::-webkit-details-marker { display: none; }
+    .archive-details[open] .archive-summary { color: var(--text-main); margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--card-border); }
 
     .empty-state {
       background: rgba(15, 23, 42, 0.55);
@@ -419,18 +254,9 @@
       text-align: center;
       margin-top: 20px;
     }
+    .error-box h2 { color: #fca5a5; margin-bottom: 8px; font-size: 1.2rem; }
 
-    .error-box h2 {
-      color: #fca5a5;
-      margin-bottom: 8px;
-      font-size: 1.2rem;
-    }
-
-    .excuse-wrapper {
-      margin-top: 24px;
-      text-align: center;
-    }
-
+    .excuse-wrapper { margin-top: 24px; text-align: center; }
     .btn-excuse {
       display: inline-block;
       width: 100%;
@@ -439,145 +265,93 @@
       border: 1.5px solid rgba(239, 68, 68, 0.55);
       border-radius: 12px;
       padding: 13px 18px;
-      text-decoration: none;
+      font-family: inherit;
       font-weight: 700;
       font-size: 0.95rem;
+      cursor: pointer;
       transition: background 0.2s ease, border-color 0.2s ease;
     }
+    .btn-excuse:hover { background: var(--danger-bg); border-color: var(--danger); }
 
-    .btn-excuse:hover {
-      background: var(--danger-bg);
-      border-color: var(--danger);
+    .last-updated { text-align: center; margin-top: 16px; font-size: 0.78rem; color: var(--text-muted); }
+
+    /* النوافذ المنبثقة (Modals) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
     }
-
-    .last-updated {
-      text-align: center;
-      margin-top: 16px;
-      font-size: 0.78rem;
+    .modal-overlay.open { display: flex; }
+    .modal-card {
+      background: var(--card-navy);
+      border: 1px solid var(--card-border);
+      border-top: 3px solid var(--cyan-primary);
+      border-radius: 16px;
+      padding: 20px;
+      width: 100%;
+      max-width: 440px;
+    }
+    .modal-card h3 { font-size: 1.1rem; margin-bottom: 14px; }
+    .form-field { margin-bottom: 12px; }
+    .form-field label { display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px; font-weight: 700; }
+    .form-field input, .form-field textarea {
+      width: 100%;
+      background: var(--subcard-navy);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.88rem;
+      outline: none;
+    }
+    .form-field input:focus, .form-field textarea:focus { border-color: var(--cyan-primary); }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--card-border);
       color: var(--text-muted);
+      border-radius: 10px;
+      padding: 7px 14px;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     /* الوضع المدمج (Compact Mode) */
-    body.compact-mode {
-      padding: 8px;
-    }
-
-    body.compact-mode .container {
-      max-width: 340px;
-      margin: 0 auto;
-    }
-
-    body.compact-mode .profile-card {
-      padding: 12px;
-      margin-bottom: 12px;
-      border-radius: 12px;
-    }
-
-    body.compact-mode .profile-top {
-      margin-bottom: 10px;
-    }
-
-    body.compact-mode .trainee-name {
-      font-size: 1.05rem;
-    }
-
-    body.compact-mode .trainee-meta {
-      gap: 4px;
-    }
-
-    body.compact-mode .meta-badge {
-      font-size: 0.72rem;
-      padding: 1px 7px;
-    }
-
-    body.compact-mode .stats-grid {
-      grid-template-columns: 1fr;
-      gap: 6px;
-    }
-
-    body.compact-mode .stat-box {
-      padding: 6px 10px;
-    }
-
-    body.compact-mode .stat-label {
-      font-size: 0.76rem;
-    }
-
-    body.compact-mode .stat-value {
-      font-size: 0.95rem;
-    }
-
-    body.compact-mode .section,
-    body.compact-mode .archive-details {
-      margin-bottom: 16px;
-    }
-
-    body.compact-mode .section-header {
-      margin-bottom: 8px;
-    }
-
-    body.compact-mode .section-title,
-    body.compact-mode .archive-summary {
-      font-size: 0.92rem;
-    }
-
-    body.compact-mode .task-list {
-      gap: 8px;
-    }
-
-    body.compact-mode .task-card {
-      padding: 10px;
-      gap: 8px;
-      border-radius: 10px;
-    }
-
-    body.compact-mode .task-name {
-      font-size: 0.88rem;
-    }
-
-    body.compact-mode .badges-row {
-      gap: 4px;
-    }
-
-    body.compact-mode .badge {
-      font-size: 0.68rem;
-      padding: 2px 6px;
-    }
-
-    body.compact-mode .task-footer {
-      padding-top: 6px;
-      flex-direction: row !important;
-      align-items: center !important;
-      justify-content: space-between;
-    }
-
-    body.compact-mode .deadline-text {
-      font-size: 0.74rem;
-    }
-
-    body.compact-mode .btn-open {
-      width: auto !important;
-      font-size: 0.75rem;
-      padding: 4px 10px;
-      border-radius: 7px;
-    }
-
-    body.compact-mode .btn-excuse {
-      padding: 9px;
-      font-size: 0.82rem;
-    }
+    body.compact-mode { padding: 8px; }
+    body.compact-mode .container { max-width: 340px; margin: 0 auto; }
+    body.compact-mode .profile-card { padding: 12px; margin-bottom: 12px; border-radius: 12px; }
+    body.compact-mode .profile-top { margin-bottom: 10px; }
+    body.compact-mode .trainee-name { font-size: 1.05rem; }
+    body.compact-mode .trainee-meta { gap: 4px; }
+    body.compact-mode .meta-badge { font-size: 0.72rem; padding: 1px 7px; }
+    body.compact-mode .stats-grid { grid-template-columns: 1fr; gap: 6px; }
+    body.compact-mode .stat-box { padding: 6px 10px; }
+    body.compact-mode .stat-label { font-size: 0.76rem; }
+    body.compact-mode .stat-value { font-size: 0.95rem; }
+    body.compact-mode .section, body.compact-mode .archive-details { margin-bottom: 16px; }
+    body.compact-mode .section-header { margin-bottom: 8px; }
+    body.compact-mode .section-title, body.compact-mode .archive-summary { font-size: 0.92rem; }
+    body.compact-mode .task-list { gap: 8px; }
+    body.compact-mode .task-card { padding: 10px; gap: 8px; border-radius: 10px; }
+    body.compact-mode .task-name { font-size: 0.88rem; }
+    body.compact-mode .badges-row { gap: 4px; }
+    body.compact-mode .badge { font-size: 0.68rem; padding: 2px 6px; }
+    body.compact-mode .task-footer { padding-top: 6px; flex-direction: row !important; align-items: center !important; justify-content: space-between; }
+    body.compact-mode .deadline-text { font-size: 0.74rem; }
+    body.compact-mode .btn-open { width: auto !important; font-size: 0.75rem; padding: 4px 10px; border-radius: 7px; }
+    body.compact-mode .btn-excuse { padding: 9px; font-size: 0.82rem; }
 
     @media (max-width: 480px) {
-      .stats-grid {
-        grid-template-columns: 1fr;
-      }
-      .task-footer {
-        flex-direction: column;
-        align-items: stretch;
-      }
-      .btn-open {
-        width: 100%;
-      }
+      .stats-grid { grid-template-columns: 1fr; }
+      .task-footer { flex-direction: column; align-items: stretch; }
+      .btn-open { width: 100%; }
     }
   </style>
 </head>
@@ -600,20 +374,58 @@
     </div>
   </div>
 
+  <!-- نافذة إضافة مهمة شخصية -->
+  <div class="modal-overlay" id="task-modal">
+    <div class="modal-card">
+      <h3>➕ إضافة مهمة شخصية</h3>
+      <form id="add-task-form" onsubmit="submitNewTask(event)">
+        <div class="form-field">
+          <label>اسم المهمة</label>
+          <input type="text" id="task-name" required placeholder="مثلاً: حل 3 مسائل Binary Search" />
+        </div>
+        <div class="form-field">
+          <label>الرابط (اختياري)</label>
+          <input type="url" id="task-url" placeholder="https://..." dir="ltr" />
+        </div>
+        <div class="form-field">
+          <label>الديدلاين (Deadline)</label>
+          <input type="date" id="task-deadline" required dir="ltr" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" onclick="closeModal('task-modal')">إلغاء</button>
+          <button type="submit" class="add-task-btn" id="save-task-btn">حفظ المهمة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة تسجيل عذر اليوم -->
+  <div class="modal-overlay" id="excuse-modal">
+    <div class="modal-card">
+      <h3>📝 تسجيل عذر لليوم</h3>
+      <form id="add-excuse-form" onsubmit="submitExcuse(event)">
+        <div class="form-field">
+          <label>سبب العذر</label>
+          <textarea id="excuse-reason" rows="3" required placeholder="اكتب سبب عدم التمكن من الحل اليوم..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" onclick="closeModal('excuse-modal')">إلغاء</button>
+          <button type="submit" class="add-task-btn" id="save-excuse-btn">إرسال العذر</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
-    const EXCUSE_FORM_URL = "https://tidal-xylophone-3f9.notion.site/4269f76abfb38071bc80f2d4c78f92a1?pvs=105";
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwtMEc8AQDnPaRQ9oZjSfox21hHAmBDdmiHw1MzGLpBXixWl_2juxLQgZ-T0p7uCOoj/exec";
 
     let cachedPayload = null;
+    let currentMember = null;
 
     function getCairoTodayISO() {
-      const formatter = new Intl.DateTimeFormat("en-CA", {
-        timeZone: "Africa/Cairo",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit"
-      });
-      return formatter.format(new Date());
+      return new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit"
+      }).format(new Date());
     }
 
     function getPriorityClass(priority) {
@@ -625,11 +437,8 @@
 
     function escapeHTML(str) {
       return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#039;");
     }
 
     function applyCompactPreference() {
@@ -648,10 +457,106 @@
       applyCompactPreference();
     }
 
+    function openTaskModal() {
+      document.getElementById("task-deadline").value = getCairoTodayISO();
+      document.getElementById("task-modal").classList.add("open");
+    }
+
+    function openExcuseModal() {
+      document.getElementById("excuse-modal").classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    async function submitNewTask(e) {
+      e.preventDefault();
+      if (!currentMember) return;
+
+      const btn = document.getElementById("save-task-btn");
+      const name = document.getElementById("task-name").value.trim();
+      const url = document.getElementById("task-url").value.trim();
+      const deadline = document.getElementById("task-deadline").value;
+
+      btn.disabled = true;
+      btn.textContent = "جاري الحفظ...";
+
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "add_task",
+            name, url, deadline,
+            handle: currentMember.handle || "",
+            member_name: currentMember.name || ""
+          })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "Failed");
+
+        if (!Array.isArray(currentMember.tasks)) currentMember.tasks = [];
+        currentMember.tasks.push({
+          id: data.id,
+          name,
+          url,
+          deadline,
+          category: "شخصي",
+          priority: "Maybe Useful",
+          check: false
+        });
+
+        document.getElementById("add-task-form").reset();
+        closeModal("task-modal");
+        renderMember(currentMember);
+      } catch (err) {
+        alert("تعذر حفظ المهمة في Notion. حاول مرة أخرى.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "حفظ المهمة";
+      }
+    }
+
+    async function submitExcuse(e) {
+      e.preventDefault();
+      if (!currentMember) return;
+
+      const btn = document.getElementById("save-excuse-btn");
+      const reason = document.getElementById("excuse-reason").value.trim();
+
+      btn.disabled = true;
+      btn.textContent = "جاري الإرسال...";
+
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "add_excuse",
+            handle: currentMember.handle || "",
+            name: currentMember.name || "",
+            reason
+          })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "Failed");
+
+        document.getElementById("add-excuse-form").reset();
+        closeModal("excuse-modal");
+        alert("✅ تم تسجيل عذرك لليوم بنجاح.");
+      } catch (err) {
+        alert("تعذر تسجيل العذر. حاول مرة أخرى.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "إرسال العذر";
+      }
+    }
+
     async function toggleTask(pageId, checkboxEl) {
       if (!pageId) {
         checkboxEl.checked = !checkboxEl.checked;
-        alert("معرّف المهمة غير موجود. تأكد من إضافة id للمهام في automation.py.");
+        alert("معرّف المهمة غير موجود.");
         return;
       }
 
@@ -725,6 +630,7 @@
     }
 
     function renderMember(member) {
+      currentMember = member;
       const todayCairo = getCairoTodayISO();
 
       const pendingWithDeadline = (member.tasks || []).filter(
@@ -761,6 +667,7 @@
                 <span class="meta-badge handle-badge">@${escapeHTML(member.handle || "")}</span>
               </div>
             </div>
+            <button type="button" class="add-task-btn" onclick="openTaskModal()">+ مهمة شخصية</button>
           </div>
 
           <div class="stats-grid">
@@ -818,9 +725,9 @@
         </details>
 
         <div class="excuse-wrapper">
-          <a href="${escapeHTML(EXCUSE_FORM_URL)}" target="_blank" rel="noopener noreferrer" class="btn-excuse">
+          <button type="button" onclick="openExcuseModal()" class="btn-excuse">
             لم أتمكن من الحل اليوم - تسجيل عذر
-          </a>
+          </button>
         </div>
 
         ${lastUpdatedText ? `<p class="last-updated">${lastUpdatedText}</p>` : ""}
@@ -862,10 +769,7 @@
         );
 
       if (!member) {
-        renderError(
-          "المتدرب غير موجود",
-          "تأكد من صحة الاسم أو الهاندل وحاول مرة أخرى."
-        );
+        renderError("المتدرب غير موجود", "تأكد من صحة الاسم أو الهاندل وحاول مرة أخرى.");
         return;
       }
 
@@ -897,14 +801,8 @@
       }
 
       try {
-        const response = await fetch(`data.json?t=${Date.now()}`, {
-          cache: "no-store"
-        });
-
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
-        }
-
+        const response = await fetch(`data.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
         cachedPayload = await response.json();
         resolveAndRender(initialQuery);
       } catch (err) {
