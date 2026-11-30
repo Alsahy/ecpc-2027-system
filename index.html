@@ -606,45 +606,62 @@
       batchTimer = setTimeout(flushBatchUpdates, 500);
     }
 
-    function renderTaskCard(task, mode) {
-      const isOverdue = mode === "overdue";
-      const isArchived = mode === "archived";
-      const priorityClass = getPriorityClass(task.priority);
-      const hasUrl = task.url && task.url.trim() !== "";
-      const btnClass = isArchived ? "btn-open secondary" : "btn-open";
-      const btnLabel = isArchived ? "مراجعة الرابط ↗" : "ابدأ الآن / شاهد";
-      const buttonHTML = hasUrl
-        ? `<a href="${escapeHTML(task.url)}" target="_blank" rel="noopener noreferrer" class="${btnClass}">${btnLabel}</a>`
-        : `<span class="btn-open disabled">لا يوجد رابط</span>`;
-
-      const deadlineHTML = task.deadline
-        ? `<span class="deadline-text ${isOverdue ? "is-overdue" : ""}">📅 Deadline: ${escapeHTML(task.deadline)}</span>`
-        : `<span class="deadline-text">✅ مكتملة</span>`;
-
-      return `
-        <article class="task-card ${mode} ${task.check ? "is-done" : ""}">
-          <div class="task-header">
-            <label class="task-check-wrap">
-              <input
-                type="checkbox"
-                class="task-checkbox"
-                ${task.check ? "checked" : ""}
-                onchange="toggleTask('${escapeHTML(task.id || "")}', this)"
-              />
-              <h3 class="task-name">${escapeHTML(task.name)}</h3>
-            </label>
-          </div>
-          <div class="badges-row">
-            <span class="badge badge-category">${escapeHTML(task.category || "عام")}</span>
-            <span class="badge ${priorityClass}">${escapeHTML(task.priority || "Maybe Useful")}</span>
-          </div>
-          <div class="task-footer">
-            ${deadlineHTML}
-            ${buttonHTML}
-          </div>
-        </article>
-      `;
+    function extractUrlValue(rawUrl) {
+  if (!rawUrl) return "";
+  if (typeof rawUrl === "string") return rawUrl.trim();
+  if (Array.isArray(rawUrl)) {
+    for (const item of rawUrl) {
+      const found = extractUrlValue(item);
+      if (found) return found;
     }
+    return "";
+  }
+  if (typeof rawUrl === "object") {
+    return extractUrlValue(rawUrl.url || rawUrl.href || rawUrl.value || "");
+  }
+  return "";
+}
+
+function renderTaskCard(task, mode) {
+  const isOverdue = mode === "overdue";
+  const isArchived = mode === "archived";
+  const priorityClass = getPriorityClass(task.priority);
+  const cleanUrl = extractUrlValue(task.url);
+  const hasUrl = cleanUrl !== "";
+  const btnClass = isArchived ? "btn-open secondary" : "btn-open";
+  const btnLabel = isArchived ? "مراجعة الرابط ↗" : "ابدأ الآن / شاهد";
+  const buttonHTML = hasUrl
+    ? `<a href="${escapeHTML(cleanUrl)}" target="_blank" rel="noopener noreferrer" class="${btnClass}">${btnLabel}</a>`
+    : `<span class="btn-open disabled">لا يوجد رابط</span>`;
+
+  const deadlineHTML = task.deadline
+    ? `<span class="deadline-text ${isOverdue ? "is-overdue" : ""}">📅 Deadline: ${escapeHTML(task.deadline)}</span>`
+    : `<span class="deadline-text">✅ مكتملة</span>`;
+
+  return `
+    <article class="task-card ${mode} ${task.check ? "is-done" : ""}">
+      <div class="task-header">
+        <label class="task-check-wrap">
+          <input
+            type="checkbox"
+            class="task-checkbox"
+            ${task.check ? "checked" : ""}
+            onchange="toggleTask('${escapeHTML(task.id || "")}', this)"
+          />
+          <h3 class="task-name">${escapeHTML(task.name)}</h3>
+        </label>
+      </div>
+      <div class="badges-row">
+        <span class="badge badge-category">${escapeHTML(task.category || "عام")}</span>
+        <span class="badge ${priorityClass}">${escapeHTML(task.priority || "Maybe Useful")}</span>
+      </div>
+      <div class="task-footer">
+        ${deadlineHTML}
+        ${buttonHTML}
+      </div>
+    </article>
+  `;
+}
 
     function renderError(title, message) {
       document.getElementById("app").innerHTML = `
