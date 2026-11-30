@@ -40,36 +40,6 @@
 
     .container { max-width: 720px; margin: 0 auto; }
 
-    .compact-controls { display: flex; gap: 8px; margin-bottom: 14px; }
-
-    #trainee-filter {
-      flex: 1;
-      background: var(--card-navy);
-      border: 1px solid var(--card-border);
-      border-radius: 10px;
-      padding: 8px 12px;
-      color: var(--text-main);
-      font-size: 0.85rem;
-      font-family: inherit;
-      outline: none;
-    }
-    #trainee-filter:focus { border-color: var(--cyan-primary); }
-
-    #compact-btn {
-      background: #1e293b;
-      border: 1px solid #334155;
-      color: var(--text-muted);
-      border-radius: 10px;
-      padding: 8px 14px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      font-family: inherit;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.2s ease;
-    }
-    #compact-btn:hover { border-color: var(--cyan-primary); color: var(--cyan-glow); }
-
     .profile-card {
       background: linear-gradient(145deg, #111c33 0%, var(--card-navy) 100%);
       border: 1px solid var(--card-border);
@@ -273,9 +243,6 @@
     }
     .btn-excuse:hover { background: var(--danger-bg); border-color: var(--danger); }
 
-    .last-updated { text-align: center; margin-top: 16px; font-size: 0.78rem; color: var(--text-muted); }
-
-    /* النوافذ المنبثقة (Modals) */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -323,31 +290,6 @@
       cursor: pointer;
     }
 
-    /* الوضع المدمج (Compact Mode) */
-    body.compact-mode { padding: 8px; }
-    body.compact-mode .container { max-width: 340px; margin: 0 auto; }
-    body.compact-mode .profile-card { padding: 12px; margin-bottom: 12px; border-radius: 12px; }
-    body.compact-mode .profile-top { margin-bottom: 10px; }
-    body.compact-mode .trainee-name { font-size: 1.05rem; }
-    body.compact-mode .trainee-meta { gap: 4px; }
-    body.compact-mode .meta-badge { font-size: 0.72rem; padding: 1px 7px; }
-    body.compact-mode .stats-grid { grid-template-columns: 1fr; gap: 6px; }
-    body.compact-mode .stat-box { padding: 6px 10px; }
-    body.compact-mode .stat-label { font-size: 0.76rem; }
-    body.compact-mode .stat-value { font-size: 0.95rem; }
-    body.compact-mode .section, body.compact-mode .archive-details { margin-bottom: 16px; }
-    body.compact-mode .section-header { margin-bottom: 8px; }
-    body.compact-mode .section-title, body.compact-mode .archive-summary { font-size: 0.92rem; }
-    body.compact-mode .task-list { gap: 8px; }
-    body.compact-mode .task-card { padding: 10px; gap: 8px; border-radius: 10px; }
-    body.compact-mode .task-name { font-size: 0.88rem; }
-    body.compact-mode .badges-row { gap: 4px; }
-    body.compact-mode .badge { font-size: 0.68rem; padding: 2px 6px; }
-    body.compact-mode .task-footer { padding-top: 6px; flex-direction: row !important; align-items: center !important; justify-content: space-between; }
-    body.compact-mode .deadline-text { font-size: 0.74rem; }
-    body.compact-mode .btn-open { width: auto !important; font-size: 0.75rem; padding: 4px 10px; border-radius: 7px; }
-    body.compact-mode .btn-excuse { padding: 9px; font-size: 0.82rem; }
-
     @media (max-width: 480px) {
       .stats-grid { grid-template-columns: 1fr; }
       .task-footer { flex-direction: column; align-items: stretch; }
@@ -357,19 +299,6 @@
 </head>
 <body>
   <div class="container">
-    <div class="compact-controls">
-      <input
-        type="text"
-        id="trainee-filter"
-        placeholder="بحث باسم المتدرب أو الهاندل..."
-        oninput="filterTrainee()"
-      />
-      <button type="button" onclick="toggleCompactMode()" id="compact-btn" title="تبديل العرض المدمج">
-        📱 مدمج
-      </button>
-      </button>
-    </div>
-
     <div id="app">
       <div class="empty-state">جاري تحميل بيانات المتدرب...</div>
     </div>
@@ -446,7 +375,6 @@
         .replace(/"/g, "&quot;").replace(/'/g, "&#039;");
     }
 
-    // --- إدارة التخزين المحلي المؤقت حتى يتم تحديث data.json ---
     function loadCheckOverrides() {
       try {
         return JSON.parse(localStorage.getItem(CHECK_OVERRIDES_KEY) || "{}");
@@ -491,7 +419,6 @@
       const baseDone = Array.isArray(member.completed_tasks) ? member.completed_tasks : [];
       const existingIds = new Set([...baseOpen, ...baseDone].map((t) => String(t.id)));
 
-      // دمج المهام الشخصية المضافة حديثاً إذا لم تصل بعد في data.json
       const customTasks = loadCustomTasks();
       const remainingCustom = [];
       const injectedTasks = [];
@@ -544,22 +471,6 @@
       member.tasks = nextOpen;
       member.completed_tasks = nextDone;
       return member;
-    }
-
-    function applyCompactPreference() {
-      const saved = localStorage.getItem("ecpc_compact_mode") === "true";
-      document.body.classList.toggle("compact-mode", saved);
-      const btn = document.getElementById("compact-btn");
-      if (btn) {
-        btn.textContent = saved ? "📺 طبيعي" : "📱 مدمج";
-        btn.style.borderColor = saved ? "var(--cyan-primary)" : "";
-      }
-    }
-
-    function toggleCompactMode() {
-      const isCompact = document.body.classList.toggle("compact-mode");
-      localStorage.setItem("ecpc_compact_mode", isCompact);
-      applyCompactPreference();
     }
 
     function openTaskModal() {
@@ -661,37 +572,28 @@
       }
     }
 
-    async function refreshData() {
-      const btn = document.getElementById("refresh-btn");
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = "⏳ جاري التحديث...";
-      }
-      try {
-        // مسح التعديلات المؤقتة التي تطابقت أو الاعتماد على النسخة المرفوعة مباشرة
-        localStorage.removeItem(CHECK_OVERRIDES_KEY);
-        const response = await fetch(`data.json?t=${Date.now()}`, { cache: "no-store" });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        cachedPayload = await response.json();
-        const currentQuery = document.getElementById("trainee-filter").value.trim();
-        resolveAndRender(currentQuery);
-      } catch (err) {
-        alert("تعذر تحديث البيانات حالياً.");
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = "🔄 تحديث";
-        }
-      }
+    function flushBatchUpdates() {
+      if (queuedUpdates.size === 0) return;
+      const entries = Array.from(queuedUpdates.entries());
+      queuedUpdates.clear();
+
+      const items = entries.map(([page_id, checked]) => ({ page_id, checked }));
+
+      fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        keepalive: true,
+        body: JSON.stringify({ action: "batch_toggle_tasks", items })
+      }).catch(() => {});
     }
 
     function toggleTask(pageId, checkboxEl) {
       if (!pageId) return;
+
       const id = String(pageId);
       const nextChecked = checkboxEl.checked;
       const archiveOpen = document.querySelector(".archive-details")?.open || false;
 
-      // حفظ الحالة محلياً فوراً حتى لا تتراجع عند Refresh قبل تشغيل الـ Workflow
       saveCheckOverride(id, nextChecked);
       if (currentMember) {
         renderMember(currentMember);
@@ -699,13 +601,9 @@
         if (archiveEl) archiveEl.open = archiveOpen || nextChecked;
       }
 
-      // إرسال صامت لـ Notion بدون إظهار alerts أو عكس الحالة عند البطء
-      fetch(APPS_SCRIPT_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        keepalive: true,
-        body: JSON.stringify({ action: "toggle_task", page_id: id, checked: nextChecked })
-      }).catch(() => {});
+      queuedUpdates.set(id, nextChecked);
+      clearTimeout(batchTimer);
+      batchTimer = setTimeout(flushBatchUpdates, 500);
     }
 
     function renderTaskCard(task, mode) {
@@ -778,10 +676,6 @@
         .sort((a, b) => (b.deadline || "").localeCompare(a.deadline || ""));
 
       const solvedIcon = currentMember.solved_today ? "✅ تم الحل" : "❌ لم يُحل بعد";
-      const lastUpdatedText = currentMember.last_updated
-        ? `آخر تحديث للبيانات: ${escapeHTML(currentMember.last_updated)}`
-        : "";
-
       document.title = `${currentMember.name} | ECPC 2027`;
 
       document.getElementById("app").innerHTML = `
@@ -857,8 +751,6 @@
             لم أتمكن من الحل اليوم - تسجيل عذر
           </button>
         </div>
-
-        ${lastUpdatedText ? `<p class="last-updated">${lastUpdatedText}</p>` : ""}
       `;
     }
 
@@ -878,8 +770,8 @@
       const q = (queryKey || "").trim().toLowerCase();
       if (!q) {
         renderError(
-          "اختر المتدرب",
-          "اكتب اسمك أو الهاندل في خانة البحث بالأعلى، أو افتح الرابط المخصص لك (?handle=YourHandle)."
+          "رابط غير مكتمل",
+          "افتح الرابط المخصص لك الذي يحتوي على اسمك أو الهاندل (?handle=YourHandle)."
         );
         return;
       }
@@ -897,36 +789,16 @@
         );
 
       if (!member) {
-        renderError("المتدرب غير موجود", "تأكد من صحة الاسم أو الهاندل وحاول مرة أخرى.");
+        renderError("المتدرب غير موجود", "تأكد من صحة الرابط أو الهاندل وحاول مرة أخرى.");
         return;
       }
 
       renderMember(member);
     }
 
-    function filterTrainee() {
-      const query = document.getElementById("trainee-filter").value.trim();
-      const url = new URL(window.location.href);
-
-      if (query) {
-        url.searchParams.set("handle", query);
-      } else {
-        url.searchParams.delete("handle");
-        url.searchParams.delete("id");
-      }
-
-      window.history.replaceState({}, "", url);
-      resolveAndRender(query);
-    }
-
     async function initWidget() {
-      applyCompactPreference();
-
       const params = new URLSearchParams(window.location.search);
       const initialQuery = (params.get("handle") || params.get("id") || "").trim();
-      if (initialQuery) {
-        document.getElementById("trainee-filter").value = initialQuery;
-      }
 
       try {
         const response = await fetch(`${APPS_SCRIPT_URL}?action=members&t=${Date.now()}`, { cache: "no-store" });
