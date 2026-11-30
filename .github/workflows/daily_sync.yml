@@ -1,15 +1,25 @@
-name: ECPC 2027 Daily Sync
+name: ECPC 2027 Daily Sync & Reminders
 
 on:
   schedule:
-    - cron: "0 21 * * *"
+    # يعمل تلقائياً الساعة 9:00 مساءً بتوقيت القاهرة (19:00 UTC شتاءً)
+    - cron: '0 19 * * *'
   workflow_dispatch:
+    inputs:
+      send_reminders:
+        description: 'هل تريد إرسال تنبيهات تيليجرام الفردية للمتدربين؟'
+        required: true
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
 
 permissions:
   contents: write
 
 jobs:
-  sync:
+  sync-and-notify:
     runs-on: ubuntu-latest
 
     steps:
@@ -19,26 +29,23 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: '3.11'
 
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        run: pip install requests
 
       - name: Run automation script
         env:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          # يرسل التنبيهات تلقائياً في موعد الـ schedule، أو حسب اختيارك في التشغيل اليدوي
+          SEND_REMINDERS: ${{ github.event_name == 'schedule' && 'true' || inputs.send_reminders }}
         run: python automation.py
 
       - name: Commit and push updated data.json
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
           git add data.json
-          if git diff --cached --quiet; then
-            echo "No changes to data.json"
-          else
-            git commit -m "chore: update data.json"
-            git push
-          fi
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update data.json" && git push)

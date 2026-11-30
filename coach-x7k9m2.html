@@ -47,14 +47,13 @@
       margin: 0 auto;
     }
 
-    /* الهيدر العلوي */
     .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 14px;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
       padding-bottom: 14px;
       border-bottom: 1px solid var(--card-border);
     }
@@ -97,92 +96,6 @@
       color: #fca5a5;
     }
 
-    /* شريط توليد التقارير */
-    .report-bar {
-      background: var(--card-navy);
-      border: 1px solid var(--card-border);
-      border-right: 3px solid var(--cyan-primary);
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 16px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .report-bar-title {
-      font-size: 0.9rem;
-      font-weight: 800;
-      color: var(--text-main);
-    }
-
-    .report-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .date-field {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      font-weight: 700;
-    }
-
-    .date-input {
-      background: var(--subcard-navy);
-      border: 1px solid var(--card-border);
-      border-radius: 8px;
-      padding: 6px 10px;
-      color: var(--text-main);
-      font-family: inherit;
-      font-size: 0.82rem;
-      direction: ltr;
-      outline: none;
-    }
-
-    .date-input:focus {
-      border-color: var(--cyan-primary);
-    }
-
-    .report-btn {
-      background: var(--cyan-primary);
-      color: #042f2e;
-      border: none;
-      border-radius: 10px;
-      padding: 8px 16px;
-      font-family: inherit;
-      font-size: 0.84rem;
-      font-weight: 800;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .report-btn:hover {
-      background: var(--cyan-glow);
-    }
-
-    .report-btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    .report-status {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--cyan-glow);
-    }
-
-    .report-status.err {
-      color: #fca5a5;
-    }
-
-    /* شريط الفلاتر والبحث */
     .controls-bar {
       display: flex;
       flex-wrap: wrap;
@@ -238,7 +151,6 @@
       color: var(--cyan-glow);
     }
 
-    /* شبكة الفرق (Gallery View) */
     .teams-gallery {
       display: grid;
       grid-template-columns: 1fr;
@@ -314,7 +226,15 @@
       border-color: rgba(239, 68, 68, 0.35);
     }
 
-    /* شبكة الأعضاء داخل الفريق (3 أعضاء في الصف) */
+    .wa-chip {
+      text-decoration: none;
+      transition: background 0.2s ease;
+    }
+
+    .wa-chip:hover {
+      background: rgba(16, 185, 129, 0.2);
+    }
+
     .members-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -380,6 +300,16 @@
       color: var(--text-main);
     }
 
+    .wa-link {
+      color: #6ee7b7;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .wa-link:hover {
+      text-decoration: underline;
+    }
+
     .member-kpis {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -413,7 +343,6 @@
       color: #fca5a5;
     }
 
-    /* قائمة مهام العضو */
     .tasks-box {
       display: flex;
       flex-direction: column;
@@ -577,24 +506,6 @@
       <div class="summary-pills" id="summary-pills"></div>
     </header>
 
-    <section class="report-bar">
-      <div class="report-bar-title">📄 تقارير الأداء الدورية (PDF لكل فريق → تيليجرام)</div>
-      <div class="report-controls">
-        <label class="date-field">
-          <span>من:</span>
-          <input type="date" id="report-start" class="date-input" />
-        </label>
-        <label class="date-field">
-          <span>إلى:</span>
-          <input type="date" id="report-end" class="date-input" />
-        </label>
-        <button type="button" id="report-btn" class="report-btn" onclick="triggerReports()">
-          🚀 إرسال التقارير الآن
-        </button>
-        <span id="report-status" class="report-status"></span>
-      </div>
-    </section>
-
     <div class="controls-bar">
       <input
         type="text"
@@ -607,6 +518,15 @@
         <button type="button" class="filter-btn active" data-filter="all" onclick="setFilter('all', this)">الكل</button>
         <button type="button" class="filter-btn" data-filter="unsolved" onclick="setFilter('unsolved', this)">❌ لم يحل اليوم</button>
         <button type="button" class="filter-btn" data-filter="overdue" onclick="setFilter('overdue', this)">🔴 لديه متأخرات</button>
+        <a
+          href="https://github.com/Alsahy/ecpc-2027-system/actions/workflows/generate_reports.yml"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="filter-btn"
+          style="text-decoration: none; border-color: var(--cyan-primary); color: var(--cyan-glow);"
+        >
+          📄 توليد تقارير PDF (تيليجرام)
+        </a>
       </div>
     </div>
 
@@ -617,75 +537,19 @@
 
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwtMEc8AQDnPaRQ9oZjSfox21hHAmBDdmiHw1MzGLpBXixWl_2juxLQgZ-T0p7uCOoj/exec";
+    const SITE_BASE_URL = "https://ecpc-2027-system.vercel.app";
 
     let allMembers = [];
     let activeFilter = "all";
 
-    function getCairoDateISO(offsetDays = 0) {
-      const target = new Date(Date.now() + offsetDays * 86400000);
+    function getCairoTodayISO() {
       const formatter = new Intl.DateTimeFormat("en-CA", {
         timeZone: "Africa/Cairo",
         year: "numeric",
         month: "2-digit",
         day: "2-digit"
       });
-      return formatter.format(target);
-    }
-
-    function initReportDates() {
-      const startEl = document.getElementById("report-start");
-      const endEl = document.getElementById("report-end");
-      if (startEl && !startEl.value) startEl.value = getCairoDateISO(-30);
-      if (endEl && !endEl.value) endEl.value = getCairoDateISO(0);
-    }
-
-    async function triggerReports() {
-      const startDate = document.getElementById("report-start").value;
-      const endDate = document.getElementById("report-end").value;
-      const btn = document.getElementById("report-btn");
-      const statusEl = document.getElementById("report-status");
-
-      if (!startDate || !endDate) {
-        statusEl.className = "report-status err";
-        statusEl.textContent = "اختر تاريخ البداية والنهاية أولاً.";
-        return;
-      }
-
-      if (startDate > endDate) {
-        statusEl.className = "report-status err";
-        statusEl.textContent = "تاريخ البداية يجب أن يكون قبل تاريخ النهاية.";
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = "⏳ جاري الإرسال...";
-      statusEl.className = "report-status";
-      statusEl.textContent = "";
-
-      try {
-        const res = await fetch(APPS_SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "trigger_reports",
-            start_date: startDate,
-            end_date: endDate,
-            team_name: ""
-          })
-        });
-
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error || "Trigger failed");
-
-        statusEl.className = "report-status";
-        statusEl.textContent = "✅ تم التشغيل! ستصلك التقارير على تيليجرام خلال دقيقة.";
-      } catch (err) {
-        statusEl.className = "report-status err";
-        statusEl.textContent = "❌ فشل التشغيل: " + err.message;
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "🚀 إرسال التقارير الآن";
-      }
+      return formatter.format(new Date());
     }
 
     function escapeHTML(str) {
@@ -709,6 +573,46 @@
       document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
       if (btnEl) btnEl.classList.add("active");
       renderGallery();
+    }
+
+    function buildWhatsAppMemberLink(member, overdueTasks) {
+      const handle = (member.handle || "").trim();
+      const widgetUrl = `${SITE_BASE_URL}/?handle=${encodeURIComponent(handle)}`;
+      const lines = [`أهلاً يا ${member.name} 👋`];
+
+      if (!member.solved_today) {
+        lines.push("❌ لسه محلّتش النهاردة على Codeforces، شد حيلك قبل آخر اليوم!");
+      } else {
+        lines.push(`✅ عاش على حل النهاردة! (🔥 Streak: ${Number(member.streak || 0)})`);
+      }
+
+      if (overdueTasks.length > 0) {
+        lines.push(`🔴 متأخر عليك ${overdueTasks.length} مهام:`);
+        overdueTasks.slice(0, 4).forEach((t) => lines.push(`- ${t.name} (${t.deadline})`));
+      }
+
+      lines.push(`🔗 لوحتك: ${widgetUrl}`);
+
+      const cleanPhone = String(member.whatsapp || "").replace(/\D/g, "");
+      const encodedText = encodeURIComponent(lines.join("\n"));
+      return cleanPhone
+        ? `https://wa.me/${cleanPhone}?text=${encodedText}`
+        : `https://wa.me/?text=${encodedText}`;
+    }
+
+    function buildWhatsAppTeamLink(team, todayCairo) {
+      const teamUrl = `${SITE_BASE_URL}/team.html?team=${encodeURIComponent(team.name)}`;
+      const lines = [`📊 ملخص فريق ${team.name} اليوم:`];
+
+      team.members.forEach((m) => {
+        const overdue = getMemberPendingTasks(m, todayCairo).filter((t) => t.isOverdue).length;
+        const status = m.solved_today ? "✅" : "❌";
+        const overdueTxt = overdue > 0 ? ` | 🔴 متأخرات: ${overdue}` : "";
+        lines.push(`${status} ${m.name} (🔥 ${Number(m.streak || 0)})${overdueTxt}`);
+      });
+
+      lines.push(`🔗 مساحة الفريق: ${teamUrl}`);
+      return `https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`;
     }
 
     async function toggleTask(pageId, checkboxEl) {
@@ -779,10 +683,12 @@
 
     function renderMemberCard(member, todayCairo) {
       const tasks = getMemberPendingTasks(member, todayCairo);
-      const overdueCount = tasks.filter((t) => t.isOverdue).length;
+      const overdueTasks = tasks.filter((t) => t.isOverdue);
+      const overdueCount = overdueTasks.length;
       const handle = (member.handle || "").trim();
       const cfUrl = handle ? `https://codeforces.com/profile/${encodeURIComponent(handle)}` : "";
       const widgetUrl = handle ? `index.html?handle=${encodeURIComponent(handle)}` : "index.html";
+      const waUrl = buildWhatsAppMemberLink(member, overdueTasks);
 
       return `
         <article class="member-card ${overdueCount > 0 ? "has-overdue" : ""}">
@@ -792,6 +698,7 @@
               <div class="member-links">
                 ${handle ? `<a href="${cfUrl}" target="_blank" rel="noopener noreferrer" class="member-link">@${escapeHTML(handle)}</a>` : ""}
                 <a href="${widgetUrl}" target="_blank" rel="noopener noreferrer" class="widget-link">• فتح الـ Widget ↗</a>
+                <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="wa-link">• 💬 واتساب ↗</a>
               </div>
             </div>
           </div>
@@ -848,7 +755,7 @@
     }
 
     function renderGallery() {
-      const todayCairo = getCairoDateISO(0);
+      const todayCairo = getCairoTodayISO();
       const query = (document.getElementById("search-input").value || "").trim().toLowerCase();
 
       const filteredMembers = allMembers.filter((m) => {
@@ -918,6 +825,14 @@
                   <span class="team-stat-chip ${overdueInTeam > 0 ? "warn" : ""}">
                     متأخرات: ${overdueInTeam}
                   </span>
+                  <a
+                    href="${buildWhatsAppTeamLink(team, todayCairo)}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="team-stat-chip ok wa-chip"
+                  >
+                    💬 ملخص للجروب ↗
+                  </a>
                 </div>
               </div>
               <div class="members-grid">
@@ -932,13 +847,12 @@
     }
 
     async function initCoachDashboard() {
-      initReportDates();
       try {
         const res = await fetch(`data.json?t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const payload = await res.json();
         allMembers = Array.isArray(payload) ? payload : [payload];
-        const todayCairo = getCairoDateISO(0);
+        const todayCairo = getCairoTodayISO();
         renderSummary(todayCairo);
         renderGallery();
       } catch (err) {

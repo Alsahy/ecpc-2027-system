@@ -1,430 +1,257 @@
-import html
 import json
 import os
 import time
-from datetime import datetime, timedelta
-from pathlib import Path
+import urllib.parse
+from datetime import datetime
 from zoneinfo import ZoneInfo
-
 import requests
 
-# =========================================================
-# الإعدادات والـ Environment Variables
-# =========================================================
+# ================= الإعدادات والمتغيرات =================
+NOTION_TOKEN = os.getenv("NOTION_TOKEN", "").strip()
+TEAMS_DB_ID = os.getenv("TEAMS_DB_ID", "4269f76abfb3819aad63c522b8e250c8").strip()
+MEMBERS_DB_ID = os.getenv("MEMBERS_DB_ID", "4269f76abfb381009852ee9a6888b7dc").strip()
+TASKS_DB_ID = os.getenv("TASKS_DB_ID", "4269f76abfb3817ebb85f407b203cdca").strip()
+EXCUSES_DB_ID = os.getenv("EXCUSES_DB_ID", "4269f76abfb3813cb149c6c895d4a714").strip()
+
+TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "").strip()
+SEND_REMINDERS = os.getenv("SEND_REMINDERS", "false").strip().lower() == "true"
+SITE_BASE_URL = "https://ecpc-2027-system.vercel.app"
+
 CAIRO_TZ = ZoneInfo("Africa/Cairo")
-NOTION_VERSION = "2022-06-28"
-DB_IDS_PATH = Path("db_ids.json")
-OUTPUT_JSON_PATH = Path("data.json")
-
-NOTION_TOKEN = os.environ["NOTION_TOKEN"].strip()
-TELEGRAM_BOT_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"].strip()
-TELEGRAM_CHAT_ID = os.environ["TELEGRAM_CHAT_ID"].strip()
-
 NOTION_HEADERS = {
     "Authorization": f"Bearer {NOTION_TOKEN}",
-    "Notion-Version": NOTION_VERSION,
+    "Notion-Version": "2022-06-28",
     "Content-Type": "application/json",
 }
 
 
-# =========================================================
-# تحميل معرفات قواعد البيانات من db_ids.json
-# =========================================================
-def load_db_ids(path: Path) -> dict[str, str]:
-    with path.open("r", encoding="utf-8") as f:
-        return json.load(f)
-
-
-# =========================================================
-# دوال Notion API المساعدة
-# =========================================================
-def query_notion_database(database_id: str, filter_payload: dict | None = None) -> list[dict]:
-    url = f"https://api.notion.com/v1/databases/{database_id}/query"
-    results: list[dict] = []
-    has_more = True
-    next_cursor = None
-
-    while has_more:
-        payload: dict = {}
-        if filter_payload:
-            payload["filter"] = filter_payload
-        if next_cursor:
-            payload["start_cursor"] = next_cursor
-
-        resp = requests.post(url, headers=NOTION_HEADERS, json=payload, timeout=30)
-        resp.raise_for_status()
-        data = resp.json()
+# ================= دوال مساعدة لـ Notion =================
+def notion_query_all(db_id: str, payload: dict | None = None) -> list:
+    url = f"https://api.notion.com/v1/databases/{db_id}/query"
+    results = []
+    body = dict(payload or {})
+    while True:
+        res = requests.post(url, headers=NOTION_HEADERS, json=body, timeout=25)
+        res.raise_for_status()
+        data = res.json()
         results.extend(data.get("results", []))
-        has_more = data.get("has_more", False)
-        next_cursor = data.get("next_cursor")
-        time.sleep(0.35)
-
+        if not data.get("has_more"):
+            break
+        body["start_cursor"] = data.get("next_cursor")
     return results
 
 
-def update_notion_page(page_id: str, properties: dict) -> None:
-    url = f"https://api.notion.com/v1/pages/{page_id}"
-    resp = requests.patch(url, headers=NOTION_HEADERS, json={"properties": properties}, timeout=30)
-    resp.raise_for_status()
-    time.sleep(0.35)
-
-
-def extract_title(prop: dict | None) -> str:
-    if not prop or prop.get("type") != "title":
+def get_text(prop: dict | None) -> str:
+    if not prop:
         return ""
-    return "".join(part.get("plain_text", "") for part in prop.get("title", [])).strip()
-
-
-def extract_rich_text(prop: dict | None) -> str:
-    if not prop or prop.get("type") != "rich_text":
-        return ""
-    return "".join(part.get("plain_text", "") for part in prop.get("rich_text", [])).strip()
-
-
-def extract_select(prop: dict | None) -> str:
-    if not prop or prop.get("type") != "select":
-        return ""
-    sel = prop.get("select")
-    return sel.get("name", "").strip() if sel else ""
-
-
-def extract_checkbox(prop: dict | None) -> bool:
-    if not prop or prop.get("type") != "checkbox":
-        return False
-    return bool(prop.get("checkbox", False))
-
-
-def extract_date_raw(prop: dict | None) -> str:
-    if not prop or prop.get("type") != "date":
-        return ""
-    d = prop.get("date")
-    if not d or not d.get("start"):
-        return ""
-    return str(d["start"]).strip()
-
-
-def extract_relation_ids(prop: dict | None) -> list[str]:
-    if not prop or prop.get("type") != "relation":
-        return []
-    return [item["id"] for item in prop.get("relation", []) if "id" in item]
-
-
-def extract_rollup_value(prop: dict | None) -> str:
-    if not prop or prop.get("type") != "rollup":
-        return ""
-    rollup = prop.get("rollup", {})
-    r_type = rollup.get("type")
-
-    if r_type == "array":
-        for item in rollup.get("array", []):
-            item_type = item.get("type")
-            if item_type == "select" and item.get("select"):
-                return item["select"].get("name", "").strip()
-            if item_type == "url" and item.get("url"):
-                return item["url"].strip()
-            if item_type == "rich_text":
-                txt = "".join(p.get("plain_text", "") for p in item.get("rich_text", [])).strip()
-                if txt:
-                    return txt
-            if item_type == "title":
-                txt = "".join(p.get("plain_text", "") for p in item.get("title", [])).strip()
-                if txt:
-                    return txt
-    elif r_type == "string":
-        return (rollup.get("string") or "").strip()
-
+    ptype = prop.get("type")
+    if ptype == "title":
+        return "".join(t.get("plain_text", "") for t in prop.get("title", [])).strip()
+    if ptype == "rich_text":
+        return "".join(t.get("plain_text", "") for t in prop.get("rich_text", [])).strip()
+    if ptype == "select" and prop.get("select"):
+        return prop["select"].get("name", "").strip()
+    if ptype == "url":
+        return (prop.get("url") or "").strip()
+    if ptype == "phone_number":
+        return (prop.get("phone_number") or "").strip()
     return ""
 
 
-# =========================================================
-# دوال التوقيت والديدلاين (توقيت القاهرة)
-# =========================================================
-def parse_deadline_cairo(raw_date: str) -> tuple[datetime, bool]:
-    if "T" in raw_date:
-        normalized = raw_date.replace("Z", "+00:00")
-        dt = datetime.fromisoformat(normalized)
-        if dt.tzinfo is None:
-            dt = dt.replace(tzinfo=CAIRO_TZ)
-        else:
-            dt = dt.astimezone(CAIRO_TZ)
-        return dt, False
-
-    dt_date = datetime.strptime(raw_date[:10], "%Y-%m-%d").replace(
-        hour=23, minute=59, second=59, tzinfo=CAIRO_TZ
-    )
-    return dt_date, True
+def get_number(prop: dict | None) -> int:
+    if not prop or prop.get("type") != "number" or prop.get("number") is None:
+        return 0
+    return int(prop["number"])
 
 
-# =========================================================
-# دوال Codeforces API
-# =========================================================
-def fetch_cf_solved_dates(handle: str) -> tuple[set[str], str | None]:
+def get_checkbox(prop: dict | None) -> bool:
+    return bool(prop and prop.get("type") == "checkbox" and prop.get("checkbox"))
+
+
+def get_date(prop: dict | None) -> str:
+    if not prop or prop.get("type") != "date" or not prop.get("date"):
+        return ""
+    return (prop["date"].get("start") or "")[:10]
+
+
+def get_relation_ids(prop: dict | None) -> list[str]:
+    if not prop or prop.get("type") != "relation":
+        return []
+    return [r["id"] for r in prop.get("relation", []) if "id" in r]
+
+
+# ================= فحص Codeforces =================
+def check_solved_today_cf(handle: str, today_iso: str) -> bool:
     if not handle:
-        return set(), "No Codeforces handle"
-
-    url = f"https://codeforces.com/api/user.status?handle={handle}&from=1&count=300"
+        return False
+    url = f"https://codeforces.com/api/user.status?handle={urllib.parse.quote(handle)}&from=1&count=25"
     try:
-        resp = requests.get(url, timeout=20)
-        data = resp.json()
-        if resp.status_code != 200 or data.get("status") != "OK":
-            comment = data.get("comment", f"HTTP {resp.status_code}")
-            return set(), f"CF API Error ({handle}): {comment}"
-
-        solved_dates: set[str] = set()
+        res = requests.get(url, timeout=15)
+        if res.status_code != 200:
+            return False
+        data = res.json()
+        if data.get("status") != "OK":
+            return False
         for sub in data.get("result", []):
-            if sub.get("verdict") == "OK" and "creationTimeSeconds" in sub:
-                dt_cairo = datetime.fromtimestamp(sub["creationTimeSeconds"], tz=CAIRO_TZ)
-                solved_dates.add(dt_cairo.strftime("%Y-%m-%d"))
-
-        time.sleep(0.5)
-        return solved_dates, None
-    except Exception as exc:
-        return set(), f"CF Request Failed ({handle}): {exc}"
-
-
-def calculate_streak(today_dt: datetime, solved_dates: set[str], excused_dates: set[str]) -> int:
-    active_dates = solved_dates | excused_dates
-    today_str = today_dt.strftime("%Y-%m-%d")
-
-    cursor = today_dt if today_str in active_dates else (today_dt - timedelta(days=1))
-
-    streak = 0
-    while cursor.strftime("%Y-%m-%d") in active_dates:
-        streak += 1
-        cursor -= timedelta(days=1)
-
-    return streak
+            if sub.get("verdict") == "OK":
+                sub_date = datetime.fromtimestamp(sub["creationTimeSeconds"], CAIRO_TZ).strftime("%Y-%m-%d")
+                if sub_date == today_iso:
+                    return True
+    except Exception as e:
+        print(f"CF API error for {handle}: {e}")
+    return False
 
 
-# =========================================================
-# إرسال تقرير Telegram للكوتش فقط
-# =========================================================
-def send_telegram_message(text: str) -> None:
-    url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage"
-    max_len = 4000
-    chunks = [text[i : i + max_len] for i in range(0, len(text), max_len)]
-
-    for chunk in chunks:
-        payload = {
-            "chat_id": TELEGRAM_CHAT_ID,
-            "text": chunk,
-            "parse_mode": "HTML",
-            "disable_web_page_preview": True,
-        }
-        resp = requests.post(url, json=payload, timeout=20)
-        resp.raise_for_status()
-        time.sleep(0.3)
+# ================= إرسال رسائل تيليجرام =================
+def send_telegram_message(chat_id: str, text: str) -> bool:
+    if not TELEGRAM_BOT_TOKEN or not chat_id:
+        return False
+    try:
+        res = requests.post(
+            f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage",
+            json={"chat_id": str(chat_id).strip(), "text": text, "disable_web_page_preview": True},
+            timeout=15,
+        )
+        return res.status_code == 200
+    except Exception as e:
+        print(f"Telegram error for {chat_id}: {e}")
+        return False
 
 
-# =========================================================
-# المنطق الرئيسي للنظام
-# =========================================================
-def main() -> None:
-    db_ids = load_db_ids(DB_IDS_PATH)
-    teams_db_id = db_ids["Teams DB"]
-    members_db_id = db_ids["Members DB"]
-    tasks_db_id = db_ids["Tasks Tracking DB"]
-    excuses_db_id = db_ids["Daily Excuses DB"]
+def build_trainee_reminder(member: dict, overdue_tasks: list) -> str:
+    handle = member.get("handle", "")
+    widget_url = f"{SITE_BASE_URL}/?handle={urllib.parse.quote(handle)}"
+    lines = [f"أهلاً يا {member['name']} 👋"]
+
+    if not member.get("solved_today"):
+        lines.append("❌ لسه مفيش مسألة اتحلت النهاردة على Codeforces — حافظ على الـ Streak بتاعك!")
+    if overdue_tasks:
+        lines.append(f"🔴 عندك {len(overdue_tasks)} مهام متأخرة:")
+        for t in overdue_tasks[:3]:
+            lines.append(f"• {t['name']} (Deadline: {t['deadline']})")
+
+    lines.append(f"🔗 صفحتك: {widget_url}")
+    return "\n".join(lines)
+
+
+# ================= التنفيذ الرئيسي =================
+def main():
+    if not NOTION_TOKEN:
+        raise ValueError("NOTION_TOKEN environment variable is missing.")
 
     now_cairo = datetime.now(CAIRO_TZ)
-    today_str = now_cairo.strftime("%Y-%m-%d")
+    today_iso = now_cairo.strftime("%Y-%m-%d")
     last_updated_str = now_cairo.strftime("%Y-%m-%d %H:%M (Cairo)")
 
-    # 1. قراءة الفرق (Teams DB)
-    teams_map: dict[str, dict[str, str]] = {}
-    for page in query_notion_database(teams_db_id):
-        props = page["properties"]
-        teams_map[page["id"]] = {
-            "name": extract_title(props.get("Team Name")),
-            "plan": extract_select(props.get("Plan")),
-        }
+    # 1. جلب الفرق
+    teams_map = {}
+    for page in notion_query_all(TEAMS_DB_ID):
+        props = page.get("properties", {})
+        team_name = ""
+        for p in props.values():
+            if p.get("type") == "title":
+                team_name = get_text(p)
+                break
+        plan_name = get_text(props.get("Plan")) or "غير محدد"
+        teams_map[page["id"]] = {"name": team_name, "plan": plan_name}
 
-    # 2. قراءة المتدربين (Members DB)
-    members_by_id: dict[str, dict] = {}
-    for page in query_notion_database(members_db_id):
-        props = page["properties"]
-        member_id = page["id"]
-        team_ids = extract_relation_ids(props.get("Team"))
-        team_info = teams_map.get(team_ids[0], {}) if team_ids else {}
+    # 2. جلب أعذار اليوم
+    excused_keys = set()
+    for page in notion_query_all(EXCUSES_DB_ID):
+        props = page.get("properties", {})
+        if get_date(props.get("Date")) == today_iso:
+            name_or_handle = get_text(props.get("Name")).lower()
+            if name_or_handle:
+                excused_keys.add(name_or_handle)
 
-        members_by_id[member_id] = {
-            "page_id": member_id,
-            "name": extract_title(props.get("Name")),
-            "handle": extract_rich_text(props.get("Codeforces Handle")),
-            "team": team_info.get("name", ""),
-            "plan": team_info.get("plan", ""),
-            "solved_today": False,
-            "streak": 0,
-            "excused_dates": set(),
-            "excuse_reason_today": "",
-            "tasks": [],
-            "completed_tasks": [],
-            "tasks_meta": [],
-        }
-
-    # 3. قراءة الأعذار اليومية (Daily Excuses DB)
-    for page in query_notion_database(excuses_db_id):
-        props = page["properties"]
-        raw_date = extract_date_raw(props.get("Date"))
-        excuse_date = raw_date[:10] if raw_date else ""
-        reason = extract_rich_text(props.get("Excuse Reason"))
-        member_rel_ids = extract_relation_ids(props.get("Member"))
-
-        if not excuse_date or not member_rel_ids:
+    # 3. جلب المهام وتجميعها حسب Member ID
+    tasks_by_member = {}
+    completed_by_member = {}
+    for page in notion_query_all(TASKS_DB_ID):
+        props = page.get("properties", {})
+        member_ids = get_relation_ids(props.get("Member"))
+        if not member_ids:
             continue
-
-        for m_id in member_rel_ids:
-            if m_id in members_by_id:
-                members_by_id[m_id]["excused_dates"].add(excuse_date)
-                if excuse_date == today_str:
-                    members_by_id[m_id]["excuse_reason_today"] = reason
-
-    # 4. قراءة المهام (Tasks Tracking DB) — المفتوحة بديدلاين + أرشيف المكتملة
-    for page in query_notion_database(tasks_db_id):
-        props = page["properties"]
-        is_checked = extract_checkbox(props.get("Check"))
-        raw_deadline = extract_date_raw(props.get("Deadline"))
-        member_rel_ids = extract_relation_ids(props.get("Member"))
-
-        if not member_rel_ids:
-            continue
-
-        deadline_date_str = raw_deadline[:10] if raw_deadline else ""
 
         task_obj = {
             "id": page["id"],
-            "name": extract_title(props.get("Task Name")),
-            "category": extract_rollup_value(props.get("Category")),
-            "url": extract_rollup_value(props.get("URL")),
-            "priority": extract_select(props.get("Priority")) or "Maybe Useful",
-            "deadline": deadline_date_str,
-            "check": is_checked,
+            "name": get_text(props.get("Name")) or "مهمة بدون اسم",
+            "category": get_text(props.get("Category")) or "عام",
+            "url": get_text(props.get("URL")),
+            "priority": get_text(props.get("Priority")) or "Maybe Useful",
+            "deadline": get_date(props.get("Deadline")),
+            "check": get_checkbox(props.get("Check")),
         }
 
-        if is_checked:
-            for m_id in member_rel_ids:
-                if m_id in members_by_id:
-                    members_by_id[m_id]["completed_tasks"].append(task_obj)
-            continue
+        for mid in member_ids:
+            if task_obj["check"]:
+                completed_by_member.setdefault(mid, []).append(task_obj)
+            elif task_obj["deadline"]:
+                tasks_by_member.setdefault(mid, []).append(task_obj)
 
-        if not raw_deadline:
-            continue
+    # 4. جلب الأعضاء وفحص Codeforces
+    output_members = []
+    reminders_sent = 0
 
-        deadline_dt, _ = parse_deadline_cairo(raw_deadline)
+    for page in notion_query_all(MEMBERS_DB_ID):
+        mid = page["id"]
+        props = page.get("properties", {})
 
-        for m_id in member_rel_ids:
-            if m_id in members_by_id:
-                members_by_id[m_id]["tasks"].append(task_obj)
-                members_by_id[m_id]["tasks_meta"].append(
-                    {
-                        "name": task_obj["name"],
-                        "deadline_str": deadline_date_str,
-                        "deadline_dt": deadline_dt,
-                    }
-                )
+        name = get_text(props.get("Name")) or "متدرب"
+        handle = get_text(props.get("Handle"))
+        whatsapp = get_text(props.get("WhatsApp"))
+        telegram_id = get_text(props.get("Telegram ID"))
+        streak = get_number(props.get("Streak"))
 
-    # 5. فحص Codeforces وتحديث Notion وتجهيز بيانات data.json
-    cf_errors: list[str] = []
-    widget_records: list[dict] = []
+        team_ids = get_relation_ids(props.get("Team"))
+        team_info = teams_map.get(team_ids[0], {}) if team_ids else {}
+        team_name = team_info.get("name") or get_text(props.get("Team")) or "بدون فريق"
+        plan_name = get_text(props.get("Plan")) or team_info.get("plan") or "غير محدد"
 
-    for m_id, member in members_by_id.items():
-        solved_dates, cf_err = fetch_cf_solved_dates(member["handle"])
-        if cf_err:
-            cf_errors.append(cf_err)
+        solved_today = check_solved_today_cf(handle, today_iso)
+        if handle:
+            time.sleep(0.35)
 
-        solved_today = today_str in solved_dates
-        streak = calculate_streak(now_cairo, solved_dates, member["excused_dates"])
+        member_tasks = tasks_by_member.get(mid, [])
+        member_completed = completed_by_member.get(mid, [])
 
-        member["solved_today"] = solved_today
-        member["streak"] = streak
+        member_record = {
+            "last_updated": last_updated_str,
+            "name": name,
+            "handle": handle,
+            "team": team_name,
+            "plan": plan_name,
+            "whatsapp": whatsapp,
+            "solved_today": solved_today,
+            "streak": streak,
+            "tasks": member_tasks,
+            "completed_tasks": member_completed,
+        }
+        output_members.append(member_record)
 
-        update_notion_page(
-            m_id,
-            {
-                "Solved Today?": {"checkbox": solved_today},
-                "Streak": {"number": streak},
-            },
-        )
+        # إرسال تنبيه تيليجرام فردي (عند تفعيل SEND_REMINDERS)
+        if SEND_REMINDERS and telegram_id:
+            is_excused = (handle.lower() in excused_keys) or (name.lower() in excused_keys)
+            overdue_tasks = [t for t in member_tasks if t["deadline"] < today_iso]
+            if not is_excused and (not solved_today or overdue_tasks):
+                msg = build_trainee_reminder(member_record, overdue_tasks)
+                if send_telegram_message(telegram_id, msg):
+                    reminders_sent += 1
+                time.sleep(0.2)
 
-        widget_records.append(
-            {
-                "id": m_id,
-                "last_updated": last_updated_str,
-                "name": member["name"],
-                "handle": member["handle"],
-                "team": member["team"],
-                "plan": member["plan"],
-                "solved_today": solved_today,
-                "streak": streak,
-                "tasks": member["tasks"],
-                "completed_tasks": member["completed_tasks"],
-            }
-        )
+    # 5. حفظ data.json (بدون Telegram ID)
+    with open("data.json", "w", encoding="utf-8") as f:
+        json.dump(output_members, f, ensure_ascii=False, indent=2)
 
-    output_payload = widget_records[0] if len(widget_records) == 1 else widget_records
-    OUTPUT_JSON_PATH.write_text(
-        json.dumps(output_payload, ensure_ascii=False, indent=2),
-        encoding="utf-8",
+    solved_total = sum(1 for m in output_members if m["solved_today"])
+    summary = (
+        f"📊 تحديث ECPC 2027 ({last_updated_str})\n"
+        f"✅ حلّوا اليوم: {solved_total} / {len(output_members)}\n"
+        f"📩 تنبيهات تيليجرام مرسلة: {reminders_sent}"
     )
-
-    # 6. بناء وإرسال التقرير اليومي المدمج عبر Telegram للكوتش فقط
-    solved_lines: list[str] = []
-    excused_lines: list[str] = []
-    missed_lines: list[str] = []
-    due_soon_lines: list[str] = []
-    overdue_lines: list[str] = []
-
-    for member in members_by_id.values():
-        safe_name = html.escape(member["name"] or "بدون اسم")
-        safe_team = html.escape(member["team"] or "غير محدد")
-        label = f"<b>{safe_name}</b> ({safe_team} | 🔥 {member['streak']})"
-
-        if member["solved_today"]:
-            solved_lines.append(f"✅ {label}")
-        elif today_str in member["excused_dates"]:
-            excuse_txt = html.escape(member["excuse_reason_today"] or "بدون سبب")
-            excused_lines.append(f"🟡 {label} — <i>{excuse_txt}</i>")
-        else:
-            missed_lines.append(f"❌ {label} — لا يوجد عذر")
-
-        for t_meta in member["tasks_meta"]:
-            safe_task = html.escape(t_meta["name"] or "مهمة بدون اسم")
-            remaining = t_meta["deadline_dt"] - now_cairo
-
-            if remaining < timedelta(0):
-                overdue_lines.append(
-                    f"• <b>{safe_name}</b>: {safe_task} (الديدلاين: {t_meta['deadline_str']})"
-                )
-            elif remaining <= timedelta(hours=24):
-                due_soon_lines.append(
-                    f"• <b>{safe_name}</b>: {safe_task} (الديدلاين: {t_meta['deadline_str']})"
-                )
-
-    report_lines = [
-        f"📊 <b>تقرير ECPC 2027 اليومي — {today_str}</b>",
-        f"🕒 توقيت القاهرة: {now_cairo.strftime('%H:%M')}",
-        "",
-        f"✅ <b>حلّوا اليوم ({len(solved_lines)}):</b>",
-        *(solved_lines or ["لا يوجد."]),
-        "",
-        f"🟡 <b>أعذار اليوم ({len(excused_lines)}):</b>",
-        *(excused_lines or ["لا يوجد."]),
-        "",
-        f"❌ <b>لم يحلّوا بدون عذر ({len(missed_lines)}):</b>",
-        *(missed_lines or ["ممتاز! الكل ملتزم."]),
-        "",
-        f"⏳ <b>مهام متبقي عليها 24 ساعة أو أقل ({len(due_soon_lines)}):</b>",
-        *(due_soon_lines or ["لا يوجد."]),
-        "",
-        f"🔴 <b>مهام متأخرة Overdue ({len(overdue_lines)}):</b>",
-        *(overdue_lines or ["لا يوجد."]),
-    ]
-
-    if cf_errors:
-        safe_errors = [f"• {html.escape(err)}" for err in cf_errors]
-        report_lines.extend(["", "⚙️ <b>تنبيهات Codeforces API:</b>", *safe_errors])
-
-    send_telegram_message("\n".join(report_lines))
+    print(summary)
+    send_telegram_message(TELEGRAM_CHAT_ID, summary)
 
 
 if __name__ == "__main__":
