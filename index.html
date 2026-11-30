@@ -418,6 +418,8 @@
 
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwtMEc8AQDnPaRQ9oZjSfox21hHAmBDdmiHw1MzGLpBXixWl_2juxLQgZ-T0p7uCOoj/exec";
+    const CHECK_OVERRIDES_KEY = "ecpc_check_overrides_v1";
+    const CUSTOM_TASKS_KEY = "ecpc_custom_tasks_v1";
 
     let cachedPayload = null;
     let currentMember = null;
@@ -439,6 +441,107 @@
       return String(str ?? "")
         .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    }
+
+    // --- إدارة التخزين المحلي المؤقت حتى يتم تحديث data.json ---
+    function loadCheckOverrides() {
+      try {
+        return JSON.parse(localStorage.getItem(CHECK_OVERRIDES_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function saveCheckOverride(pageId, checked) {
+      const overrides = loadCheckOverrides();
+      overrides[String(pageId)] = { checked: Boolean(checked), ts: Date.now() };
+      localStorage.setItem(CHECK_OVERRIDES_KEY, JSON.stringify(overrides));
+    }
+
+    function loadCustomTasks() {
+      try {
+        return JSON.parse(localStorage.getItem(CUSTOM_TASKS_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveCustomTask(memberHandle, memberName, taskObj) {
+      const list = loadCustomTasks();
+      list.push({
+        handle: (memberHandle || "").trim().toLowerCase(),
+        name: (memberName || "").trim().toLowerCase(),
+        task: taskObj
+      });
+      localStorage.setItem(CUSTOM_TASKS_KEY, JSON.stringify(list));
+    }
+
+    function syncMemberLocalState(member) {
+      if (!member) return member;
+      const overrides = loadCheckOverrides();
+      let overridesChanged = false;
+
+      const mHandle = (member.handle || "").trim().toLowerCase();
+      const mName = (member.name || "").trim().toLowerCase();
+
+      const baseOpen = Array.isArray(member.tasks) ? member.tasks : [];
+      const baseDone = Array.isArray(member.completed_tasks) ? member.completed_tasks : [];
+      const existingIds = new Set([...baseOpen, ...baseDone].map((t) => String(t.id)));
+
+      // دمج المهام الشخصية المضافة حديثاً إذا لم تصل بعد في data.json
+      const customTasks = loadCustomTasks();
+      const remainingCustom = [];
+      const injectedTasks = [];
+
+      customTasks.forEach((entry) => {
+        const matchesMember =
+          (mHandle && entry.handle === mHandle) || (mName && entry.name === mName);
+        if (matchesMember && entry.task && !existingIds.has(String(entry.task.id))) {
+          injectedTasks.push(entry.task);
+          remainingCustom.push(entry);
+        } else if (!matchesMember) {
+          remainingCustom.push(entry);
+        }
+      });
+
+      if (remainingCustom.length !== customTasks.length) {
+        localStorage.setItem(CUSTOM_TASKS_KEY, JSON.stringify(remainingCustom));
+      }
+
+      const allTasks = [...baseOpen, ...baseDone, ...injectedTasks];
+      const nextOpen = [];
+      const nextDone = [];
+
+      allTasks.forEach((t) => {
+        const tid = String(t.id);
+        const ov = overrides[tid];
+        let effectiveChecked = Boolean(t.check);
+
+        if (ov) {
+          if (Boolean(ov.checked) === Boolean(t.check)) {
+            // data.json أصبح مطابقاً للحالة، نحذف الـ override المؤقت
+            delete overrides[tid];
+            overridesChanged = true;
+          } else {
+            effectiveChecked = Boolean(ov.checked);
+          }
+        }
+
+        const taskCopy = { ...t, check: effectiveChecked };
+        if (effectiveChecked) {
+          nextDone.push(taskCopy);
+        } else {
+          nextOpen.push(taskCopy);
+        }
+      });
+
+      if (overridesChanged) {
+        localStorage.setItem(CHECK_OVERRIDES_KEY, JSON.stringify(overrides));
+      }
+
+      member.tasks = nextOpen;
+      member.completed_tasks = nextDone;
+      return member;
     }
 
     function applyCompactPreference() {
@@ -496,8 +599,7 @@
         const data = await res.json();
         if (!data.ok) throw new Error(data.error || "Failed");
 
-        if (!Array.isArray(currentMember.tasks)) currentMember.tasks = [];
-        currentMember.tasks.push({
+        const newTaskObj = {
           id: data.id,
           name,
           url,
@@ -505,7 +607,11 @@
           category: "شخصي",
           priority: "Maybe Useful",
           check: false
-        });
+        };
+
+        saveCustomTask(currentMember.handle, currentMember.name, newTaskObj);
+        if (!Array.isArray(currentMember.tasks)) currentMember.tasks = [];
+        currentMember.tasks.push(newTaskObj);
 
         document.getElementById("add-task-form").reset();
         closeModal("task-modal");
@@ -572,26 +678,9 @@
         const data = await res.json();
         if (!data.ok) throw new Error(data.error || "Update failed");
 
+        saveCheckOverride(pageId, nextChecked);
+
         if (currentMember) {
-          currentMember.tasks = currentMember.tasks || [];
-          currentMember.completed_tasks = currentMember.completed_tasks || [];
-
-          if (nextChecked) {
-            const idx = currentMember.tasks.findIndex((t) => String(t.id) === String(pageId));
-            if (idx !== -1) {
-              const [movedTask] = currentMember.tasks.splice(idx, 1);
-              movedTask.check = true;
-              currentMember.completed_tasks.unshift(movedTask);
-            }
-          } else {
-            const idx = currentMember.completed_tasks.findIndex((t) => String(t.id) === String(pageId));
-            if (idx !== -1) {
-              const [restoredTask] = currentMember.completed_tasks.splice(idx, 1);
-              restoredTask.check = false;
-              currentMember.tasks.push(restoredTask);
-            }
-          }
-
           const archiveOpen = document.querySelector(".archive-details")?.open || false;
           renderMember(currentMember);
           const archiveEl = document.querySelector(".archive-details");
@@ -655,10 +744,10 @@
     }
 
     function renderMember(member) {
-      currentMember = member;
+      currentMember = syncMemberLocalState(member);
       const todayCairo = getCairoTodayISO();
 
-      const pendingWithDeadline = (member.tasks || []).filter(
+      const pendingWithDeadline = (currentMember.tasks || []).filter(
         (t) => !t.check && t.deadline && t.deadline.trim() !== ""
       );
 
@@ -670,26 +759,26 @@
         .filter((t) => t.deadline.slice(0, 10) >= todayCairo)
         .sort((a, b) => a.deadline.localeCompare(b.deadline));
 
-      const completedTasks = (member.completed_tasks || [])
+      const completedTasks = (currentMember.completed_tasks || [])
         .slice()
         .sort((a, b) => (b.deadline || "").localeCompare(a.deadline || ""));
 
-      const solvedIcon = member.solved_today ? "✅ تم الحل" : "❌ لم يُحل بعد";
-      const lastUpdatedText = member.last_updated
-        ? `آخر تحديث للبيانات: ${escapeHTML(member.last_updated)}`
+      const solvedIcon = currentMember.solved_today ? "✅ تم الحل" : "❌ لم يُحل بعد";
+      const lastUpdatedText = currentMember.last_updated
+        ? `آخر تحديث للبيانات: ${escapeHTML(currentMember.last_updated)}`
         : "";
 
-      document.title = `${member.name} | ECPC 2027`;
+      document.title = `${currentMember.name} | ECPC 2027`;
 
       document.getElementById("app").innerHTML = `
         <header class="profile-card">
           <div class="profile-top">
             <div>
-              <h1 class="trainee-name">${escapeHTML(member.name)}</h1>
+              <h1 class="trainee-name">${escapeHTML(currentMember.name)}</h1>
               <div class="trainee-meta">
-                <span class="meta-badge">الفريق: ${escapeHTML(member.team || "غير محدد")}</span>
-                <span class="meta-badge">الخطة: ${escapeHTML(member.plan || "غير محدد")}</span>
-                ${member.handle ? `<a href="https://codeforces.com/profile/${encodeURIComponent(member.handle.trim())}" target="_blank" rel="noopener noreferrer" class="meta-badge handle-badge" style="text-decoration: none;">@${escapeHTML(member.handle)} ↗</a>` : ""}
+                <span class="meta-badge">الفريق: ${escapeHTML(currentMember.team || "غير محدد")}</span>
+                <span class="meta-badge">الخطة: ${escapeHTML(currentMember.plan || "غير محدد")}</span>
+                ${currentMember.handle ? `<a href="https://codeforces.com/profile/${encodeURIComponent(currentMember.handle.trim())}" target="_blank" rel="noopener noreferrer" class="meta-badge handle-badge" style="text-decoration: none;">@${escapeHTML(currentMember.handle)} ↗</a>` : ""}
               </div>
             </div>
             <button type="button" class="add-task-btn" onclick="openTaskModal()">+ مهمة شخصية</button>
@@ -702,7 +791,7 @@
             </div>
             <div class="stat-box">
               <span class="stat-label">الاستمرارية (Streak)</span>
-              <span class="stat-value streak">🔥 ${Number(member.streak || 0)} يوم</span>
+              <span class="stat-value streak">🔥 ${Number(currentMember.streak || 0)} يوم</span>
             </div>
           </div>
         </header>
