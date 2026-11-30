@@ -560,20 +560,45 @@
         return;
       }
 
-      const card = checkboxEl.closest(".task-card");
+      const nextChecked = checkboxEl.checked;
       checkboxEl.disabled = true;
 
       try {
         const res = await fetch(APPS_SCRIPT_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ page_id: pageId, checked: checkboxEl.checked })
+          body: JSON.stringify({ page_id: pageId, checked: nextChecked })
         });
         const data = await res.json();
         if (!data.ok) throw new Error(data.error || "Update failed");
-        if (card) card.classList.toggle("is-done", checkboxEl.checked);
+
+        if (currentMember) {
+          currentMember.tasks = currentMember.tasks || [];
+          currentMember.completed_tasks = currentMember.completed_tasks || [];
+
+          if (nextChecked) {
+            const idx = currentMember.tasks.findIndex((t) => String(t.id) === String(pageId));
+            if (idx !== -1) {
+              const [movedTask] = currentMember.tasks.splice(idx, 1);
+              movedTask.check = true;
+              currentMember.completed_tasks.unshift(movedTask);
+            }
+          } else {
+            const idx = currentMember.completed_tasks.findIndex((t) => String(t.id) === String(pageId));
+            if (idx !== -1) {
+              const [restoredTask] = currentMember.completed_tasks.splice(idx, 1);
+              restoredTask.check = false;
+              currentMember.tasks.push(restoredTask);
+            }
+          }
+
+          const archiveOpen = document.querySelector(".archive-details")?.open || false;
+          renderMember(currentMember);
+          const archiveEl = document.querySelector(".archive-details");
+          if (archiveEl) archiveEl.open = archiveOpen || nextChecked;
+        }
       } catch (err) {
-        checkboxEl.checked = !checkboxEl.checked;
+        checkboxEl.checked = !nextChecked;
         alert("حدث خطأ أثناء الحفظ، حاول مرة أخرى.");
       } finally {
         checkboxEl.disabled = false;
