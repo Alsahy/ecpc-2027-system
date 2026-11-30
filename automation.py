@@ -2,7 +2,7 @@ import json
 import os
 import time
 import urllib.parse
-from datetime import datetime
+from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 import requests
 
@@ -142,6 +142,8 @@ def main():
 
     now_cairo = datetime.now(CAIRO_TZ)
     today_iso = now_cairo.strftime("%Y-%m-%d")
+    tomorrow_iso = (now_cairo + timedelta(days=1)).strftime("%Y-%m-%d")
+    time_str = now_cairo.strftime("%H:%M")
     last_updated_str = now_cairo.strftime("%Y-%m-%d %H:%M (Cairo)")
 
     # 1. جلب الفرق
@@ -156,14 +158,15 @@ def main():
         plan_name = get_text(props.get("Plan")) or "غير محدد"
         teams_map[page["id"]] = {"name": team_name, "plan": plan_name}
 
-    # 2. جلب أعذار اليوم
-    excused_keys = set()
+    # 2. جلب أعذار اليوم مع السبب
+    excuses_map = {}
     for page in notion_query_all(EXCUSES_DB_ID):
         props = page.get("properties", {})
         if get_date(props.get("Date")) == today_iso:
             name_or_handle = get_text(props.get("Name")).lower()
+            reason = get_text(props.get("Reason")) or "عذر مسجل"
             if name_or_handle:
-                excused_keys.add(name_or_handle)
+                excuses_map[name_or_handle] = reason
 
     # 3. جلب المهام وتجميعها حسب Member ID
     tasks_by_member = {}
@@ -190,9 +193,15 @@ def main():
             elif task_obj["deadline"]:
                 tasks_by_member.setdefault(mid, []).append(task_obj)
 
-    # 4. جلب الأعضاء وفحص Codeforces
+    # 4. جلب الأعضاء وفحص Codeforces وتجميع بيانات التقرير
     output_members = []
     reminders_sent = 0
+
+    solved_lines = []
+    excused_lines = []
+    unsolved_lines = []
+    due_soon_lines = []
+    overdue_lines = []
 
     for page in notion_query_all(MEMBERS_DB_ID):
         mid = page["id"]
@@ -230,28 +239,64 @@ def main():
         }
         output_members.append(member_record)
 
+        # تصنيف المتدرب في التقرير اليومي
+        excuse_reason = excuses_map.get(handle.lower()) or excuses_map.get(name.lower())
+        if solved_today:
+            solved_lines.append(f"✅ {name} ({team_name} | 🔥 {streak})")
+        elif excuse_reason:
+            excused_lines.append(f"🟡 {name} ({team_name} | 🔥 {streak}) — {excuse_reason}")
+        else:
+            unsolved_lines.append(f"❌ {name} ({team_name} | 🔥 {streak}) — لا يوجد عذر")
+
+        # تصنيف المهام (متبقي 24 ساعة أو أقل / متأخرة)
+        member_overdue = []
+        for t in member_tasks:
+            dl = t["deadline"]
+            if dl < today_iso:
+                member_overdue.append(t)
+                overdue_lines.append(f"- {name}: {t['name']} (الديدلاين: {dl})")
+            elif today_iso <= dl <= tomorrow_iso:
+                due_soon_lines.append(f"- {name}: {t['name']} (الديدلاين: {dl})")
+
         # إرسال تنبيه تيليجرام فردي (عند تفعيل SEND_REMINDERS)
         if SEND_REMINDERS and telegram_id:
-            is_excused = (handle.lower() in excused_keys) or (name.lower() in excused_keys)
-            overdue_tasks = [t for t in member_tasks if t["deadline"] < today_iso]
-            if not is_excused and (not solved_today or overdue_tasks):
-                msg = build_trainee_reminder(member_record, overdue_tasks)
+            if not excuse_reason and (not solved_today or member_overdue):
+                msg = build_trainee_reminder(member_record, member_overdue)
                 if send_telegram_message(telegram_id, msg):
                     reminders_sent += 1
                 time.sleep(0.2)
 
-    # 5. حفظ data.json (بدون Telegram ID)
+    # 5. حفظ data.json (بدون Telegram ID للحفاظ على الخصوصية)
     with open("data.json", "w", encoding="utf-8") as f:
         json.dump(output_members, f, ensure_ascii=False, indent=2)
 
-    solved_total = sum(1 for m in output_members if m["solved_today"])
-    summary = (
-        f"📊 تحديث ECPC 2027 ({last_updated_str})\n"
-        f"✅ حلّوا اليوم: {solved_total} / {len(output_members)}\n"
-        f"📩 تنبيهات تيليجرام مرسلة: {reminders_sent}"
-    )
-    print(summary)
-    send_telegram_message(TELEGRAM_CHAT_ID, summary)
+    # 6. بناء وإرسال التقرير اليومي الكامل للكوتش
+    report_parts = [
+        f"تقرير ECPC 2027 اليومي — {today_iso}",
+        f"🕒 توقيت القاهرة: {time_str}",
+        "",
+        f"✅ حلّوا اليوم ({len(solved_lines)}):",
+        "\n".join(solved_lines) if solved_lines else "لا يوجد.",
+        "",
+        f"🟡 أعذار اليوم ({len(excused_lines)}):",
+        "\n".join(excused_lines) if excused_lines else "لا يوجد.",
+        "",
+        f"❌ لم يحلّوا بدون عذر ({len(unsolved_lines)}):",
+        "\n".join(unsolved_lines) if unsolved_lines else "لا يوجد.",
+        "",
+        f"⏳ مهام متبقي عليها 24 ساعة أو أقل ({len(due_soon_lines)}):",
+        "\n".join(due_soon_lines) if due_soon_lines else "لا يوجد.",
+        "",
+        f"🔴 مهام متأخرة Overdue ({len(overdue_lines)}):",
+        "\n".join(overdue_lines) if overdue_lines else "لا يوجد.",
+    ]
+
+    if SEND_REMINDERS:
+        report_parts.extend(["", f"📩 تنبيهات تيليجرام فردية مرسلة: {reminders_sent}"])
+
+    full_report = "\n".join(report_parts)
+    print(full_report)
+    send_telegram_message(TELEGRAM_CHAT_ID, full_report)
 
 
 if __name__ == "__main__":
