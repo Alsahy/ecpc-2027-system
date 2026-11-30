@@ -664,7 +664,7 @@
               <div class="trainee-meta">
                 <span class="meta-badge">الفريق: ${escapeHTML(member.team || "غير محدد")}</span>
                 <span class="meta-badge">الخطة: ${escapeHTML(member.plan || "غير محدد")}</span>
-                <span class="meta-badge handle-badge">@${escapeHTML(member.handle || "")}</span>
+                ${member.handle ? `<a href="https://codeforces.com/profile/${encodeURIComponent(member.handle.trim())}" target="_blank" rel="noopener noreferrer" class="meta-badge handle-badge" style="text-decoration: none;">@${escapeHTML(member.handle)} ↗</a>` : ""}
               </div>
             </div>
             <button type="button" class="add-task-btn" onclick="openTaskModal()">+ مهمة شخصية</button>
