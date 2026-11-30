@@ -929,14 +929,16 @@
       }
 
       try {
-        const response = await fetch(`data.json?t=${Date.now()}`, { cache: "no-store" });
+        const response = await fetch(`${APPS_SCRIPT_URL}?action=members&t=${Date.now()}`, { cache: "no-store" });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        cachedPayload = await response.json();
+        const payload = await response.json();
+        if (!payload.ok) throw new Error(payload.error || "Failed to load");
+        cachedPayload = payload.members || [];
         resolveAndRender(initialQuery);
       } catch (err) {
         renderError(
-          "تعذر تحميل البيانات",
-          "تأكد من تشغيل الـ Workflow وتوفر ملف data.json ثم أعد المحاولة."
+          "تعذر تحميل البيانات من Notion",
+          "تأكد من اتصال الإنترنت وصلاحيات Google Apps Script ثم أعد المحاولة."
         );
       }
     }
