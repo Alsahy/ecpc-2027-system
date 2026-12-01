@@ -1,6 +1,6 @@
 [
   {
-    "last_updated": "2026-11-30 15:49 (Cairo)",
+    "last_updated": "2026-12-01 10:47 (Cairo)",
     "name": "Alsahy",
     "handle": "Alsahy",
     "team": "Ba7r",
@@ -22,7 +22,7 @@
     "completed_tasks": []
   },
   {
-    "last_updated": "2026-11-30 15:49 (Cairo)",
+    "last_updated": "2026-12-01 10:47 (Cairo)",
     "name": "Mohammad Elsamdony",
     "handle": "Elsamadony",
     "team": "Samadony",
@@ -34,7 +34,7 @@
     "completed_tasks": []
   },
   {
-    "last_updated": "2026-11-30 15:49 (Cairo)",
+    "last_updated": "2026-12-01 10:47 (Cairo)",
     "name": "Malak Karam",
     "handle": "elbaharmalak27",
     "team": "Malak",
@@ -46,7 +46,7 @@
     "completed_tasks": []
   },
   {
-    "last_updated": "2026-11-30 15:49 (Cairo)",
+    "last_updated": "2026-12-01 10:47 (Cairo)",
     "name": "Hassan Mohammad",
     "handle": "naruto_z_z",
     "team": "Hassan",
@@ -58,13 +58,13 @@
     "completed_tasks": []
   },
   {
-    "last_updated": "2026-11-30 15:49 (Cairo)",
+    "last_updated": "2026-12-01 10:47 (Cairo)",
     "name": "Mennah Ragab",
     "handle": "mennah9agab",
     "team": "team_a",
     "plan": "RTP",
     "whatsapp": "+201027820773",
-    "solved_today": true,
+    "solved_today": false,
     "streak": 1,
     "tasks": [
       {
@@ -99,7 +99,7 @@
     ]
   },
   {
-    "last_updated": "2026-11-30 15:49 (Cairo)",
+    "last_updated": "2026-12-01 10:47 (Cairo)",
     "name": "Maryam Ehab",
     "handle": "BAMBY_313",
     "team": "team_a",
@@ -139,7 +139,7 @@
     "completed_tasks": []
   },
   {
-    "last_updated": "2026-11-30 15:49 (Cairo)",
+    "last_updated": "2026-12-01 10:47 (Cairo)",
     "name": "Haidy Mohammad",
     "handle": "Haidy_147",
     "team": "team1",
@@ -180,7 +180,7 @@
     ]
   },
   {
-    "last_updated": "2026-11-30 15:49 (Cairo)",
+    "last_updated": "2026-12-01 10:47 (Cairo)",
     "name": "Alaa Hany",
     "handle": "AlaaHany41",
     "team": "team1",
@@ -189,6 +189,24 @@
     "solved_today": false,
     "streak": 4,
     "tasks": [
+      {
+        "id": "4289f76a-bfb3-818d-b8c2-c42c0f4968ed",
+        "name": "STL2 VIDEO",
+        "category": "عام",
+        "url": "",
+        "priority": "Maybe Useful",
+        "deadline": "2026-12-15",
+        "check": false
+      },
+      {
+        "id": "4289f76a-bfb3-81c0-8183-ebdbdf8d29a3",
+        "name": "Sheet STL2",
+        "category": "عام",
+        "url": "",
+        "priority": "Maybe Useful",
+        "deadline": "2026-12-15",
+        "check": false
+      },
       {
         "id": "4279f76a-bfb3-800a-b314-e96d9a660d70",
         "name": "Focused vs. Diffused Thinking",
@@ -220,7 +238,7 @@
     "completed_tasks": []
   },
   {
-    "last_updated": "2026-11-30 15:49 (Cairo)",
+    "last_updated": "2026-12-01 10:47 (Cairo)",
     "name": "Asmaa Mohammad",
     "handle": "_1242007",
     "team": "team_alpha",
@@ -246,7 +264,9 @@
         "priority": "Maybe Useful",
         "deadline": "2026-12-03",
         "check": false
-      },
+      }
+    ],
+    "completed_tasks": [
       {
         "id": "4279f76a-bfb3-80b3-97d1-e4e6c7c76774",
         "name": "Frequency Array & Partial Sum",
@@ -254,13 +274,12 @@
         "url": "https://youkn0wwho.academy/topic-list",
         "priority": "Maybe Useful",
         "deadline": "2026-11-30",
-        "check": false
+        "check": true
       }
-    ],
-    "completed_tasks": []
+    ]
   },
   {
-    "last_updated": "2026-11-30 15:49 (Cairo)",
+    "last_updated": "2026-12-01 10:47 (Cairo)",
     "name": "Abd-Alrahman Saber",
     "handle": "Body_sh",
     "team": "team_alpha",
@@ -300,7 +319,7 @@
     ]
   },
   {
-    "last_updated": "2026-11-30 15:49 (Cairo)",
+    "last_updated": "2026-12-01 10:47 (Cairo)",
     "name": "Enaam Hatem",
     "handle": "Enaam_",
     "team": "team_alpha",
