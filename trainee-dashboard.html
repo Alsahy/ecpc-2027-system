@@ -185,9 +185,6 @@
     .period-tabs { display:flex; gap:6px; flex-wrap:wrap; margin-top:12px; }
     .period-tabs .tab { padding:6px 10px; font-size:12px; }
     .team-link { display:inline-flex; align-items:center; gap:7px; background:var(--yellow); color:var(--navy); text-decoration:none; padding:10px 14px; border-radius:10px; font-weight:800; position:relative; z-index:1; }
-    .activity-status { display:inline-flex; align-items:center; gap:7px; padding:7px 11px; border-radius:9px; font-size:12px; font-weight:800; }
-    .activity-status.yes { color:var(--green); background:#e9f7ef; }
-    .activity-status.no { color:var(--red); background:#fff0f1; }
 
     .stat-card {
       background: var(--white);
@@ -546,7 +543,6 @@
       <section class="section">
         <div class="section-heading">
           <h2>نشاطك على Codeforces</h2>
-          <span id="activity-solved" class="activity-status no">لم يتم الحل اليوم</span>
         </div>
         <div class="stats">
           <div class="stat-card">
@@ -838,9 +834,6 @@ function renderActivity(self) {
   const solved = Boolean(self.solved_today);
   $("activity-today").textContent = solved ? "نعم" : "لا";
   $("activity-streak").textContent = Number(self.streak || 0);
-  $("activity-solved").textContent = solved ? "تم الحل اليوم ✓" : "لم يتم الحل اليوم";
-  $("activity-solved").classList.toggle("yes", solved);
-  $("activity-solved").classList.toggle("no", !solved);
 
   const labels = {"7":"آخر 7 أيام","30":"آخر 30 يومًا","90":"آخر 3 شهور","180":"آخر 6 شهور","365":"آخر 365 يومًا"};
   $("activity-period-label").textContent = labels[currentPeriod];
