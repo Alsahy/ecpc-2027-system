@@ -46,17 +46,22 @@
     }
 
     .brand-mark {
-      width: 58px;
-      height: 58px;
-      display: grid;
-      place-items: center;
+      width: 112px;
+      height: 112px;
+      display: block;
+      object-fit: contain;
       margin: 0 auto 22px;
-      border-radius: 17px;
-      background: var(--yellow);
-      color: var(--navy);
-      font-size: 28px;
-      font-weight: 900;
-      box-shadow: 0 8px 24px #ffc30030;
+      padding: 7px;
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 8px 24px #050a1438;
+    }
+
+    .coach-credit {
+      margin: 9px 0 0;
+      color: #9ba7bb;
+      font-size: 11px;
+      letter-spacing: 0.15px;
     }
 
     .eyebrow {
@@ -170,10 +175,15 @@
 
 <body>
   <main class="card">
-    <div class="brand-mark" aria-hidden="true">E</div>
-    <p class="eyebrow">ECPC TANTA COMMUNITY</p>
+    <img
+      class="brand-mark"
+      src="https://media.licdn.com/dms/image/v2/C4E1BAQERt_6w7EMUYQ/company-background_10000/company-background_10000/0/1603290244441/ecpc_egyptian_collegiate_programming_contest_cover?e=2147483647&t=i6_SNNsZOk4wln5myAL2oKA7ritF1gEuV7mKX5ZYDZA&v=beta"
+      alt="ECPC — Egyptian Collegiate Programming Contest"
+    >
+    <p class="eyebrow">ECPC 2027 · TRAINING PORTAL</p>
     <h1>Welcome back</h1>
     <p class="subtitle">Sign in to access your personal training dashboard and team workspace.</p>
+    <p class="coach-credit">Training led by Abd Alrahman Alsahy</p>
 
     <section class="sign-in-area" aria-label="Google sign in">
       <p class="sign-in-label">Continue with your registered account</p>
