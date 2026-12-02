@@ -69,14 +69,23 @@ def database_schema():
 
 
 def notion_query(database_id, payload):
-    response = requests.post(
-        f"{NOTION_API}/databases/{database_id}/query",
-        headers=notion_headers(),
-        json=payload,
-        timeout=20,
-    )
-    response.raise_for_status()
-    return response.json().get("results", [])
+    results = []
+    body = dict(payload)
+    while True:
+        body["page_size"] = 100
+        response = requests.post(
+            f"{NOTION_API}/databases/{database_id}/query",
+            headers=notion_headers(),
+            json=body,
+            timeout=20,
+        )
+        response.raise_for_status()
+        data = response.json()
+        results.extend(data.get("results", []))
+        if not data.get("has_more") or not data.get("next_cursor"):
+            break
+        body["start_cursor"] = data["next_cursor"]
+    return results
 
 
 def read_json_body(handler):
