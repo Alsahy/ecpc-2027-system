@@ -1,5 +1,5 @@
 {
   "framework": null,
-  "buildCommand": "mkdir -p public && cp *.html data.json public/",
+  "buildCommand": "mkdir -p public && cp *.html public/",
   "outputDirectory": "public"
 }
