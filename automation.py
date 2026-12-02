@@ -356,11 +356,12 @@ def build_task_records(task_pages: list, members: list, teams_map: dict) -> tupl
         }
         task_records[task["id"]] = {"task": task, "recipients": recipient_ids}
 
-        for member_id in recipient_ids:
+        if scope == "individual":
+            member_id = recipient_ids[0]
             if not task["check"] and task["deadline"]:
                 tasks_by_member.setdefault(member_id, []).append(task)
             elif task["check"]:
-                # Completed tasks are retained in the data feed for compatibility.
+                # Keep the existing data.json contract: individual tasks only.
                 tasks_by_member.setdefault(member_id, [])
 
         if scope == "shared":
@@ -492,7 +493,9 @@ def main():
         member_tasks = tasks_by_member.get(mid, [])
         completed_tasks = [
             record["task"] for record in task_records.values()
-            if record["task"]["check"] and mid in record["recipients"]
+            if record["task"]["scope"] == "individual"
+            and record["task"]["check"]
+            and mid in record["recipients"]
         ]
 
         output_members.append({
@@ -522,6 +525,18 @@ def main():
                 overdue_lines.append(f"- {member['name']}: {task['name']} (الديدلاين: {deadline})")
             elif today_iso <= deadline <= tomorrow_iso:
                 due_lines.append(f"- {member['name']}: {task['name']} (الديدلاين: {deadline})")
+
+    # Include shared tasks once in the coach report, not once per teammate.
+    for record in task_records.values():
+        task = record["task"]
+        if task["scope"] != "shared" or task["check"] or not task["deadline"]:
+            continue
+        deadline = task["deadline"]
+        team_name = teams_map.get(task["team_id"], {}).get("name") or "فريق"
+        if deadline < today_iso:
+            overdue_lines.append(f"- {team_name} (مهمة مشتركة): {task['name']} (الديدلاين: {deadline})")
+        elif today_iso <= deadline <= tomorrow_iso:
+            due_lines.append(f"- {team_name} (مهمة مشتركة): {task['name']} (الديدلاين: {deadline})")
 
     DATA_PATH.write_text(
         json.dumps(output_members, ensure_ascii=False, indent=2),
