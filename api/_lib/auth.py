@@ -1,4 +1,3 @@
-
 import os
 import json
 import hmac
@@ -7,62 +6,48 @@ from http.cookies import SimpleCookie
 
 import requests
 
-
 COOKIE_NAME = "__Host-ecpc_session"
 NOTION_VERSION = "2022-06-28"
 
 
-def get_current_user(handler):
-    """Return the currently authenticated user, or None."""
-
-    cookie = SimpleCookie()
-    cookie.load(handler.headers.get("Cookie", ""))
-
-    morsel = cookie.get(COOKIE_NAME)
-    if not morsel or not morsel.value:
-        return None
-
-    session_id = morsel.value
-
+def session_key(session_id):
     secret = os.environ["SESSION_SECRET"].encode("utf-8")
+
+    if len(secret) < 32:
+        raise ValueError("SESSION_SECRET is too short")
+
     digest = hmac.new(
         secret, session_id.encode("utf-8"), hashlib.sha256
     ).hexdigest()
 
-    redis_response = requests.post(
-        os.environ["UPSTASH_REDIS_REST_URL"],
-        headers={
-            "Authorization": (
-                f"Bearer {os.environ['UPSTASH_REDIS_REST_TOKEN']}"
-            )
-        },
-        json=["GET", f"session:{digest}"],
+    return f"session:{digest}"
+
+
+def redis_command(command):
+    url = os.environ["UPSTASH_REDIS_REST_URL"]
+    token = os.environ["UPSTASH_REDIS_REST_TOKEN"]
+
+    if not url.startswith("https://"):
+        raise ValueError("Invalid Redis URL")
+
+    response = requests.post(
+        url,
+        headers={"Authorization": f"Bearer {token}"},
+        json=command,
         timeout=10
     )
-    redis_response.raise_for_status()
+    response.raise_for_status()
 
-    session_data = redis_response.json().get("result")
-    if not isinstance(session_data, str):
-        return None
+    result = response.json()
 
-    session = json.loads(session_data)
-    email = session.get("email", "").strip().lower()
+    if "error" in result:
+        raise RuntimeError("Redis operation failed")
 
-    if not email:
-        return None
+    return result.get("result")
 
-    coach_email = os.environ["COACH_EMAIL"].strip().lower()
 
-    if email == coach_email:
-        return {
-            "role": "coach",
-            "email": email
-        }
-
-    if session.get("role") != "trainee":
-        return None
-
-    notion_response = requests.post(
+def find_member_by_email(email):
+    response = requests.post(
         f"https://api.notion.com/v1/databases/"
         f"{os.environ['MEMBERS_DB_ID']}/query",
         headers={
@@ -79,20 +64,19 @@ def get_current_user(handler):
         },
         timeout=15
     )
-    notion_response.raise_for_status()
+    response.raise_for_status()
 
-    results = notion_response.json().get("results", [])
+    results = response.json().get("results", [])
 
     if len(results) != 1:
         return None
 
-    member = results[0]
+    page = results[0]
+    props = page.get("properties", {})
 
-    # Ensure this is the same member who originally logged in.
-    if member.get("id") != session.get("member_id"):
+    stored_email = props.get("Email", {}).get("email")
+    if not stored_email or stored_email.strip().lower() != email:
         return None
-
-    props = member.get("properties", {})
 
     teams = props.get("Team", {}).get("relation", [])
     if len(teams) != 1:
@@ -109,10 +93,58 @@ def get_current_user(handler):
     )
 
     return {
-        "role": "trainee",
-        "email": email,
-        "member_id": member["id"],
+        "member_id": page["id"],
         "team_id": teams[0]["id"],
         "name": name,
-        "handle": handle
+        "handle": handle,
+        "email": email
+    }
+
+
+def get_current_user(handler):
+    cookie = SimpleCookie()
+    cookie.load(handler.headers.get("Cookie", ""))
+
+    morsel = cookie.get(COOKIE_NAME)
+    if not morsel or not morsel.value:
+        return None
+
+    raw_session = redis_command([
+        "GET", session_key(morsel.value)
+    ])
+
+    if not isinstance(raw_session, str):
+        return None
+
+    session = json.loads(raw_session)
+    email = session.get("email", "").strip().lower()
+
+    if not email:
+        return None
+
+    coach_email = os.environ["COACH_EMAIL"].strip().lower()
+
+    if email == coach_email:
+        if session.get("role") != "coach":
+            return None
+
+        return {
+            "role": "coach",
+            "email": email
+        }
+
+    if session.get("role") != "trainee":
+        return None
+
+    member = find_member_by_email(email)
+
+    if not member:
+        return None
+
+    if member["member_id"] != session.get("member_id"):
+        return None
+
+    return {
+        "role": "trainee",
+        **member
     }
