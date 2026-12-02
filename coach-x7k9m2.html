@@ -599,23 +599,18 @@ html[data-theme="light"] .text-muted,html[data-theme="light"] .muted{color:#6875
     html[data-theme="light"] .excuses-heading { display: flex; flex-direction: column; gap: 4px; }
     html[data-theme="light"] .excuses-heading strong { color: #1a2238; font-size: 1.15rem; }
     html[data-theme="light"] .excuses-heading span { color: #64748b; font-size: .88rem; }
-    .excuse-submit-btn {
-      grid-column: 1 / -1;
-      width: 100%;
-      min-height: 54px;
-      padding: 13px 20px;
-      border: 0;
-      border-radius: 12px;
-      background: var(--cyan-primary);
-      color: #06202a;
-      font-size: 1.05rem;
-      font-weight: 800;
-      box-shadow: 0 6px 18px rgba(6, 182, 212, .2);
-    }
-    .excuse-submit-btn:hover { background: var(--cyan-glow); color: #06202a; }
-    .excuse-submit-btn:disabled { opacity: .6; cursor: wait; }
-    html[data-theme="light"] .excuse-submit-btn { background: #0891b2; color: #fff; }
-    html[data-theme="light"] .excuse-submit-btn:hover { background: #0e7490; color: #fff; }
+    html[data-theme="light"] .excuses-filters label,html[data-theme="light"] .excuses-summary { color:#64748b; }
+    html[data-theme="light"] .excuses-filters select { background:#fff; color:#20283a; border-color:#cbd5e1; }
+    html[data-theme="light"] .excuse-chip strong { color:#1e293b; }
+    html[data-theme="light"] .excuse-chip small { color:#64748b; }
+    .excuses-filters { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:14px; }
+    .excuses-filters label { display:flex; flex-direction:column; gap:6px; color:var(--text-muted); font-size:.82rem; font-weight:700; }
+    .excuses-filters select { width:100%; min-width:0; border:1px solid var(--card-border); border-radius:9px; background:var(--subcard-navy); color:var(--text-main); padding:10px; font:inherit; }
+    .excuses-summary { margin-top:12px; color:var(--text-muted); font-size:.82rem; }
+    .excuse-chip { display:flex; flex-direction:column; gap:3px; min-width:min(100%,240px); background:var(--subcard-navy); }
+    .excuse-chip strong { color:var(--text-main); }
+    .excuse-chip small { color:var(--text-muted); }
+    @media(max-width:600px){ .excuses-filters { grid-template-columns:1fr; } }
 
   </style>
 
@@ -670,17 +665,27 @@ html[data-theme="light"] .text-muted,html[data-theme="light"] .muted{color:#6875
 
     <section class="excuses-panel" id="daily-excuses">
       <div class="excuses-heading">
-        <strong>الأعذار اليومية</strong>
-        <span>سجّل عذر المتدرب وحدد تاريخه وسبب الغياب أو عدم الحل.</span>
+        <strong>أعذار المتدربين</strong>
+        <span>عرض جميع الأعذار المسجلة خلال آخر 7 أيام، ويمكنك تصفية النتائج.</span>
       </div>
-      <div class="excuses-form">
-        <select id="excuse-member" aria-label="المتدرب"></select>
-        <input id="excuse-date" type="date" aria-label="تاريخ العذر" />
-        <input id="excuse-reason" type="text" maxlength="500" placeholder="اكتب سبب العذر..." aria-label="سبب العذر" />
-        <button type="button" class="filter-btn excuse-submit-btn" id="add-excuse-btn">＋ إضافة عذر يومي</button>
+      <div class="excuses-filters">
+        <label>الفترة
+          <select id="excuse-days" aria-label="فترة عرض الأعذار">
+            <option value="7" selected>آخر 7 أيام</option>
+            <option value="14">آخر 14 يومًا</option>
+            <option value="30">آخر 30 يومًا</option>
+            <option value="90">آخر 90 يومًا</option>
+          </select>
+        </label>
+        <label>المتدرب
+          <select id="excuse-member-filter" aria-label="تصفية حسب المتدرب">
+            <option value="">كل الأعضاء</option>
+          </select>
+        </label>
       </div>
+      <div id="excuses-summary" class="excuses-summary">جاري تحميل الأعذار...</div>
       <div id="excuses-list" class="excuses-list"><span class="empty-tasks">جاري تحميل الأعذار...</span></div>
-    </section>
+    </section>>
   </div>
 
   <script>
@@ -961,47 +966,31 @@ html[data-theme="light"] .text-muted,html[data-theme="light"] .muted{color:#6875
       $("gallery").innerHTML = (teamsHTML || '<div class="state-box">لا توجد نتائج مطابقة للبحث أو الفلتر الحالي.</div>') + sharedHTML;
     }
 
-    function renderExcuses(excuses) {
+    function renderExcuses(excuses, fromDate, toDate) {
       const names = new Map(allMembers.map((member) => [String(member.id), member.name]));
       const list = $("excuses-list");
+      $("excuses-summary").textContent = `عدد الأعذار: ${excuses.length} · من ${fromDate} إلى ${toDate}`;
       if (!excuses.length) {
-        list.innerHTML = '<span class="empty-tasks">لا توجد أعذار مسجلة في التاريخ المحدد.</span>';
+        list.innerHTML = '<span class="empty-tasks">لا توجد أعذار مسجلة في الفترة المحددة.</span>';
         return;
       }
       list.innerHTML = excuses.map((item) =>
-        `<span class="excuse-chip">${escapeHTML(names.get(String(item.member_id)) || "عضو غير معروف")}: ${escapeHTML(item.reason)}</span>`
+        `<article class="excuse-chip"><strong>${escapeHTML(names.get(String(item.member_id)) || "عضو غير معروف")}</strong><span>${escapeHTML(item.reason)}</span><small>${escapeHTML(item.date || "")}</small></article>`
       ).join("");
     }
 
     async function loadExcuses() {
-      const selectedDate = $("excuse-date").value || getCairoTodayISO();
-      const data = await apiRequest(`${API.excuses}?date=${encodeURIComponent(selectedDate)}`);
-      renderExcuses(data.excuses || []);
+      const days = $("excuse-days").value || "7";
+      const memberId = $("excuse-member-filter").value;
+      const params = new URLSearchParams({ days });
+      if (memberId) params.set("member_id", memberId);
+      const data = await apiRequest(`${API.excuses}?${params.toString()}`);
+      renderExcuses(data.excuses || [], data.from, data.to);
     }
 
-    async function addExcuse() {
-      const button = $("add-excuse-btn");
-      const memberId = $("excuse-member").value;
-      const dateValue = $("excuse-date").value;
-      const reason = $("excuse-reason").value.trim();
-      if (!memberId || !dateValue || !reason) {
-        alert("اختار المتدرب والتاريخ واكتب سبب العذر.");
-        return;
-      }
-      button.disabled = true;
-      try {
-        await apiRequest(API.excuses, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ member_id: memberId, date: dateValue, reason })
-        });
-        $("excuse-reason").value = "";
-        await loadExcuses();
-      } catch (error) {
-        alert(error.message || "تعذر تسجيل العذر.");
-      } finally {
-        button.disabled = false;
-      }
+    function showExcusesError(error) {
+      $("excuses-list").textContent = error.message || "تعذر تحميل الأعذار.";
+      $("excuses-summary").textContent = "تعذر تحميل البيانات.";
     }
 
     async function initCoachDashboard() {
@@ -1030,16 +1019,13 @@ html[data-theme="light"] .text-muted,html[data-theme="light"] .muted{color:#6875
           ...task,
           url: taskUrl(task)
         }));
-        $("excuse-date").value = getCairoTodayISO();
-        $("excuse-member").innerHTML = allMembers
+        $("excuse-member-filter").innerHTML = '<option value="">كل الأعضاء</option>' + allMembers
           .slice()
           .sort((a, b) => String(a.name).localeCompare(String(b.name), "ar"))
           .map((member) => `<option value="${escapeHTML(member.id)}">${escapeHTML(member.name)} — ${escapeHTML(member.team_name || "بدون فريق")}</option>`)
           .join("");
-        $("add-excuse-btn").addEventListener("click", addExcuse);
-        $("excuse-date").addEventListener("change", () => loadExcuses().catch((error) => {
-          $("excuses-list").textContent = error.message || "تعذر تحميل الأعذار.";
-        }));
+        $("excuse-days").addEventListener("change", () => loadExcuses().catch(showExcusesError));
+        $("excuse-member-filter").addEventListener("change", () => loadExcuses().catch(showExcusesError));
         renderSummary(getCairoTodayISO());
         renderGallery();
         await loadExcuses();
