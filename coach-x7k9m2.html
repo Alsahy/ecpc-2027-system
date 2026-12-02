@@ -504,6 +504,7 @@
         <p class="brand-sub" id="last-updated-bar">جاري تحميل البيانات...</p>
       </div>
       <div class="summary-pills" id="summary-pills"></div>
+      <button type="button" class="filter-btn" id="logout-btn">تسجيل الخروج</button>
     </header>
 
     <div class="controls-bar">
@@ -536,24 +537,50 @@
   </div>
 
   <script>
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwtMEc8AQDnPaRQ9oZjSfox21hHAmBDdmiHw1MzGLpBXixWl_2juxLQgZ-T0p7uCOoj/exec";
+    "use strict";
+    const API = {
+      session: "/api/auth/session",
+      team: "/api/data/team",
+      update: "/api/tasks/update",
+      logout: "/api/auth/logout"
+    };
     const SITE_BASE_URL = "https://ecpc-2027-system.vercel.app";
-
     let allMembers = [];
+    let allTeams = [];
+    let allTeamTasks = [];
     let activeFilter = "all";
 
+    const $ = (id) => document.getElementById(id);
+
+    async function apiRequest(url, options = {}) {
+      const response = await fetch(url, {
+        credentials: "same-origin",
+        cache: "no-store",
+        ...options
+      });
+      const data = await response.json().catch(() => ({}));
+      if (response.status === 401) {
+        window.location.replace("/login.html");
+        throw new Error("انتهت جلسة الدخول.");
+      }
+      if (!response.ok) throw new Error(data.error || "تعذر تنفيذ الطلب.");
+      return data;
+    }
+
     function getCairoTodayISO() {
-      const formatter = new Intl.DateTimeFormat("en-CA", {
+      const parts = new Intl.DateTimeFormat("en-CA", {
         timeZone: "Africa/Cairo",
         year: "numeric",
         month: "2-digit",
         day: "2-digit"
-      });
-      return formatter.format(new Date());
+      }).formatToParts(new Date());
+      const value = {};
+      parts.forEach((part) => { value[part.type] = part.value; });
+      return `${value.year}-${value.month}-${value.day}`;
     }
 
-    function escapeHTML(str) {
-      return String(str ?? "")
+    function escapeHTML(value) {
+      return String(value ?? "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
@@ -562,21 +589,21 @@
     }
 
     function getPriorityClass(priority) {
-      const p = (priority || "").trim().toLowerCase();
-      if (p === "urgent") return "priority-urgent";
-      if (p === "important") return "priority-important";
+      const value = String(priority || "").trim().toLowerCase();
+      if (value === "urgent") return "priority-urgent";
+      if (value === "important") return "priority-important";
       return "priority-maybe";
     }
 
-    function setFilter(filterKey, btnEl) {
+    function setFilter(filterKey, button) {
       activeFilter = filterKey;
-      document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
-      if (btnEl) btnEl.classList.add("active");
+      document.querySelectorAll("[data-filter]").forEach((item) => item.classList.remove("active"));
+      if (button) button.classList.add("active");
       renderGallery();
     }
 
     function buildWhatsAppMemberLink(member, overdueTasks) {
-      const handle = (member.handle || "").trim();
+      const handle = String(member.handle || "").trim();
       const widgetUrl = `${SITE_BASE_URL}/?handle=${encodeURIComponent(handle)}`;
       const lines = [`أهلاً يا ${member.name} 👋`];
 
@@ -586,106 +613,90 @@
         lines.push(`✅ عاش على حل النهاردة! (🔥 Streak: ${Number(member.streak || 0)})`);
       }
 
-      if (overdueTasks.length > 0) {
+      if (overdueTasks.length) {
         lines.push(`🔴 متأخر عليك ${overdueTasks.length} مهام:`);
-        overdueTasks.slice(0, 4).forEach((t) => lines.push(`- ${t.name} (${t.deadline})`));
+        overdueTasks.slice(0, 4).forEach((task) => lines.push(`- ${task.name} (${task.deadline})`));
       }
-
       lines.push(`🔗 لوحتك: ${widgetUrl}`);
 
-      const cleanPhone = String(member.whatsapp || "").replace(/\D/g, "");
-      const encodedText = encodeURIComponent(lines.join("\n"));
-      return cleanPhone
-        ? `https://wa.me/${cleanPhone}?text=${encodedText}`
-        : `https://wa.me/?text=${encodedText}`;
+      const phone = String(member.whatsapp || "").replace(/\D/g, "");
+      const message = encodeURIComponent(lines.join("\n"));
+      return phone ? `https://wa.me/${phone}?text=${message}` : `https://wa.me/?text=${message}`;
     }
 
     function buildWhatsAppTeamLink(team, todayCairo) {
-      const teamUrl = `${SITE_BASE_URL}/team.html?team=${encodeURIComponent(team.name)}`;
       const lines = [`📊 ملخص فريق ${team.name} اليوم:`];
-
-      team.members.forEach((m) => {
-        const overdue = getMemberPendingTasks(m, todayCairo).filter((t) => t.isOverdue).length;
-        const status = m.solved_today ? "✅" : "❌";
-        const overdueTxt = overdue > 0 ? ` | 🔴 متأخرات: ${overdue}` : "";
-        lines.push(`${status} ${m.name} (🔥 ${Number(m.streak || 0)})${overdueTxt}`);
+      team.members.forEach((member) => {
+        const overdue = getMemberPendingTasks(member, todayCairo).filter((task) => task.isOverdue).length;
+        const status = member.solved_today ? "✅" : "❌";
+        const overdueText = overdue ? ` | 🔴 متأخرات: ${overdue}` : "";
+        lines.push(`${status} ${member.name} (🔥 ${Number(member.streak || 0)})${overdueText}`);
       });
-
-      lines.push(`🔗 مساحة الفريق: ${teamUrl}`);
       return `https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`;
     }
 
-    async function toggleTask(pageId, checkboxEl) {
-      if (!pageId) {
-        checkboxEl.checked = !checkboxEl.checked;
-        alert("معرّف المهمة غير موجود في data.json.");
-        return;
-      }
-
-      const nextChecked = checkboxEl.checked;
-      checkboxEl.disabled = true;
-
-      try {
-        const res = await fetch(APPS_SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ page_id: pageId, checked: nextChecked })
-        });
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error || "Update failed");
-
-        allMembers.forEach((m) => {
-          m.tasks = m.tasks || [];
-          m.completed_tasks = m.completed_tasks || [];
-          const tInOpen = m.tasks.find((t) => String(t.id) === String(pageId));
-          if (tInOpen) tInOpen.check = nextChecked;
-          const tInDone = m.completed_tasks.find((t) => String(t.id) === String(pageId));
-          if (tInDone) tInDone.check = nextChecked;
-        });
-
-        renderGallery();
-      } catch (err) {
-        checkboxEl.checked = !nextChecked;
-        alert("تعذر تحديث حالة المهمة في Notion.");
-      } finally {
-        checkboxEl.disabled = false;
-      }
+    function getMemberPendingTasks(member, todayCairo) {
+      return (member.tasks || [])
+        .filter((task) => !task.check && task.deadline)
+        .map((task) => ({
+          ...task,
+          isOverdue: String(task.deadline).slice(0, 10) < todayCairo
+        }))
+        .sort((a, b) => String(a.deadline).localeCompare(String(b.deadline)));
     }
 
-    function getMemberPendingTasks(member, todayCairo) {
-      const tasks = (member.tasks || []).filter(
-        (t) => !t.check && t.deadline && t.deadline.trim() !== ""
-      );
-      return tasks
-        .map((t) => ({ ...t, isOverdue: t.deadline.slice(0, 10) < todayCairo }))
-        .sort((a, b) => a.deadline.localeCompare(b.deadline));
+    function taskUrl(task) {
+      const urls = Array.isArray(task.urls) ? task.urls : [];
+      return urls.find((value) => {
+        try {
+          return ["http:", "https:"].includes(new URL(value).protocol);
+        } catch (_) {
+          return false;
+        }
+      }) || "";
+    }
+
+    async function toggleTask(taskId, checkbox) {
+      if (!taskId || checkbox.disabled) return;
+      const nextChecked = checkbox.checked;
+      checkbox.disabled = true;
+      try {
+        await apiRequest(API.update, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ task_id: taskId, check: nextChecked })
+        });
+        const task = [...allMembers.flatMap((member) => member.tasks || []), ...allTeamTasks]
+          .find((item) => String(item.id) === String(taskId));
+        if (task) task.check = nextChecked;
+        renderGallery();
+      } catch (error) {
+        checkbox.checked = !nextChecked;
+        checkbox.disabled = false;
+        alert(error.message || "تعذر تحديث حالة المهمة.");
+      }
     }
 
     function renderTaskItem(task) {
-      const hasUrl = task.url && task.url.trim() !== "";
-      const titleHTML = hasUrl
-        ? `<a href="${escapeHTML(task.url)}" target="_blank" rel="noopener noreferrer" class="task-title-link">${escapeHTML(task.name)} ↗</a>`
-        : `<span class="task-title-link">${escapeHTML(task.name)}</span>`;
-
+      const url = taskUrl(task);
+      const title = url
+        ? `<a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer" class="task-title-link">${escapeHTML(task.name || "مهمة بدون اسم")} ↗</a>`
+        : `<span class="task-title-link">${escapeHTML(task.name || "مهمة بدون اسم")}</span>`;
+      const deadline = task.deadline ? String(task.deadline).slice(0, 10) : "";
+      const overdue = Boolean(deadline && deadline < getCairoTodayISO() && !task.check);
       return `
-        <div class="task-item ${task.isOverdue ? "overdue" : ""} ${task.check ? "is-done" : ""}">
+        <div class="task-item ${overdue ? "overdue" : ""} ${task.check ? "is-done" : ""}">
           <div class="task-row-top">
-            <input
-              type="checkbox"
-              class="task-checkbox"
-              ${task.check ? "checked" : ""}
-              onchange="toggleTask('${escapeHTML(task.id || "")}', this)"
-            />
-            ${titleHTML}
+            <input type="checkbox" class="task-checkbox" ${task.check ? "checked" : ""}
+              onchange="toggleTask('${escapeHTML(task.id || "")}', this)" />
+            ${title}
           </div>
           <div class="task-meta-row">
             <div class="mini-badges">
               <span class="mini-badge badge-cat">${escapeHTML(task.category || "عام")}</span>
               <span class="mini-badge ${getPriorityClass(task.priority)}">${escapeHTML(task.priority || "Maybe Useful")}</span>
             </div>
-            <span class="deadline-tag ${task.isOverdue ? "overdue" : ""}">
-              ${task.isOverdue ? "🔴" : "📅"} ${escapeHTML(task.deadline)}
-            </span>
+            ${deadline ? `<span class="deadline-tag ${overdue ? "overdue" : ""}">${overdue ? "🔴" : "📅"} ${escapeHTML(deadline)}</span>` : ""}
           </div>
         </div>
       `;
@@ -693,185 +704,162 @@
 
     function renderMemberCard(member, todayCairo) {
       const tasks = getMemberPendingTasks(member, todayCairo);
-      const overdueTasks = tasks.filter((t) => t.isOverdue);
-      const overdueCount = overdueTasks.length;
-      const handle = (member.handle || "").trim();
+      const overdueTasks = tasks.filter((task) => task.isOverdue);
+      const handle = String(member.handle || "").trim();
       const cfUrl = handle ? `https://codeforces.com/profile/${encodeURIComponent(handle)}` : "";
       const widgetUrl = handle ? `index.html?handle=${encodeURIComponent(handle)}` : "index.html";
-      const waUrl = buildWhatsAppMemberLink(member, overdueTasks);
+      const whatsappUrl = buildWhatsAppMemberLink(member, overdueTasks);
 
       return `
-        <article class="member-card ${overdueCount > 0 ? "has-overdue" : ""}">
-          <div class="member-top">
-            <div>
-              <h3 class="member-name">${escapeHTML(member.name)}</h3>
-              <div class="member-links">
-                ${handle ? `<a href="${cfUrl}" target="_blank" rel="noopener noreferrer" class="member-link">@${escapeHTML(handle)}</a>` : ""}
-                <a href="${widgetUrl}" target="_blank" rel="noopener noreferrer" class="widget-link">• فتح الـ Widget ↗</a>
-                <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="wa-link">• 💬 واتساب ↗</a>
-              </div>
+        <article class="member-card ${overdueTasks.length ? "has-overdue" : ""}">
+          <div class="member-top"><div>
+            <h3 class="member-name">${escapeHTML(member.name)}</h3>
+            <div class="member-links">
+              ${handle ? `<a href="${cfUrl}" target="_blank" rel="noopener noreferrer" class="member-link">@${escapeHTML(handle)}</a>` : ""}
+              <a href="${widgetUrl}" target="_blank" rel="noopener noreferrer" class="widget-link">• فتح الـ Widget ↗</a>
+              <a href="${whatsappUrl}" target="_blank" rel="noopener noreferrer" class="wa-link">• 💬 واتساب ↗</a>
             </div>
-          </div>
-
+          </div></div>
           <div class="member-kpis">
-            <div class="kpi-box">
-              <span class="kpi-label">اليوم</span>
-              <span class="kpi-val">${member.solved_today ? "✅" : "❌"}</span>
-            </div>
-            <div class="kpi-box">
-              <span class="kpi-label">Streak</span>
-              <span class="kpi-val streak">🔥 ${Number(member.streak || 0)}</span>
-            </div>
-            <div class="kpi-box">
-              <span class="kpi-label">متأخرات</span>
-              <span class="kpi-val ${overdueCount > 0 ? "overdue" : ""}">${overdueCount}</span>
-            </div>
+            <div class="kpi-box"><span class="kpi-label">اليوم</span><span class="kpi-val">${member.solved_today ? "✅" : "❌"}</span></div>
+            <div class="kpi-box"><span class="kpi-label">Streak</span><span class="kpi-val streak">🔥 ${Number(member.streak || 0)}</span></div>
+            <div class="kpi-box"><span class="kpi-label">متأخرات</span><span class="kpi-val ${overdueTasks.length ? "overdue" : ""}">${overdueTasks.length}</span></div>
           </div>
-
           <div class="tasks-box">
-            <div class="tasks-box-title">
-              <span>المهام المفتوحة</span>
-              <span>${tasks.length}</span>
-            </div>
-            ${
-              tasks.length > 0
-                ? tasks.map(renderTaskItem).join("")
-                : `<div class="empty-tasks">لا توجد مهام مفتوحة بديدلاين حالياً</div>`
-            }
+            <div class="tasks-box-title"><span>المهام المفتوحة</span><span>${tasks.length}</span></div>
+            ${tasks.length ? tasks.map(renderTaskItem).join("") : '<div class="empty-tasks">لا توجد مهام مفتوحة بديدلاين حالياً</div>'}
           </div>
         </article>
       `;
     }
 
-    function renderSummary(todayCairo) {
-      const teamSet = new Set(allMembers.map((m) => m.team || "بدون فريق"));
-      const solvedCount = allMembers.filter((m) => m.solved_today).length;
-      let totalOverdue = 0;
-
-      allMembers.forEach((m) => {
-        totalOverdue += getMemberPendingTasks(m, todayCairo).filter((t) => t.isOverdue).length;
-      });
-
-      document.getElementById("summary-pills").innerHTML = `
-        <div class="summary-pill">الفرق: <span class="num">${teamSet.size}</span></div>
-        <div class="summary-pill">حلّوا اليوم: <span class="num">${solvedCount} / ${allMembers.length}</span></div>
-        <div class="summary-pill ${totalOverdue > 0 ? "danger" : ""}">متأخرات: <span class="num">${totalOverdue}</span></div>
+    function renderSharedTasks(todayCairo) {
+      const openTasks = allTeamTasks.filter((task) => !task.check);
+      if (!openTasks.length) return "";
+      return `
+        <section class="team-card">
+          <div class="team-header">
+            <div class="team-title-wrap"><h2 class="team-name">المهام المشتركة</h2></div>
+            <div class="team-stats"><span class="team-stat-chip">${openTasks.length} مفتوحة</span></div>
+          </div>
+          <div class="members-grid">
+            <article class="member-card">
+              <div class="tasks-box">
+                ${openTasks.map(renderTaskItem).join("")}
+              </div>
+            </article>
+          </div>
+        </section>
       `;
+    }
 
-      const lastUpdated = allMembers.find((m) => m.last_updated)?.last_updated;
-      document.getElementById("last-updated-bar").textContent = lastUpdated
-        ? `آخر تحديث للبيانات: ${lastUpdated}`
-        : "عرض حي من data.json";
+    function renderSummary(todayCairo) {
+      const solvedCount = allMembers.filter((member) => member.solved_today).length;
+      const totalOverdue = allMembers.reduce((sum, member) =>
+        sum + getMemberPendingTasks(member, todayCairo).filter((task) => task.isOverdue).length, 0);
+      $("summary-pills").innerHTML = `
+        <div class="summary-pill">الفرق: <span class="num">${allTeams.length}</span></div>
+        <div class="summary-pill">حلّوا اليوم: <span class="num">${solvedCount} / ${allMembers.length}</span></div>
+        <div class="summary-pill ${totalOverdue ? "danger" : ""}">متأخرات: <span class="num">${totalOverdue}</span></div>
+      `;
+      $("last-updated-bar").textContent = "عرض مباشر من Notion";
     }
 
     function renderGallery() {
       const todayCairo = getCairoTodayISO();
-      const query = (document.getElementById("search-input").value || "").trim().toLowerCase();
-
-      const filteredMembers = allMembers.filter((m) => {
-        const tasks = getMemberPendingTasks(m, todayCairo);
-        const hasOverdue = tasks.some((t) => t.isOverdue);
-
-        if (activeFilter === "unsolved" && m.solved_today) return false;
+      const query = ($("search-input").value || "").trim().toLowerCase();
+      const filteredMembers = allMembers.filter((member) => {
+        const tasks = getMemberPendingTasks(member, todayCairo);
+        const hasOverdue = tasks.some((task) => task.isOverdue);
+        if (activeFilter === "unsolved" && member.solved_today) return false;
         if (activeFilter === "overdue" && !hasOverdue) return false;
-
         if (!query) return true;
-
-        const inMember =
-          (m.name || "").toLowerCase().includes(query) ||
-          (m.handle || "").toLowerCase().includes(query) ||
-          (m.team || "").toLowerCase().includes(query) ||
-          (m.plan || "").toLowerCase().includes(query);
-
-        const inTasks = tasks.some(
-          (t) =>
-            (t.name || "").toLowerCase().includes(query) ||
-            (t.category || "").toLowerCase().includes(query)
-        );
-
+        const inMember = [member.name, member.handle, member.team, member.plan]
+          .some((value) => String(value || "").toLowerCase().includes(query));
+        const inTasks = tasks.some((task) =>
+          [task.name, task.category].some((value) => String(value || "").toLowerCase().includes(query)));
         return inMember || inTasks;
       });
 
-      const galleryEl = document.getElementById("gallery");
-
-      if (filteredMembers.length === 0) {
-        galleryEl.innerHTML = `<div class="state-box">لا توجد نتائج مطابقة للبحث أو الفلتر الحالي.</div>`;
-        return;
-      }
-
       const teamsMap = new Map();
-      filteredMembers.forEach((m) => {
-        const teamName = (m.team || "بدون فريق").trim();
-        if (!teamsMap.has(teamName)) {
-          teamsMap.set(teamName, {
-            name: teamName,
-            plan: m.plan || "غير محدد",
-            members: []
-          });
-        }
-        teamsMap.get(teamName).members.push(m);
+      filteredMembers.forEach((member) => {
+        const name = String(member.team || "بدون فريق").trim();
+        if (!teamsMap.has(name)) teamsMap.set(name, { name, plan: member.plan || "غير محدد", members: [] });
+        teamsMap.get(name).members.push(member);
       });
 
       const teamsHTML = Array.from(teamsMap.values())
         .sort((a, b) => a.name.localeCompare(b.name, "ar"))
         .map((team) => {
-          const solvedInTeam = team.members.filter((m) => m.solved_today).length;
-          const overdueInTeam = team.members.reduce(
-            (sum, m) => sum + getMemberPendingTasks(m, todayCairo).filter((t) => t.isOverdue).length,
-            0
-          );
-
+          const solved = team.members.filter((member) => member.solved_today).length;
+          const overdue = team.members.reduce((sum, member) =>
+            sum + getMemberPendingTasks(member, todayCairo).filter((task) => task.isOverdue).length, 0);
           return `
             <section class="team-card">
               <div class="team-header">
-                <div class="team-title-wrap">
-                  <h2 class="team-name">${escapeHTML(team.name)}</h2>
-                  <span class="plan-badge">${escapeHTML(team.plan)}</span>
-                </div>
+                <div class="team-title-wrap"><h2 class="team-name">${escapeHTML(team.name)}</h2><span class="plan-badge">${escapeHTML(team.plan)}</span></div>
                 <div class="team-stats">
-                  <span class="team-stat-chip ${solvedInTeam === team.members.length ? "ok" : ""}">
-                    حل اليوم: ${solvedInTeam} / ${team.members.length}
-                  </span>
-                  <span class="team-stat-chip ${overdueInTeam > 0 ? "warn" : ""}">
-                    متأخرات: ${overdueInTeam}
-                  </span>
-                  <a
-                    href="${buildWhatsAppTeamLink(team, todayCairo)}"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="team-stat-chip ok wa-chip"
-                  >
-                    💬 ملخص للجروب ↗
-                  </a>
+                  <span class="team-stat-chip ${solved === team.members.length ? "ok" : ""}">حل اليوم: ${solved} / ${team.members.length}</span>
+                  <span class="team-stat-chip ${overdue ? "warn" : ""}">متأخرات: ${overdue}</span>
+                  <a href="${buildWhatsAppTeamLink(team, todayCairo)}" target="_blank" rel="noopener noreferrer" class="team-stat-chip ok wa-chip">💬 ملخص للجروب ↗</a>
                 </div>
               </div>
-              <div class="members-grid">
-                ${team.members.map((m) => renderMemberCard(m, todayCairo)).join("")}
-              </div>
+              <div class="members-grid">${team.members.map((member) => renderMemberCard(member, todayCairo)).join("")}</div>
             </section>
           `;
-        })
-        .join("");
+        }).join("");
 
-      galleryEl.innerHTML = teamsHTML;
+      const sharedHTML = renderSharedTasks(todayCairo);
+      $("gallery").innerHTML = (teamsHTML || '<div class="state-box">لا توجد نتائج مطابقة للبحث أو الفلتر الحالي.</div>') + sharedHTML;
     }
 
     async function initCoachDashboard() {
       try {
-        const res = await fetch(`data.json?t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const payload = await res.json();
-        allMembers = Array.isArray(payload) ? payload : [payload];
-        const todayCairo = getCairoTodayISO();
-        renderSummary(todayCairo);
+        const session = await apiRequest(API.session);
+        if (!session.authenticated) {
+          window.location.replace("/login.html");
+          return;
+        }
+        if (session.user?.role !== "coach") {
+          window.location.replace("/trainee-dashboard.html");
+          return;
+        }
+        const data = await apiRequest(API.team);
+        if (!data.ok || data.role !== "coach") throw new Error("لا تتوفر صلاحية عرض لوحة الكوتش.");
+        allTeams = data.teams || [];
+        allMembers = (data.members || []).map((member) => ({
+          ...member,
+          team: member.team_name || "بدون فريق",
+          tasks: (member.tasks || []).map((task) => ({
+            ...task,
+            url: taskUrl(task)
+          }))
+        }));
+        allTeamTasks = (data.team_tasks || []).map((task) => ({
+          ...task,
+          url: taskUrl(task)
+        }));
+        renderSummary(getCairoTodayISO());
         renderGallery();
-      } catch (err) {
-        document.getElementById("gallery").innerHTML = `
-          <div class="state-box">تعذر تحميل data.json. تأكد من تشغيل الـ Workflow ووجود الملف.</div>
-        `;
+      } catch (error) {
+        $("gallery").innerHTML = `<div class="state-box">${escapeHTML(error.message || "تعذر تحميل بيانات لوحة الكوتش.")}</div>`;
       }
     }
 
+    $("logout-btn").addEventListener("click", async () => {
+      const button = $("logout-btn");
+      button.disabled = true;
+      try {
+        await apiRequest(API.logout, { method: "POST" });
+        window.location.replace("/login.html");
+      } catch (error) {
+        button.disabled = false;
+        alert(error.message || "تعذر تسجيل الخروج.");
+      }
+    });
+
+    window.setFilter = setFilter;
+    window.toggleTask = toggleTask;
     initCoachDashboard();
   </script>
 </body>
