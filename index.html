@@ -226,7 +226,7 @@
     }
     .error-box h2 { color: #fca5a5; margin-bottom: 8px; font-size: 1.2rem; }
 
-    .excuse-wrapper { margin-top: 24px; text-align: center; }
+    .excuse-wrapper { display:none; margin-top: 24px; text-align: center; }
     .btn-excuse {
       display: inline-block;
       width: 100%;
@@ -796,6 +796,29 @@ function renderTaskCard(task, mode) {
           </button>
         </div>
       `;
+      syncExcuseVisibility();
+    }
+
+    async function syncExcuseVisibility() {
+      const wrapper = document.querySelector(".excuse-wrapper");
+      if (!wrapper || !currentMember) return;
+      wrapper.style.display = "none";
+      try {
+        const response = await fetch("/api/auth/session", {
+          credentials: "same-origin",
+          cache: "no-store"
+        });
+        if (!response.ok) return;
+        const session = await response.json();
+        const user = session.user || {};
+        if (!session.authenticated || user.role !== "trainee") return;
+        const sameMember = currentMember.id && user.member_id
+          ? String(currentMember.id) === String(user.member_id)
+          : String(currentMember.handle || "").trim().toLowerCase() === String(user.handle || "").trim().toLowerCase();
+        if (sameMember) wrapper.style.display = "block";
+      } catch (_) {
+        // Keep the excuse action hidden if the authenticated identity cannot be verified.
+      }
     }
 
     function resolveAndRender(queryKey) {
