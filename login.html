@@ -147,7 +147,20 @@
           return;
         }
 
-        await checkSession();
+        const user = data.user || {};
+        const destinations = {
+          trainee: "/trainee-dashboard.html",
+          coach: "/coach-x7k9m2.html"
+        };
+        const destination = destinations[user.role];
+
+        if (!destination) {
+          showStatus("Your account role is not recognized. Please contact the administrator.");
+          return;
+        }
+
+        showStatus("Signed in successfully. Opening your dashboard...");
+        window.location.replace(destination);
       } catch {
         showStatus("Unable to connect. Please try again.");
       }
