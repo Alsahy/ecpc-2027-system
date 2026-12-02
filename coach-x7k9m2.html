@@ -493,9 +493,9 @@
 
     .excuses-form {
       display: grid;
-      grid-template-columns: minmax(160px, 1fr) minmax(150px, 0.8fr) minmax(180px, 1.5fr) auto;
-      gap: 8px;
-      margin-top: 10px;
+      grid-template-columns: minmax(160px, 1fr) minmax(150px, 0.8fr) minmax(180px, 1.5fr);
+      gap: 10px;
+      margin-top: 14px;
     }
 
     .excuses-form input, .excuses-form select {
@@ -559,6 +559,64 @@ html[data-theme="light"] .search-input,html[data-theme="light"] input,html[data-
 html[data-theme="light"] .excuses-form input,html[data-theme="light"] .excuses-form select{background:#fff;color:#20283a}
 html[data-theme="light"] .text-muted,html[data-theme="light"] .muted{color:#68758a}
 
+    /* Light theme contrast fixes for elements that use fixed dark-theme colors. */
+    html[data-theme="light"] .team-card,
+    html[data-theme="light"] .member-card,
+    html[data-theme="light"] .kpi-box,
+    html[data-theme="light"] .task-item,
+    html[data-theme="light"] .summary-pill,
+    html[data-theme="light"] .excuses-panel,
+    html[data-theme="light"] .excuse-chip,
+    html[data-theme="light"] .state-box {
+      background: #ffffff;
+      color: #20283a;
+      border-color: #dce3ed;
+    }
+    html[data-theme="light"] .team-stat-chip { background: #f1f5f9; color: #475569; border-color: #dce3ed; }
+    html[data-theme="light"] .team-stat-chip.ok { color: #047857; border-color: #a7f3d0; background: #ecfdf5; }
+    html[data-theme="light"] .team-stat-chip.warn { color: #b91c1c; border-color: #fecaca; background: #fef2f2; }
+    html[data-theme="light"] .wa-chip:hover { background: #dcfce7; }
+    html[data-theme="light"] .member-link { color: #0e7490; }
+    html[data-theme="light"] .widget-link { color: #64748b; }
+    html[data-theme="light"] .widget-link:hover { color: #1e293b; }
+    html[data-theme="light"] .wa-link { color: #047857; }
+    html[data-theme="light"] .kpi-label,
+    html[data-theme="light"] .tasks-box-title,
+    html[data-theme="light"] .deadline-tag { color: #64748b; }
+    html[data-theme="light"] .kpi-val { color: #1e293b; }
+    html[data-theme="light"] .kpi-val.streak { color: #b45309; }
+    html[data-theme="light"] .kpi-val.overdue,
+    html[data-theme="light"] .deadline-tag.overdue { color: #b91c1c; }
+    html[data-theme="light"] .badge-cat { color: #475569; background: #e2e8f0; }
+    html[data-theme="light"] .priority-urgent { color: #b91c1c; background: #fee2e2; }
+    html[data-theme="light"] .priority-important { color: #92400e; background: #fef3c7; }
+    html[data-theme="light"] .priority-maybe { color: #075985; background: #e0f2fe; }
+    html[data-theme="light"] .task-title-link { color: #1e293b; }
+    html[data-theme="light"] a.task-title-link:hover { color: #0e7490; }
+    html[data-theme="light"] .plan-badge { color: #0e7490; background: #ecfeff; border-color: #a5f3fc; }
+    html[data-theme="light"] .team-stat-chip,
+    html[data-theme="light"] .mini-badge { text-shadow: none; }
+    html[data-theme="light"] .excuses-heading { display: flex; flex-direction: column; gap: 4px; }
+    html[data-theme="light"] .excuses-heading strong { color: #1a2238; font-size: 1.15rem; }
+    html[data-theme="light"] .excuses-heading span { color: #64748b; font-size: .88rem; }
+    .excuse-submit-btn {
+      grid-column: 1 / -1;
+      width: 100%;
+      min-height: 54px;
+      padding: 13px 20px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--cyan-primary);
+      color: #06202a;
+      font-size: 1.05rem;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(6, 182, 212, .2);
+    }
+    .excuse-submit-btn:hover { background: var(--cyan-glow); color: #06202a; }
+    .excuse-submit-btn:disabled { opacity: .6; cursor: wait; }
+    html[data-theme="light"] .excuse-submit-btn { background: #0891b2; color: #fff; }
+    html[data-theme="light"] .excuse-submit-btn:hover { background: #0e7490; color: #fff; }
+
   </style>
 
   <script>
@@ -606,20 +664,23 @@ html[data-theme="light"] .text-muted,html[data-theme="light"] .muted{color:#6875
       </div>
     </div>
 
-    <section class="excuses-panel">
-      <strong>الأعذار اليومية</strong>
-      <div class="excuses-form">
-        <select id="excuse-member" aria-label="المتدرب"></select>
-        <input id="excuse-date" type="date" aria-label="تاريخ العذر" />
-        <input id="excuse-reason" type="text" maxlength="500" placeholder="سبب العذر..." aria-label="سبب العذر" />
-        <button type="button" class="filter-btn" id="add-excuse-btn">إضافة عذر</button>
-      </div>
-      <div id="excuses-list" class="excuses-list"><span class="empty-tasks">جاري تحميل الأعذار...</span></div>
-    </section>
-
     <main id="gallery" class="teams-gallery">
       <div class="state-box">جاري تحميل بيانات الفرق...</div>
     </main>
+
+    <section class="excuses-panel" id="daily-excuses">
+      <div class="excuses-heading">
+        <strong>الأعذار اليومية</strong>
+        <span>سجّل عذر المتدرب وحدد تاريخه وسبب الغياب أو عدم الحل.</span>
+      </div>
+      <div class="excuses-form">
+        <select id="excuse-member" aria-label="المتدرب"></select>
+        <input id="excuse-date" type="date" aria-label="تاريخ العذر" />
+        <input id="excuse-reason" type="text" maxlength="500" placeholder="اكتب سبب العذر..." aria-label="سبب العذر" />
+        <button type="button" class="filter-btn excuse-submit-btn" id="add-excuse-btn">＋ إضافة عذر يومي</button>
+      </div>
+      <div id="excuses-list" class="excuses-list"><span class="empty-tasks">جاري تحميل الأعذار...</span></div>
+    </section>
   </div>
 
   <script>
