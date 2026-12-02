@@ -218,8 +218,16 @@ class handler(BaseHTTPRequestHandler):
             team_id = self._target_team(user, params.get("team_id", [None])[0])
             database_id, title_name, group_type = database_schema()
             pages = query_links(database_id, team_id)
-            links = [link_record(page, title_name, group_type) for page in pages]
-            links = [link for link in links if link["name"] and link["url"]]
+            links = []
+            for page in pages:
+                link = link_record(page, title_name, group_type)
+                if not link["name"] or not link["url"]:
+                    continue
+                try:
+                    link["url"] = validate_url(link["url"])
+                except ValueError:
+                    continue
+                links.append(link)
             send_json(self, 200, {"ok": True, "team_id": team_id, "links": links})
         except PermissionError as error:
             send_json(self, 403, {"ok": False, "error": str(error)})
