@@ -179,7 +179,7 @@
 
     .stats {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
     }
     .period-tabs { display:flex; gap:6px; flex-wrap:wrap; margin-top:12px; }
@@ -547,25 +547,13 @@
         <div class="stats">
           <div class="stat-card">
             <div class="label">Solved Today?</div>
-            <div class="number" id="activity-today">—</div>
-            <div class="hint">حسب بيانات متابعة الفريق</div>
+            <div class="number" id="activity-today" aria-label="حالة الحل اليوم">❌</div>
+            <div class="hint">هل أرسلت حلًا مقبولًا اليوم؟</div>
           </div>
           <div class="stat-card">
             <div class="label">Streak</div>
             <div class="number" id="activity-streak">0</div>
             <div class="hint">أيام متتالية</div>
-          </div>
-          <div class="stat-card">
-            <div class="label">أيام تم فيها الحل</div>
-            <div class="number" id="activity-count">—</div>
-            <div class="hint" id="activity-period-label">آخر 7 أيام</div>
-            <div class="period-tabs" id="period-tabs">
-              <button class="tab active" data-period="7">أسبوع</button>
-              <button class="tab" data-period="30">شهر</button>
-              <button class="tab" data-period="90">3 شهور</button>
-              <button class="tab" data-period="180">6 شهور</button>
-              <button class="tab" data-period="365">سنة</button>
-            </div>
           </div>
         </div>
       </section>
@@ -644,7 +632,6 @@
 const API = {
   session: "/api/auth/session",
   team: "/api/data/team",
-  activity: "/api/data/activity",
   logout: "/api/auth/logout",
   createTask: "/api/tasks/create",
   updateTask: "/api/tasks/update"
@@ -653,8 +640,6 @@ const API = {
 let currentData = null;
 let currentFilter = "all";
 let currentArchiveFilter = "personal";
-let currentPeriod = "7";
-let currentActivity = null;
 
 const $ = (id) => document.getElementById(id);
 
@@ -832,18 +817,8 @@ function ownTasks() {
 
 function renderActivity(self) {
   const solved = Boolean(self.solved_today);
-  $("activity-today").textContent = solved ? "نعم" : "لا";
+  $("activity-today").textContent = solved ? "✅" : "❌";
   $("activity-streak").textContent = Number(self.streak || 0);
-
-  const labels = {"7":"آخر 7 أيام","30":"آخر 30 يومًا","90":"آخر 3 شهور","180":"آخر 6 شهور","365":"آخر 365 يومًا"};
-  $("activity-period-label").textContent = labels[currentPeriod];
-
-  const count = currentActivity?.days_solved?.[currentPeriod];
-  $("activity-count").textContent = Number.isFinite(Number(count)) ? Number(count) : "—";
-  if (!currentActivity?.available) {
-    $("activity-count").textContent = "—";
-    $("activity-period-label").textContent = currentActivity?.message || "تعذر تحميل سجل الحلول";
-  }
 }
 
 function renderSharedTasks() {
@@ -991,7 +966,6 @@ async function loadDashboard() {
       team_tasks: data.team_tasks || []
     };
 
-    currentActivity = await getJSON(API.activity).catch(() => null);
     render();
 
   } catch (error) {
@@ -1009,17 +983,6 @@ $("task-tabs").addEventListener("click", event => {
     tab.classList.toggle("active", tab === button);
   });
   renderTaskList();
-});
-
-$("period-tabs").addEventListener("click", event => {
-  const button = event.target.closest("[data-period]");
-  if (!button) return;
-  currentPeriod = button.dataset.period;
-  $("period-tabs").querySelectorAll(".tab").forEach(tab => {
-    tab.classList.toggle("active", tab === button);
-  });
-  const self = currentData?.members?.find(member => member.id === window.currentUser?.member_id);
-  if (self) renderActivity(self);
 });
 
 $("archive-tabs").addEventListener("click", event => {
