@@ -2,9 +2,9 @@ name: ECPC 2027 Daily Sync & Notification Digests
 
 on:
   schedule:
-    # 18:00 UTC = 9pm Cairo during DST; 19:00 UTC = 9pm Cairo during winter.
+    # 18:00 UTC = 9pm Cairo during DST; 19:00 UTC = 9pm Cairo during winter; 20:00 UTC is a retry window.
     # automation.py sends only when the Cairo clock is in the 21:00-22:59 fallback window.
-    - cron: '0 18,19 * * *'
+    - cron: '0 18,19,20 * * *'
   workflow_dispatch:
     inputs:
       send_reminders:
