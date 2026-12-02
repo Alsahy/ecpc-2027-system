@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1A2238">
+  <title>ECPC 2027 | Team Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--navy:#1A2238;--yellow:#FFC300;--blue:#007BFF;--red:#DC3545;--green:#198754;--bg:#f3f5f9;--white:#fff;--text:#20283a;--muted:#7c8495;--border:#e7eaf0}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:'Cairo',sans-serif}
+    button,a{font:inherit}.topbar{background:var(--navy);color:#fff;padding:14px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:800}.brand-mark{width:36px;height:36px;background:var(--yellow);color:var(--navy);display:grid;place-items:center;border-radius:10px}
+    .actions{display:flex;align-items:center;gap:9px}.actions a,.actions button{color:#fff;background:transparent;border:1px solid #ffffff40;border-radius:9px;padding:7px 12px;text-decoration:none;cursor:pointer}
+    main{width:min(1100px,92%);margin:26px auto 55px}.hero{background:var(--navy);color:#fff;border-radius:18px;padding:23px 25px;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+    h1{font-size:25px;margin:0 0 4px}.hero p{margin:0;color:#c6ccda}.plan{background:#ffffff12;border:1px solid #ffffff25;padding:10px 14px;border-radius:10px;color:var(--yellow);font-weight:700}
+    .section{margin-top:24px}.heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.heading h2{margin:0;color:var(--navy);font-size:19px}
+    .muted{color:var(--muted);font-size:12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+    .card,.panel{background:#fff;border:1px solid var(--border);border-radius:14px;padding:17px;min-width:0}.member-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+    .name{font-weight:800;color:var(--navy)}.handle{font-size:12px;color:var(--muted);direction:ltr;text-align:right}
+    .chips{display:flex;gap:7px;flex-wrap:wrap;margin:11px 0}.chip{font-size:11px;padding:3px 9px;border-radius:20px;background:#f0f2f6;color:#626b7c}.chip.red{background:#fff0f1;color:var(--red)}.chip.green{background:#e9f7ef;color:var(--green)}
+    .tasks{border-top:1px solid var(--border);padding-top:10px;margin-top:10px}.task{padding:9px 0;border-bottom:1px dashed var(--border);display:flex;justify-content:space-between;gap:10px;font-size:13px}.task:last-child{border-bottom:0}.task-name{overflow-wrap:anywhere}.empty{text-align:center;padding:24px;color:var(--muted);font-size:13px}
+    .shared{border-right:4px solid var(--yellow)}.message{background:#fff;border:1px solid var(--border);border-radius:14px;padding:30px 18px;text-align:center;margin-top:20px}.hidden{display:none!important}
+    @media(max-width:700px){.grid{grid-template-columns:1fr}main{width:94%;margin-top:17px}.hero{padding:19px}.actions a,.actions button{padding:7px 9px;font-size:12px}}
+  </style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brand-mark">E</div><span>ECPC 2027 · متابعة الفريق</span></div>
+  <div class="actions"><a href="/trainee-dashboard.html">لوحة مهامي</a><button id="logout-btn" type="button">تسجيل الخروج</button></div>
+</header>
+<main>
+  <div id="loading" class="message"><strong>جاري تحميل بيانات الفريق...</strong></div>
+  <div id="error" class="message hidden"><strong id="error-title">تعذر تحميل البيانات</strong><p id="error-text" class="muted"></p><button id="retry-btn" type="button">إعادة المحاولة</button></div>
+  <div id="dashboard" class="hidden">
+    <section class="hero"><div><h1 id="team-name">الفريق</h1><p id="team-meta">متابعة الأعضاء والمهام المشتركة والفردية.</p></div><div class="plan" id="team-plan">Plan: —</div></section>
+    <section class="section">
+      <div class="heading"><h2>المهام المشتركة</h2><span class="muted">حالة واحدة للمهمة على مستوى الفريق</span></div>
+      <div class="panel" id="shared-tasks"></div>
+    </section>
+    <section class="section">
+      <div class="heading"><h2>أعضاء الفريق</h2><span class="muted" id="member-count"></span></div>
+      <div class="grid" id="members-grid"></div>
+    </section>
+  </div>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+async function request(url,options={}){
+  const response=await fetch(url,{credentials:"same-origin",cache:"no-store",...options});
+  const data=await response.json().catch(()=>({}));
+  if(response.status===401){location.replace("/login.html");throw new Error("انتهت جلسة الدخول.");}
+  if(!response.ok)throw new Error(data.error||"تعذر إكمال الطلب.");
+  return data;
+}
+function esc(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));}
+function dateText(value){if(!value)return "بدون موعد";const d=new Date(value.slice(0,10)+"T00:00:00");return Number.isNaN(d.getTime())?"تاريخ غير محدد":new Intl.DateTimeFormat("ar-EG",{year:"numeric",month:"short",day:"numeric"}).format(d);}
+function overdue(task){if(task.check||!task.deadline)return false;const n=new Date(),today=[n.getFullYear(),String(n.getMonth()+1).padStart(2,"0"),String(n.getDate()).padStart(2,"0")].join("-");return task.deadline.slice(0,10)<today;}
+function taskMarkup(task,shared=false){
+  const url=(task.urls||[]).find(value=>{try{return ["http:","https:"].includes(new URL(value).protocol)}catch(_){return false}});
+  return '<div class="task '+(shared?"shared":"")+'"><div><div class="task-name">'+esc(task.name||"مهمة بدون اسم")+'</div><div class="chips"><span class="chip">'+esc(task.priority||"بدون أولوية")+'</span>'+(task.deadline?'<span class="chip '+(overdue(task)?"red":"")+'">'+(overdue(task)?"متأخرة · ":"الموعد · ")+esc(dateText(task.deadline))+'</span>':"")+(task.check?'<span class="chip green">مكتملة</span>':"")+'</div>'+(url?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">فتح الرابط ↗</a>':"")+'</div></div>';
+}
+function render(data){
+  const team=data.teams?.[0],members=data.members||[];
+  if(!team||!members.length)throw new Error("لم يتم العثور على بيانات الفريق المرتبط بحسابك.");
+  $("team-name").textContent=team.name||"فريقك";
+  $("team-plan").textContent="Plan: "+(team.plan||"—");
+  $("team-meta").textContent="متابعة "+members.length+" أعضاء والمهام المشتركة والفردية.";
+  $("member-count").textContent=members.length+" أعضاء";
+  const shared=(data.team_tasks||[]).filter(t=>!t.check);
+  $("shared-tasks").innerHTML=shared.length?shared.map(t=>taskMarkup(t,true)).join(""):'<div class="empty">لا توجد مهام مشتركة مفتوحة حاليًا.</div>';
+  $("members-grid").innerHTML=members.map(member=>{
+    const tasks=member.tasks||[],open=tasks.filter(t=>!t.check),done=tasks.filter(t=>t.check).length,late=open.filter(overdue).length;
+    const active=open.length?open.map(t=>'<div class="task"><span class="task-name">'+esc(t.name)+'</span><span class="muted">'+(overdue(t)?"متأخرة":t.deadline?dateText(t.deadline):"بدون موعد")+'</span></div>').join(""):'<div class="empty">لا توجد مهام مفتوحة.</div>';
+    const profile=member.cf_profile_url&&/^https?:\/\//i.test(member.cf_profile_url)?'<a href="'+esc(member.cf_profile_url)+'" target="_blank" rel="noopener noreferrer">Codeforces ↗</a>':"";
+    return '<article class="card"><div class="member-top"><div><div class="name">'+esc(member.name)+'</div><div class="handle">'+esc(member.handle||"")+'</div></div><span class="chip">'+esc(member.academic_year||"—")+'</span></div><div class="chips"><span class="chip green">'+done+' مكتملة</span><span class="chip">'+open.length+' مفتوحة</span><span class="chip '+(late?"red":"")+'">'+late+' متأخرة</span><span class="chip">🔥 '+Number(member.streak||0)+' يوم</span>'+(member.solved_today?'<span class="chip green">حل اليوم</span>':'<span class="chip">لم يحل اليوم</span>')+'</div>'+profile+'<div class="tasks"><strong>المهام الحالية</strong>'+active+'</div></article>';
+  }).join("");
+  $("loading").classList.add("hidden");$("error").classList.add("hidden");$("dashboard").classList.remove("hidden");
+}
+async function load(){
+  $("loading").classList.remove("hidden");$("error").classList.add("hidden");$("dashboard").classList.add("hidden");
+  try{
+    const session=await request("/api/auth/session");
+    if(!session.authenticated||session.user.role!=="trainee"){location.replace("/login.html");return;}
+    const data=await request("/api/data/team");
+    if(!data.ok||data.role!=="trainee")throw new Error("لا تتوفر صلاحية عرض بيانات الفريق.");
+    render(data);
+  }catch(error){$("loading").classList.add("hidden");$("error").classList.remove("hidden");$("error-title").textContent="تعذر تحميل بيانات الفريق";$("error-text").textContent=error.message;}
+}
+$("retry-btn").addEventListener("click",load);
+$("logout-btn").addEventListener("click",async()=>{
+  const button=$("logout-btn");button.disabled=true;
+  try{await request("/api/auth/logout",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});location.replace("/login.html");}
+  catch(_){button.disabled=false;alert("تعذر تسجيل الخروج. حاول مرة أخرى.");}
+});
+load();
+</script>
+</body>
+</html>
