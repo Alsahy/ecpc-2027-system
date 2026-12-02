@@ -26,9 +26,13 @@
     .links-form{display:grid;grid-template-columns:1fr 1.5fr 1fr auto;gap:8px;margin-bottom:14px}
     .links-form input{min-width:0;border:1px solid var(--border);border-radius:8px;padding:9px;background:#fff;color:var(--text)}
     .link-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-    .link-group{border:1px solid var(--border);border-radius:10px;padding:11px}
-    .link-group h3{font-size:13px;margin:0 0 8px;color:var(--navy)}
-    .team-link{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px dashed var(--border);font-size:13px;overflow-wrap:anywhere}
+    .link-group{border:1px solid var(--border);border-radius:10px;background:#fff;overflow:hidden}
+    .link-group-summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;cursor:pointer;list-style:none;font-size:14px;font-weight:800;color:var(--navy)}
+    .link-group-summary::-webkit-details-marker{display:none}
+    .link-group-summary::after{content:"＋";font-size:18px;color:var(--blue);font-weight:700}
+    .link-group[open]>.link-group-summary::after{content:"−"}
+    .link-group-items{padding:0 14px 10px}
+    .team-link{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px dashed var(--border);font-size:13px;overflow-wrap:anywhere}
     .team-link a{color:var(--blue);text-decoration:none}
     @media(max-width:700px){.links-form,.link-groups{grid-template-columns:1fr}}
     @media(max-width:700px){.grid{grid-template-columns:1fr}main{width:94%;margin-top:17px}.hero{padding:19px}.actions a,.actions button{padding:7px 9px;font-size:12px}}
@@ -43,6 +47,7 @@
 
 html[data-theme="dark"] body{background:#0b1220;color:#e5eaf2}
 html[data-theme="dark"] .card,html[data-theme="dark"] .panel,html[data-theme="dark"] .message,html[data-theme="dark"] .link-group,html[data-theme="dark"] .member-card,html[data-theme="dark"] .task-card{background:#111c2e;border-color:#29384f;color:#e5eaf2}
+html[data-theme="dark"] .link-group-summary{color:#e5eaf2}
 html[data-theme="dark"] .heading h2,html[data-theme="dark"] .name,html[data-theme="dark"] .link-group h3,html[data-theme="dark"] h2,html[data-theme="dark"] h3{color:#e5eaf2}
 html[data-theme="dark"] .muted,html[data-theme="dark"] p,html[data-theme="dark"] .handle{color:#a8b3c7}
 html[data-theme="dark"] .links-form input,html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#0b1526!important;border-color:#334155!important;color:#e5eaf2!important}
@@ -154,9 +159,10 @@ function renderTeamLinks(){
   $("link-groups-list").innerHTML=[...groups.keys()].map(group=>'<option value="'+esc(group)+'"></option>').join("");
   if(!groups.size){container.innerHTML='<div class="empty">لسه مفيش روابط مضافة للفريق.</div>';return;}
   container.innerHTML=[...groups.entries()].map(([group,items])=>
-    '<div class="link-group"><h3>'+esc(group)+' · '+items.length+'</h3>'+
+    '<details class="link-group"><summary class="link-group-summary">'+esc(group)+' <span class="muted">'+items.length+' روابط</span></summary>'+
+    '<div class="link-group-items">'+
     items.map(link=>'<div class="team-link"><a href="'+esc(link.url)+'" target="_blank" rel="noopener noreferrer">'+esc(link.name)+' ↗</a><span class="muted">'+esc(link.added_by||"")+'</span></div>').join("")+
-    '</div>'
+    '</div></details>'
   ).join("");
 }
 async function loadTeamLinks(){
