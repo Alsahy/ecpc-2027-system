@@ -1,10 +1,6 @@
 name: ECPC 2027 Daily Sync & Notification Digests
 
 on:
-  push:
-    paths:
-      - 'automation.py'
-      - '.github/workflows/daily_sync.yml'
   schedule:
     # 18:00 UTC = 9pm Cairo during DST; 19:00 UTC = 9pm Cairo during winter; 20:00 UTC is a retry window.
     # automation.py sends only when the Cairo clock is in the 21:00-22:59 fallback window.
@@ -49,11 +45,11 @@ jobs:
 
       - name: Run daily sync and notification digests
         env:
-          NOTION_TOKEN: \${{ secrets.NOTION_TOKEN }}
-          TELEGRAM_BOT_TOKEN: \${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: \${{ secrets.TELEGRAM_CHAT_ID }}
-          SEND_REMINDERS: \${{ github.event_name == 'schedule' && 'true' || inputs.send_reminders }}
-          GITHUB_EVENT_NAME: \${{ github.event_name }}
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SEND_REMINDERS: ${{ github.event_name == 'schedule' && 'true' || inputs.send_reminders }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
         run: python automation.py
 
       - name: Commit updated dashboard data and notification state
