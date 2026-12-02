@@ -228,16 +228,6 @@ class handler(BaseHTTPRequestHandler):
             excuse_date = datetime.now(CAIRO_TZ).date().isoformat()
             title_name = database_schema()
 
-            existing = notion_query(
-                os.environ["EXCUSES_DB_ID"],
-                {"filter": {"and": [
-                    {"property": "Date", "date": {"equals": excuse_date}},
-                    {"property": "Member", "relation": {"contains": member_id}},
-                ]}, "page_size": 1},
-            )
-            if existing:
-                return send_json(self, 409, {"ok": False, "error": "تم تسجيل عذر لهذا اليوم بالفعل."})
-
             response = requests.post(
                 f"{NOTION_API}/pages",
                 headers=notion_headers(),
