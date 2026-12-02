@@ -522,7 +522,7 @@
   <main>
     <div id="loading" class="message">
       <h2>جاري تحميل بياناتك...</h2>
-      <p>بنراجع صلاحيات الدخول وبنحمّل بيانات الفريق.</p>
+      <p>بنراجع صلاحيات الدخول وبنحمّل مهامك.</p>
     </div>
 
     <div id="error" class="message hidden">
@@ -866,7 +866,7 @@ function renderTaskList() {
   const filtered = tasks.filter(item => {
     if (currentFilter === "overdue") return isOverdue(item.task);
     if (currentFilter === "upcoming") {
-      return Boolean(item.task.deadline && item.task.deadline.slice(0, 10) > localToday());
+      return Boolean(item.task.deadline && item.task.deadline.slice(0, 10) >= localToday());
     }
     return true;
   });
