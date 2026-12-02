@@ -522,17 +522,21 @@ html[data-theme="light"] .chip { background:#f1f5f9; color:#475569; border-color
 html[data-theme="light"] .chip.priority { background:#e0f2fe; color:#075985; }
 html[data-theme="light"] .chip.overdue { background:#fee2e2; color:#b91c1c; }
 html[data-theme="light"] input,html[data-theme="light"] select,html[data-theme="light"] textarea { background:#fff!important; color:#20283a!important; border-color:#cbd5e1!important; }
-.daily-excuse-form { background:#fff; border:1px solid #e1e6ef; border-radius:14px; padding:16px; }
-html[data-theme="dark"] .daily-excuse-form { background:#111c2e; color:#e5eaf2; border-color:#29384f; }
-html[data-theme="dark"] .daily-excuse-form label { color:#e5eaf2; }
-.daily-excuse-form label { display:block; margin-bottom:7px; font-weight:800; }
-.daily-excuse-form textarea { width:100%; resize:vertical; border:1px solid #cbd5e1; border-radius:10px; padding:12px; font:inherit; }
-.daily-excuse-actions { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-top:12px; }
-.daily-excuse-actions p { margin:0; font-size:.9rem; }
+.excuse-prompt { text-align:center; padding:16px; }
+.excuse-prompt p { margin:0; }
+.daily-excuse-open { display:block; width:100%; min-height:56px; margin-top:12px; padding:13px 20px; border:0; border-radius:12px; background:#DC3545; color:#fff; font:inherit; font-size:17px; font-weight:800; cursor:pointer; box-shadow:0 5px 14px #dc354533; }
+.daily-excuse-open:hover { background:#c82333; }
+.daily-excuse-modal textarea { width:100%; min-height:125px; resize:vertical; border:1px solid #cbd5e1; border-radius:10px; padding:12px; font:inherit; }
+.daily-excuse-modal label { display:block; margin-bottom:7px; font-weight:800; color:var(--text); }
+html[data-theme="dark"] .daily-excuse-modal label { color:#e5eaf2; }
+#daily-excuse-submit { background:#DC3545; color:#fff; }
+#daily-excuse-submit:hover:not(:disabled) { background:#c82333; }
+#daily-excuse-submit:disabled { opacity:.6; cursor:wait; }
+#daily-excuse-message { min-height:20px; margin:10px 0 0; font-size:13px; }
 #daily-excuse-message[data-state="success"] { color:#047857; }
 #daily-excuse-message[data-state="error"] { color:#b91c1c; }
-#daily-excuse-submit { min-height:46px; padding:10px 18px; border:0; border-radius:10px; background:#0e7490; color:#fff; font:inherit; font-weight:800; cursor:pointer; }
-#daily-excuse-submit:disabled { opacity:.6; cursor:wait; }
+html[data-theme="dark"] #daily-excuse-message[data-state="success"] { color:#6ee7b7; }
+html[data-theme="dark"] #daily-excuse-message[data-state="error"] { color:#fca5a5; }
 
   </style>
 
@@ -640,17 +644,27 @@ html[data-theme="dark"] .daily-excuse-form label { color:#e5eaf2; }
       <section class="section excuse-section">
         <div class="section-heading">
           <h2>تسجيل عذر اليوم</h2>
-          <span class="muted">لو لم تتمكن من الحل اليوم، سجّل السبب هنا.</span>
+          <span class="muted">لو لم تتمكن من الحل اليوم، يمكنك تسجيل عذرك.</span>
         </div>
-        <form id="daily-excuse-form" class="daily-excuse-form">
-          <label for="daily-excuse-reason">سبب العذر</label>
-          <textarea id="daily-excuse-reason" rows="3" maxlength="500" required placeholder="اكتب سبب عدم التمكن من الحل اليوم..."></textarea>
-          <div class="daily-excuse-actions">
-            <p id="daily-excuse-message" role="status" aria-live="polite"></p>
-            <button id="daily-excuse-submit" type="submit">📝 تسجيل عذر اليوم</button>
+        <div class="panel excuse-prompt">
+          <p>اضغط على الزر لتوضيح سبب عدم تمكنك من الحل اليوم.</p>
+        </div>
+        <button id="open-daily-excuse" class="daily-excuse-open" type="button">📝 تسجيل العذر</button>
+        <p id="daily-excuse-message" role="status" aria-live="polite"></p>
+      </section>
+
+      <div id="daily-excuse-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="daily-excuse-title">
+        <form id="daily-excuse-form" class="task-modal daily-excuse-modal">
+          <h2 id="daily-excuse-title">تسجيل العذر</h2>
+          <label for="daily-excuse-reason">اكتب سبب العذر</label>
+          <textarea id="daily-excuse-reason" maxlength="500" required placeholder="اكتب سبب عدم تمكنك من الحل اليوم..."></textarea>
+          <div id="daily-excuse-modal-message" class="task-form-message" role="status" aria-live="polite"></div>
+          <div class="task-form-actions">
+            <button id="daily-excuse-submit" class="task-submit" type="submit">إرسال العذر</button>
+            <button id="daily-excuse-cancel" class="task-cancel" type="button">إلغاء</button>
           </div>
         </form>
-      </section>
+      </div>
 
       <div id="task-modal" class="modal-overlay hidden">
         <form id="task-form" class="task-modal">
@@ -1134,34 +1148,49 @@ document.addEventListener("click", async event => {
   }
 });
 
+function openDailyExcuseModal() {
+  $("daily-excuse-reason").value = "";
+  $("daily-excuse-modal-message").textContent = "";
+  $("daily-excuse-modal").classList.remove("hidden");
+  $("daily-excuse-reason").focus();
+}
+function closeDailyExcuseModal() {
+  $("daily-excuse-modal").classList.add("hidden");
+}
+$("open-daily-excuse").addEventListener("click", openDailyExcuseModal);
+$("daily-excuse-cancel").addEventListener("click", closeDailyExcuseModal);
+$("daily-excuse-modal").addEventListener("click", event => {
+  if (event.target === $("daily-excuse-modal")) closeDailyExcuseModal();
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !$("daily-excuse-modal").classList.contains("hidden")) closeDailyExcuseModal();
+});
 $("daily-excuse-form").addEventListener("submit", async event => {
   event.preventDefault();
   const button = $("daily-excuse-submit");
-  const message = $("daily-excuse-message");
+  const modalMessage = $("daily-excuse-modal-message");
+  const statusMessage = $("daily-excuse-message");
   const reason = $("daily-excuse-reason").value.trim();
-  if (!reason) {
-    message.textContent = "اكتب سبب العذر أولاً.";
-    return;
-  }
+  if (!reason) { modalMessage.textContent = "اكتب سبب العذر أولاً."; return; }
   button.disabled = true;
-  button.textContent = "جاري التسجيل...";
-  message.textContent = "";
-  message.dataset.state = "";
+  button.textContent = "جاري الإرسال...";
+  modalMessage.textContent = "";
+  statusMessage.textContent = "";
   try {
     await getJSON(API.excuses, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ reason })
     });
-    $("daily-excuse-reason").value = "";
-    message.textContent = "تم تسجيل عذرك بنجاح.";
-    message.dataset.state = "success";
+    closeDailyExcuseModal();
+    statusMessage.textContent = "تم تسجيل عذرك بنجاح.";
+    statusMessage.dataset.state = "success";
   } catch (error) {
-    message.textContent = error.message || "تعذر تسجيل العذر.";
-    message.dataset.state = "error";
+    modalMessage.textContent = error.message || "تعذر تسجيل العذر.";
+    statusMessage.dataset.state = "error";
   } finally {
     button.disabled = false;
-    button.textContent = "📝 تسجيل عذر اليوم";
+    button.textContent = "إرسال العذر";
   }
 });
 
