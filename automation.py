@@ -410,9 +410,9 @@ def main():
     time_str = now.strftime("%H:%M")
     last_updated = now.strftime("%Y-%m-%d %H:%M (Cairo)")
 
-    # Two UTC cron entries cover Cairo winter/summer time. Only the matching
-    # Cairo evening window is allowed to send; manual dispatch is explicit.
-    scheduled_delivery_window = EVENT_NAME != "schedule" or now.hour in (21, 22)
+    # Two UTC cron entries cover Cairo winter/summer time. Scheduled messages
+    # are sent only during the 21:00 Cairo hour; manual dispatch is explicit.
+    scheduled_delivery_window = EVENT_NAME != "schedule" or now.hour == 21
     delivery_enabled = SEND_REMINDERS and scheduled_delivery_window
 
     state = load_state()
