@@ -378,7 +378,6 @@
   </div>
 
   <script>
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwcWlm9-6WbBbQnvrUwqMJgg3EPI3caW4uNKuBkZYVQ4tzQo2v-mQ5HWtM4jwYrpeHT/exec?action=members&utm_source=chatgpt.com";
     const CHECK_OVERRIDES_KEY = "ecpc_check_overrides_v1";
     const CUSTOM_TASKS_KEY = "ecpc_custom_tasks_v1";
 
@@ -530,21 +529,23 @@
       btn.textContent = "جاري الحفظ...";
 
       try {
-        const res = await fetch(APPS_SCRIPT_URL, {
+        const res = await fetch("/api/tasks/create", {
           method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          credentials: "same-origin",
+          cache: "no-store",
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            action: "add_task",
-            name, url, deadline,
-            handle: currentMember.handle || "",
-            member_name: currentMember.name || ""
+            name,
+            url,
+            deadline,
+            member_id: currentMember.id
           })
         });
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error || "Failed");
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) throw new Error(data.error || "تعذر حفظ المهمة");
 
         const newTaskObj = {
-          id: data.id,
+          id: data.task_id,
           name,
           url,
           deadline,
@@ -604,19 +605,30 @@
       }
     }
 
-    function flushBatchUpdates() {
+    async function flushBatchUpdates() {
       if (queuedUpdates.size === 0) return;
       const entries = Array.from(queuedUpdates.entries());
       queuedUpdates.clear();
 
-      const items = entries.map(([page_id, checked]) => ({ page_id, checked }));
+      const results = await Promise.allSettled(entries.map(async ([task_id, check]) => {
+        const response = await fetch("/api/tasks/update", {
+          method: "POST",
+          credentials: "same-origin",
+          cache: "no-store",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ task_id, check })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.ok) throw new Error(data.error || "تعذر تحديث المهمة");
+      }));
 
-      fetch(APPS_SCRIPT_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        keepalive: true,
-        body: JSON.stringify({ action: "batch_toggle_tasks", items })
-      }).catch(() => {});
+      if (results.some((result) => result.status === "rejected")) {
+        const overrides = loadCheckOverrides();
+        entries.forEach(([taskId]) => delete overrides[String(taskId)]);
+        localStorage.setItem(CHECK_OVERRIDES_KEY, JSON.stringify(overrides));
+        alert("تعذر حفظ حالة مهمة أو أكثر. سيتم تحديث البيانات من الخادم.");
+        initWidget();
+      }
     }
 
     function toggleTask(pageId, checkboxEl) {
@@ -826,46 +838,67 @@ function renderTaskCard(task, mode) {
       }
     }
 
-    function resolveAndRender(queryKey) {
-      if (!cachedPayload) return;
+    function normalizeApiMember(member) {
+      const tasks = (member.tasks || []).map((task) => ({
+        id: task.id,
+        name: task.name || "مهمة بدون اسم",
+        category: Array.isArray(task.category) ? (task.category[0] || "عام") : (task.category || "عام"),
+        url: Array.isArray(task.urls) ? (task.urls[0] || "") : (task.url || ""),
+        priority: task.priority || "Maybe Useful",
+        deadline: task.deadline || "",
+        check: Boolean(task.check)
+      }));
 
+      return {
+        id: member.id,
+        name: member.name || "متدرب",
+        handle: member.handle || member.codeforces || "",
+        team: member.team_name || "غير محدد",
+        plan: member.plan || "غير محدد",
+        streak: Number(member.streak || 0),
+        solved_today: Boolean(member.solved_today),
+        tasks,
+        completed_tasks: []
+      };
+    }
+
+    function resolveAndRender(queryKey, sessionUser, role) {
       if (!Array.isArray(cachedPayload)) {
-        renderMember(cachedPayload);
+        renderError("تعذر تحميل البيانات", "استجابة بيانات غير صالحة.");
         return;
       }
 
-      if (cachedPayload.length === 1 && !queryKey) {
-        renderMember(cachedPayload[0]);
-        return;
-      }
-
-      const q = (queryKey || "").trim().toLowerCase();
-      if (!q) {
-        renderError(
-          "رابط غير مكتمل",
-          "افتح الرابط المخصص لك الذي يحتوي على اسمك أو الهاندل (?handle=YourHandle)."
+      let member = null;
+      if (role === "trainee") {
+        const ownId = String(sessionUser?.member_id || "");
+        member = cachedPayload.find((item) => String(item.id) === ownId) || null;
+        if (!member) {
+          renderError("تعذر فتح الملف الشخصي", "لم نتمكن من مطابقة حسابك ببيانات المتدرب.");
+          return;
+        }
+      } else if (role === "coach") {
+        const q = String(queryKey || "").trim().toLowerCase();
+        if (!q) {
+          renderError("رابط غير مكتمل", "افتح ملف المتدرب من لوحة الكوتش باستخدام رابط الـWidget.");
+          return;
+        }
+        const matches = cachedPayload.filter((item) =>
+          String(item.handle || "").trim().toLowerCase() === q ||
+          String(item.name || "").trim().toLowerCase() === q
         );
+        if (matches.length !== 1) {
+          renderError(
+            matches.length ? "النتيجة غير محددة" : "المتدرب غير موجود",
+            matches.length ? "يوجد أكثر من متدرب مطابق؛ استخدم رابطًا بهاندل فريد." : "تأكد من صحة الرابط أو الهاندل وحاول مرة أخرى."
+          );
+          return;
+        }
+        member = matches[0];
+      } else {
+        renderError("صلاحية غير كافية", "هذا العرض متاح للمتدربين والكوتش فقط.");
         return;
       }
-
-      const member =
-        cachedPayload.find(
-          (m) =>
-            (m.handle || "").trim().toLowerCase() === q ||
-            (m.name || "").trim().toLowerCase() === q
-        ) ||
-        cachedPayload.find(
-          (m) =>
-            (m.handle || "").trim().toLowerCase().includes(q) ||
-            (m.name || "").trim().toLowerCase().includes(q)
-        );
-
-      if (!member) {
-        renderError("المتدرب غير موجود", "تأكد من صحة الرابط أو الهاندل وحاول مرة أخرى.");
-        return;
-      }
-
-      renderMember(member);
+      renderMember(normalizeApiMember(member));
     }
 
     async function initWidget() {
@@ -873,20 +906,34 @@ function renderTaskCard(task, mode) {
       const initialQuery = (params.get("handle") || params.get("id") || "").trim();
 
       try {
-        const response = await fetch(`${APPS_SCRIPT_URL}?action=members&t=${Date.now()}`, { cache: "no-store" });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const payload = await response.json();
-        if (!payload.ok) throw new Error(payload.error || "Failed to load");
+        const sessionResponse = await fetch("/api/auth/session", {
+          credentials: "same-origin",
+          cache: "no-store"
+        });
+        const session = await sessionResponse.json().catch(() => ({}));
+        if (!sessionResponse.ok || !session.authenticated) {
+          renderError("يلزم تسجيل الدخول", "سجّل الدخول أولاً لعرض بيانات المتدربين.");
+          return;
+        }
+
+        const dataResponse = await fetch("/api/data/team", {
+          credentials: "same-origin",
+          cache: "no-store"
+        });
+        const payload = await dataResponse.json().catch(() => ({}));
+        if (!dataResponse.ok || !payload.ok) {
+          throw new Error(payload.error || "تعذر تحميل بيانات الفريق");
+        }
+
         cachedPayload = payload.members || [];
-        resolveAndRender(initialQuery);
+        resolveAndRender(initialQuery, session.user || {}, payload.role);
       } catch (err) {
         renderError(
-          "تعذر تحميل البيانات من Notion",
-          "تأكد من اتصال الإنترنت وصلاحيات Google Apps Script ثم أعد المحاولة."
+          "تعذر تحميل البيانات",
+          "تأكد من تسجيل الدخول ثم أعد المحاولة. إذا استمرت المشكلة، تواصل مع المسؤول."
         );
       }
     }
-
     initWidget();
   </script>
   <script>
