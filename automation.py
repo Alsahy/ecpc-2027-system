@@ -227,7 +227,6 @@ def main():
 
         name = get_text(props.get("Name")) or "متدرب"
         handle = get_text(props.get("Handle"))
-        whatsapp = get_text(props.get("WhatsApp"))
         telegram_id = get_text(props.get("Telegram ID"))
         streak = get_number(props.get("Streak"))
 
@@ -249,7 +248,6 @@ def main():
             "handle": handle,
             "team": team_name,
             "plan": plan_name,
-            "whatsapp": whatsapp,
             "solved_today": solved_today,
             "streak": streak,
             "tasks": member_tasks,
