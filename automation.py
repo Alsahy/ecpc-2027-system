@@ -457,7 +457,15 @@ def main():
     task_pages = notion_query_all(TASKS_DB_ID)
     task_records = build_task_records(task_pages, members, teams_map)
 
-    # 5. Daily Codeforces status and public dashboard data.
+    # Keep only the individual pending tasks needed for the coach's due-date report.
+    tasks_by_member = {}
+    for record in task_records.values():
+        task = record["task"]
+        if task["scope"] == "individual" and not task["check"] and task["deadline"]:
+            member_id = record["recipients"][0]
+            tasks_by_member.setdefault(member_id, []).append(task)
+
+    # 5. Daily Codeforces status and coach report data.
     solved_lines, excused_lines, unsolved_lines, unknown_lines = [], [], [], []
     due_lines, overdue_lines = [], []
     solved_status = {}
