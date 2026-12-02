@@ -233,7 +233,11 @@ def task_record(page):
         "priority": priority.get("name"),
         "deadline": deadline.get("start"),
         "check": props.get("Check", {}).get("checkbox", False),
-        "urls": rollup_values(props, "URL"),
+        "urls": (
+        [props.get("Custom URL", {}).get("url")]
+        if props.get("Custom URL", {}).get("url")
+        else rollup_values(props, "URL")
+        ),
         "member_ids": relation_ids(props, "Member"),
         "team_ids": relation_ids(props, "Team")
     }
