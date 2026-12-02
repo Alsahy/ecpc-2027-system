@@ -1,13 +1,14 @@
-name: ECPC 2027 Daily Sync & Reminders
+name: ECPC 2027 Daily Sync & Notification Digests
 
 on:
   schedule:
-    # يعمل تلقائياً الساعة 9:00 مساءً بتوقيت القاهرة (19:00 UTC شتاءً)
-    - cron: '0 19 * * *'
+    # 18:00 UTC = 9pm Cairo during DST; 19:00 UTC = 9pm Cairo during winter.
+    # automation.py sends only when the Cairo clock is in the 21:00-22:59 fallback window.
+    - cron: '0 18,19 * * *'
   workflow_dispatch:
     inputs:
       send_reminders:
-        description: 'هل تريد إرسال تنبيهات تيليجرام الفردية للمتدربين؟'
+        description: 'إرسال الملخصات اليومية للمتدربين وتقرير المدرب الآن؟'
         required: true
         default: 'false'
         type: choice
@@ -18,9 +19,14 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: ecpc-2027-daily-notifications
+  cancel-in-progress: false
+
 jobs:
   sync-and-notify:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
@@ -32,20 +38,26 @@ jobs:
           python-version: '3.11'
 
       - name: Install dependencies
-        run: pip install requests
+        run: pip install requests tzdata
 
-      - name: Run automation script
+      - name: Validate automation syntax
+        run: python -m py_compile automation.py
+
+      - name: Run daily sync and notification digests
         env:
-          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          # يرسل التنبيهات تلقائياً في موعد الـ schedule، أو حسب اختيارك في التشغيل اليدوي
-          SEND_REMINDERS: ${{ github.event_name == 'schedule' && 'true' || inputs.send_reminders }}
+          NOTION_TOKEN: \${{ secrets.NOTION_TOKEN }}
+          TELEGRAM_BOT_TOKEN: \${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: \${{ secrets.TELEGRAM_CHAT_ID }}
+          SEND_REMINDERS: \${{ github.event_name == 'schedule' && 'true' || inputs.send_reminders }}
+          GITHUB_EVENT_NAME: \${{ github.event_name }}
         run: python automation.py
 
-      - name: Commit and push updated data.json
+      - name: Commit updated dashboard data and notification state
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
           git add data.json
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update data.json" && git push)
+          if [ -f notification_state.json ]; then
+            git add notification_state.json
+          fi
+          git diff --cached --quiet || (git commit -m "Update ECPC dashboard data and notification state" && git push)
