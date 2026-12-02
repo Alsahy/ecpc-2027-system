@@ -1,6 +1,27 @@
 [
   {
-    "last_updated": "2026-12-01 21:36 (Cairo)",
+    "last_updated": "2026-12-02 17:22 (Cairo)",
+    "name": "Teammate",
+    "handle": "",
+    "team": "Ba7r",
+    "plan": "RTG",
+    "solved_today": false,
+    "streak": 0,
+    "tasks": [
+      {
+        "id": "42a9f76a-bfb3-8105-824e-df5917023b84",
+        "name": "Teammate Task",
+        "category": "عام",
+        "url": "",
+        "priority": "Maybe Useful",
+        "deadline": "2026-12-02",
+        "check": false
+      }
+    ],
+    "completed_tasks": []
+  },
+  {
+    "last_updated": "2026-12-02 17:22 (Cairo)",
     "name": "Alsahy",
     "handle": "Alsahy",
     "team": "Ba7r",
@@ -8,6 +29,15 @@
     "solved_today": false,
     "streak": 0,
     "tasks": [
+      {
+        "id": "42a9f76a-bfb3-814e-819c-e211878d0dc5",
+        "name": "TEST - API Task Creation - DELETE ME",
+        "category": "عام",
+        "url": "",
+        "priority": "Maybe Useful",
+        "deadline": "2026-12-03",
+        "check": false
+      },
       {
         "id": "4289f76a-bfb3-8023-8a5d-c136d9cbf100",
         "name": "دخول كونتست على كود فورسز",
@@ -21,7 +51,7 @@
     "completed_tasks": []
   },
   {
-    "last_updated": "2026-12-01 21:36 (Cairo)",
+    "last_updated": "2026-12-02 17:22 (Cairo)",
     "name": "Mohammad Elsamdony",
     "handle": "Elsamadony",
     "team": "Samadony",
@@ -32,7 +62,7 @@
     "completed_tasks": []
   },
   {
-    "last_updated": "2026-12-01 21:36 (Cairo)",
+    "last_updated": "2026-12-02 17:22 (Cairo)",
     "name": "Malak Karam",
     "handle": "elbaharmalak27",
     "team": "Malak",
@@ -43,7 +73,7 @@
     "completed_tasks": []
   },
   {
-    "last_updated": "2026-12-01 21:36 (Cairo)",
+    "last_updated": "2026-12-02 17:22 (Cairo)",
     "name": "Hassan Mohammad",
     "handle": "naruto_z_z",
     "team": "Hassan",
@@ -54,12 +84,12 @@
     "completed_tasks": []
   },
   {
-    "last_updated": "2026-12-01 21:36 (Cairo)",
+    "last_updated": "2026-12-02 17:22 (Cairo)",
     "name": "Mennah Ragab",
     "handle": "mennah9agab",
     "team": "team_a",
     "plan": "RTP",
-    "solved_today": true,
+    "solved_today": false,
     "streak": 1,
     "tasks": [
       {
@@ -94,7 +124,7 @@
     ]
   },
   {
-    "last_updated": "2026-12-01 21:36 (Cairo)",
+    "last_updated": "2026-12-02 17:22 (Cairo)",
     "name": "Maryam Ehab",
     "handle": "BAMBY_313",
     "team": "team_a",
@@ -133,7 +163,7 @@
     "completed_tasks": []
   },
   {
-    "last_updated": "2026-12-01 21:36 (Cairo)",
+    "last_updated": "2026-12-02 17:22 (Cairo)",
     "name": "Haidy Mohammad",
     "handle": "Haidy_147",
     "team": "team1",
@@ -173,12 +203,12 @@
     ]
   },
   {
-    "last_updated": "2026-12-01 21:36 (Cairo)",
+    "last_updated": "2026-12-02 17:22 (Cairo)",
     "name": "Alaa Hany",
     "handle": "AlaaHany41",
     "team": "team1",
     "plan": "RTP",
-    "solved_today": true,
+    "solved_today": false,
     "streak": 4,
     "tasks": [
       {
@@ -230,7 +260,7 @@
     "completed_tasks": []
   },
   {
-    "last_updated": "2026-12-01 21:36 (Cairo)",
+    "last_updated": "2026-12-02 17:22 (Cairo)",
     "name": "Asmaa Mohammad",
     "handle": "_1242007",
     "team": "team_alpha",
@@ -270,7 +300,7 @@
     ]
   },
   {
-    "last_updated": "2026-12-01 21:36 (Cairo)",
+    "last_updated": "2026-12-02 17:22 (Cairo)",
     "name": "Abd-Alrahman Saber",
     "handle": "Body_sh",
     "team": "team_alpha",
@@ -309,32 +339,14 @@
     ]
   },
   {
-    "last_updated": "2026-12-01 21:36 (Cairo)",
+    "last_updated": "2026-12-02 17:22 (Cairo)",
     "name": "Enaam Hatem",
     "handle": "Enaam_",
     "team": "team_alpha",
     "plan": "RTN",
-    "solved_today": false,
+    "solved_today": true,
     "streak": 0,
     "tasks": [
-      {
-        "id": "4279f76a-bfb3-804c-9e92-cd1d04ede412",
-        "name": "Approaching Problem Statement",
-        "category": "Video",
-        "url": "https://www.youtube.com/watch?v=fd0Ebfa_mJ0&list=PLPt2dINI2MIa3AdNEfMlWS-RXqkpMdUC3&index=2",
-        "priority": "Maybe Useful",
-        "deadline": "2026-12-03",
-        "check": false
-      },
-      {
-        "id": "4279f76a-bfb3-80a0-97b8-ebb9991f7394",
-        "name": "إيجاد التيستكيس الي موقعة الكود",
-        "category": "Video",
-        "url": "https://www.youtube.com/watch?v=m0Bq4BB6q4I&list=PLCEklTfHzSv9Sm46TlR70YUQ7jSmCn6Zd&index=5",
-        "priority": "Maybe Useful",
-        "deadline": "2026-12-03",
-        "check": false
-      },
       {
         "id": "4279f76a-bfb3-8043-bfa2-fd8f564d2378",
         "name": "Bit Manipulation",
@@ -345,6 +357,25 @@
         "check": false
       }
     ],
-    "completed_tasks": []
+    "completed_tasks": [
+      {
+        "id": "4279f76a-bfb3-804c-9e92-cd1d04ede412",
+        "name": "Approaching Problem Statement",
+        "category": "Video",
+        "url": "https://www.youtube.com/watch?v=fd0Ebfa_mJ0&list=PLPt2dINI2MIa3AdNEfMlWS-RXqkpMdUC3&index=2",
+        "priority": "Maybe Useful",
+        "deadline": "2026-12-03",
+        "check": true
+      },
+      {
+        "id": "4279f76a-bfb3-80a0-97b8-ebb9991f7394",
+        "name": "إيجاد التيستكيس الي موقعة الكود",
+        "category": "Video",
+        "url": "https://www.youtube.com/watch?v=m0Bq4BB6q4I&list=PLCEklTfHzSv9Sm46TlR70YUQ7jSmCn6Zd&index=5",
+        "priority": "Maybe Useful",
+        "deadline": "2026-12-03",
+        "check": true
+      }
+    ]
   }
 ]
