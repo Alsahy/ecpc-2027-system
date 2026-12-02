@@ -514,25 +514,28 @@
       `;
     }
 
-    function renderTeamSelector(allMembers) {
-      const teamNames = Array.from(new Set(allMembers.map((m) => (m.team || "").trim()).filter(Boolean)))
-        .sort((a, b) => a.localeCompare(b, "ar"));
+    function renderTeamSelector(teams) {
+      const availableTeams = (teams || [])
+        .filter((team) => team && team.name)
+        .slice()
+        .sort((a, b) => a.name.localeCompare(b.name, "ar"));
       document.getElementById("app").innerHTML = `
         <div class="team-selector-box">
           <h2>اختر الفريق</h2>
-          <p>افتح مساحة فريقك من القائمة أو استخدم الرابط المباشر (?team=TeamName).</p>
+          <p>تظهر هنا الفرق المتاحة لحسابك فقط.</p>
           <div class="team-links-grid">
-            ${teamNames.length > 0 ? teamNames.map((name) => `<a class="team-pick-btn" href="team.html?team=${encodeURIComponent(name)}">${escapeHTML(name)}</a>`).join("") : `<div class="empty-tasks">لا توجد فرق مسجلة في data.json بعد.</div>`}
+            ${availableTeams.length > 0 ? availableTeams.map((team) => `<a class="team-pick-btn" href="team.html?team=${encodeURIComponent(team.name)}">${escapeHTML(team.name)}</a>`).join("") : `<div class="empty-tasks">لا توجد فرق متاحة لهذا الحساب.</div>`}
           </div>
         </div>
       `;
     }
 
-    function renderTeamPage(teamMembers) {
+    function renderTeamPage(teamMembers, teamInfo) {
       const todayCairo = getCairoTodayISO();
-      currentTeamName = teamMembers[0].team || "الفريق";
-      const plan = teamMembers[0].plan || "غير محدد";
-      const lastUpdated = teamMembers.find((m) => m.last_updated)?.last_updated || "";
+      const firstMember = teamMembers[0] || {};
+      currentTeamName = teamInfo?.name || firstMember.team || "الفريق";
+      const plan = teamInfo?.plan || firstMember.plan || "غير محدد";
+      const lastUpdated = "";
       const solvedTodayCount = teamMembers.filter((m) => m.solved_today).length;
       let totalDone = 0, totalAll = 0, totalOverdue = 0;
 
@@ -554,7 +557,7 @@
               <h1 class="team-name">فريق ${escapeHTML(currentTeamName)}</h1>
               <span class="plan-badge">الخطة: ${escapeHTML(plan)}</span>
             </div>
-            <p class="team-sub">${lastUpdated ? `آخر تحديث: ${escapeHTML(lastUpdated)}` : "لوحة متابعة الفريق المشتركة"}</p>
+            <p class="team-sub">لوحة متابعة الفريق المشتركة — بيانات محمية بتسجيل الدخول</p>
           </div>
           <div class="hero-stats">
             <div class="hero-pill"><span class="hero-pill-label">حلّوا اليوم</span><span class="hero-pill-val ${solvedTodayCount === teamMembers.length ? "ok" : ""}">${solvedTodayCount} / ${teamMembers.length}</span></div>
@@ -574,7 +577,7 @@
         </section>
 
         <main class="members-grid">
-          ${teamMembers.map((m) => renderMemberCard(m, todayCairo)).join("")}
+          ${teamMembers.length ? teamMembers.map((m) => renderMemberCard(m, todayCairo)).join("") : `<div class="state-box">لا يوجد أعضاء مسجلون في هذا الفريق حتى الآن.</div>`}
         </main>
       `;
 
@@ -584,22 +587,76 @@
     async function initTeamPage() {
       const params = new URLSearchParams(window.location.search);
       const requestedTeam = (params.get("team") || "").trim().toLowerCase();
+      const app = document.getElementById("app");
+
       try {
-        const res = await fetch(`data.json?t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const payload = await res.json();
-        const allMembers = Array.isArray(payload) ? payload : [payload];
+        const res = await fetch("/api/data/team", {
+          credentials: "same-origin",
+          cache: "no-store"
+        });
 
-        if (!requestedTeam) { renderTeamSelector(allMembers); return; }
-
-        const matched = allMembers.filter((m) => (m.team || "").trim().toLowerCase() === requestedTeam);
-        if (matched.length === 0) {
-          document.getElementById("app").innerHTML = `<div class="state-box">لم يتم العثور على فريق بهذا الاسم. تأكد من الرابط (?team=TeamName).</div>`;
+        if (res.status === 401) {
+          app.innerHTML = `<div class="state-box">لازم تسجل الدخول علشان تفتح مساحة الفريق.<p style="margin-top:12px"><a class="team-pick-btn" href="login.html">تسجيل الدخول</a></p></div>`;
           return;
         }
-        renderTeamPage(matched);
+
+        if (res.status === 403) {
+          app.innerHTML = `<div class="state-box">ليس لديك صلاحية لعرض بيانات هذا الفريق.</div>`;
+          return;
+        }
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const payload = await res.json();
+        if (!payload.ok) throw new Error(payload.error || "تعذر تحميل بيانات الفريق");
+
+        const teams = Array.isArray(payload.teams) ? payload.teams : [];
+        const members = Array.isArray(payload.members) ? payload.members : [];
+
+        if (!requestedTeam) {
+          renderTeamSelector(teams);
+          return;
+        }
+
+        const selectedTeam = teams.find(
+          (team) => (team.name || "").trim().toLowerCase() === requestedTeam
+        );
+
+        if (!selectedTeam) {
+          app.innerHTML = `<div class="state-box">الفريق غير موجود أو ليس لديك صلاحية لعرضه.</div>`;
+          return;
+        }
+
+        const normalizedMembers = members
+          .filter((member) => member.team_id === selectedTeam.id)
+          .map((member) => {
+            const allTasks = Array.isArray(member.tasks) ? member.tasks : [];
+            const normalizeTask = (task) => ({
+              ...task,
+              category: Array.isArray(task.category)
+                ? task.category.join("، ")
+                : (task.category || "عام"),
+              url: Array.isArray(task.urls)
+                ? (task.urls.find((url) => typeof url === "string" && url.trim()) || "")
+                : (task.url || "")
+            });
+
+            return {
+              ...member,
+              team: member.team_name || selectedTeam.name,
+              plan: member.plan || selectedTeam.plan || "غير محدد",
+              tasks: allTasks
+                .filter((task) => !task.check && task.deadline)
+                .map(normalizeTask),
+              completed_tasks: allTasks
+                .filter((task) => task.check)
+                .map(normalizeTask)
+            };
+          });
+
+        renderTeamPage(normalizedMembers, selectedTeam);
       } catch (err) {
-        document.getElementById("app").innerHTML = `<div class="state-box">تعذر تحميل data.json. تأكد من تشغيل الـ Workflow وتوفر الملف.</div>`;
+        app.innerHTML = `<div class="state-box">تعذر تحميل بيانات الفريق حالياً. حدّث الصفحة، وإذا استمرت المشكلة تواصل مع مسؤول النظام.</div>`;
       }
     }
 
