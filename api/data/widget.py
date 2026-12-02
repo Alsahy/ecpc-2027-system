@@ -1,6 +1,7 @@
 import logging
 import os
-from datetime import date
+from datetime import datetime
+from zoneinfo import ZoneInfo
 from http.server import BaseHTTPRequestHandler
 
 from api._lib.auth import get_current_user
@@ -9,6 +10,7 @@ from api.data.team import (
     member_record,
     query_database,
     task_record,
+    team_record,
 )
 
 logger = logging.getLogger(__name__)
@@ -65,7 +67,12 @@ class handler(BaseHTTPRequestHandler):
                 )
 
             member = member_record(member_page)
-            today = date.today()
+            team_pages = query_database(os.environ["TEAMS_DB_ID"])
+            team = next(
+                (team_record(page) for page in team_pages if page.get("id") == team_id),
+                None
+            )
+            today = datetime.now(ZoneInfo("Africa/Cairo")).date()
 
             task_filter = {
                 "or": [
@@ -141,7 +148,7 @@ class handler(BaseHTTPRequestHandler):
                     "user": {
                         "name": member.get("name") or user.get("name") or "متدرب",
                         "handle": member.get("handle") or "",
-                        "team_name": user.get("team_name"),
+                        "team_name": team.get("name") if team else None,
                         "solved_today": bool(member.get("solved_today")),
                         "streak": member.get("streak") or 0
                     },
