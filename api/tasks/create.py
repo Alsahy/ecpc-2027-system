@@ -14,12 +14,14 @@ from api._lib.auth import get_current_user
 
 NOTION_API = "https://api.notion.com/v1"
 NOTION_VERSION = "2022-06-28"
-MAX_BODY_SIZE = 10_000
 ALLOWED_ORIGIN = "https://ecpc-2027-system.vercel.app"
+MAX_BODY_SIZE = 10_000
 
 
 def send_json(handler, status, payload):
-    body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    body = json.dumps(
+        payload, ensure_ascii=False
+    ).encode("utf-8")
 
     handler.send_response(status)
     handler.send_header(
@@ -41,13 +43,12 @@ def notion_headers():
 
 def read_json_body(handler):
     content_type = handler.headers.get("Content-Type", "")
+
     if "application/json" not in content_type.lower():
         raise ValueError("Content-Type must be application/json")
 
-    raw_length = handler.headers.get("Content-Length", "0")
-
     try:
-        length = int(raw_length)
+        length = int(handler.headers.get("Content-Length", "0"))
     except (TypeError, ValueError):
         raise ValueError("Invalid Content-Length")
 
@@ -64,17 +65,12 @@ def read_json_body(handler):
     if not isinstance(body, dict):
         raise ValueError("Request body must be a JSON object")
 
+    allowed_fields = {"name", "member_id", "deadline", "url"}
+
+    if set(body.keys()) - allowed_fields:
+        raise ValueError("Unexpected request fields")
+
     return body
-
-
-def normalize_member_id(value):
-    if not isinstance(value, str):
-        raise ValueError("Invalid member")
-
-    try:
-        return str(uuid.UUID(value.strip()))
-    except (ValueError, AttributeError):
-        raise ValueError("Invalid member")
 
 
 def validate_task_name(value):
@@ -92,16 +88,24 @@ def validate_task_name(value):
     return name
 
 
+def validate_member_id(value):
+    if not isinstance(value, str):
+        raise ValueError("Invalid member")
+
+    try:
+        return str(uuid.UUID(value.strip()))
+    except (ValueError, AttributeError):
+        raise ValueError("Invalid member")
+
+
 def validate_deadline(value):
     if not isinstance(value, str):
         raise ValueError("A valid deadline is required")
 
     try:
-        parsed = date.fromisoformat(value.strip())
+        return date.fromisoformat(value.strip()).isoformat()
     except ValueError:
         raise ValueError("Deadline must use YYYY-MM-DD format")
-
-    return parsed.isoformat()
 
 
 def validate_url(value):
@@ -118,10 +122,57 @@ def validate_url(value):
 
     parsed = urlparse(value)
 
-    if parsed.scheme not in ("http", "https") or not parsed.netloc:
-        raise ValueError("URL must start with http:// or https://")
+    if (
+        parsed.scheme not in ("http", "https")
+        or not parsed.hostname
+        or parsed.username
+        or parsed.password
+    ):
+        raise ValueError("URL must be a valid HTTP or HTTPS URL")
 
     return value
+
+
+def validate_tasks_database_schema():
+    database_id = os.environ["TASKS_DB_ID"]
+
+    response = requests.get(
+        f"{NOTION_API}/databases/{database_id}",
+        headers=notion_headers(),
+        timeout=15
+    )
+    response.raise_for_status()
+
+    properties = response.json().get("properties", {})
+
+    expected_types = {
+        "Name": "title",
+        "Member": "relation",
+        "Check": "checkbox",
+        "Priority": "select",
+        "Deadline": "date",
+        "Custom URL": "url"
+    }
+
+    for property_name, expected_type in expected_types.items():
+        actual = properties.get(property_name, {}).get("type")
+
+        if actual != expected_type:
+            raise RuntimeError(
+                f"Tasks database schema mismatch: {property_name}"
+            )
+
+    priority_options = properties["Priority"]["select"].get(
+        "options", []
+    )
+
+    if not any(
+        option.get("name") == "Maybe Useful"
+        for option in priority_options
+    ):
+        raise RuntimeError(
+            "Default task priority option is missing"
+        )
 
 
 def get_member_team(member_id):
@@ -137,6 +188,18 @@ def get_member_team(member_id):
     response.raise_for_status()
 
     page = response.json()
+    parent = page.get("parent", {})
+
+    members_database_id = str(
+        uuid.UUID(os.environ["MEMBERS_DB_ID"])
+    )
+
+    if parent.get("type") != "database_id":
+        return None
+
+    if parent.get("database_id") != members_database_id:
+        return None
+
     properties = page.get("properties", {})
     team_relation = properties.get("Team", {}).get("relation", [])
 
@@ -201,9 +264,7 @@ def create_notion_task(name, member_id, deadline, custom_url):
         )
         response.raise_for_status()
 
-    result = response.json()
-
-    return result.get("id")
+    return response.json().get("id")
 
 
 class handler(BaseHTTPRequestHandler):
@@ -236,7 +297,7 @@ class handler(BaseHTTPRequestHandler):
             body = read_json_body(self)
 
             name = validate_task_name(body.get("name"))
-            member_id = normalize_member_id(body.get("member_id"))
+            member_id = validate_member_id(body.get("member_id"))
             deadline = validate_deadline(body.get("deadline"))
             custom_url = validate_url(body.get("url"))
 
@@ -245,7 +306,7 @@ class handler(BaseHTTPRequestHandler):
             if not target_team_id:
                 send_json(self, 400, {
                     "ok": False,
-                    "error": "Target member has no valid team"
+                    "error": "Target member is invalid"
                 })
                 return
 
@@ -258,6 +319,8 @@ class handler(BaseHTTPRequestHandler):
                     "error": "You can only assign tasks within your team"
                 })
                 return
+
+            validate_tasks_database_schema()
 
             task_id = create_notion_task(
                 name=name,
@@ -280,7 +343,8 @@ class handler(BaseHTTPRequestHandler):
                 "error": str(error)
             })
 
-        except requests.HTTPError:
+        except requests.RequestException:
+            logging.exception("TASK_CREATE_REQUEST_FAILED")
             send_json(self, 502, {
                 "ok": False,
                 "error": "Task service could not complete the request"
