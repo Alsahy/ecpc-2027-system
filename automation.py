@@ -24,7 +24,6 @@ EVENT_NAME = os.getenv("GITHUB_EVENT_NAME", "manual").strip()
 
 SITE_BASE_URL = "https://ecpc-2027-system.vercel.app"
 STATE_PATH = Path("notification_state.json")
-DATA_PATH = Path("data.json")
 CAIRO_TZ = ZoneInfo("Africa/Cairo")
 
 NOTION_HEADERS = {
@@ -479,7 +478,6 @@ def main():
     tasks_by_member = task_groups["tasks_by_member"]
 
     # 5. Daily Codeforces status and public dashboard data.
-    output_members = []
     solved_lines, excused_lines, unsolved_lines, unknown_lines = [], [], [], []
     due_lines, overdue_lines = [], []
     solved_status = {}
@@ -497,25 +495,6 @@ def main():
             or excuses_by_identity.get(member["name"].lower())
         )
         member_tasks = tasks_by_member.get(mid, [])
-        completed_tasks = [
-            record["task"] for record in task_records.values()
-            if record["task"]["scope"] == "individual"
-            and record["task"]["check"]
-            and mid in record["recipients"]
-        ]
-
-        output_members.append({
-            "last_updated": last_updated,
-            "name": member["name"],
-            "handle": member["handle"],
-            "team": member["team"],
-            "plan": member["plan"],
-            "solved_today": solved is True,
-            "streak": member["streak"],
-            "tasks": member_tasks,
-            "completed_tasks": completed_tasks,
-        })
-
         if solved is True:
             solved_lines.append(f"✅ {member['name']} ({member['team']} | 🔥 {member['streak']})")
         elif excuse:
@@ -543,11 +522,6 @@ def main():
             overdue_lines.append(f"- {team_name} (مهمة مشتركة): {task['name']} (الديدلاين: {deadline})")
         elif today_iso <= deadline <= tomorrow_iso:
             due_lines.append(f"- {team_name} (مهمة مشتركة): {task['name']} (الديدلاين: {deadline})")
-
-    DATA_PATH.write_text(
-        json.dumps(output_members, ensure_ascii=False, indent=2),
-        encoding="utf-8",
-    )
 
     if not delivery_enabled:
         print(
