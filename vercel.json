@@ -1,5 +1,5 @@
 {
   "framework": null,
-  "buildCommand": "mkdir -p public && cp *.html public/",
+  "buildCommand": "mkdir -p public && cp *.html public/ && cp widget.webmanifest widget-sw.js widget-icon.svg public/",
   "outputDirectory": "public"
 }
