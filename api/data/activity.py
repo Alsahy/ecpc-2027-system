@@ -1,7 +1,7 @@
 import hashlib
 import json
 import logging
-import os
+import time
 from datetime import datetime, timedelta
 from http.server import BaseHTTPRequestHandler
 from zoneinfo import ZoneInfo
@@ -53,9 +53,12 @@ def fetch_solved_dates(handle, today):
     cutoff_ts = int(datetime.combine(cutoff, datetime.min.time(), CAIRO_TZ).timestamp())
     solved_dates = set()
     start = 1
-    page_size = 1000
+    page_size = 10000
 
     while True:
+        if start > 1:
+            time.sleep(2)
+
         response = requests.get(
             CODEFORCES_API,
             params={"handle": handle, "from": start, "count": page_size},
