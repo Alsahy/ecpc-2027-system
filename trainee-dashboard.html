@@ -1,0 +1,966 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1A2238">
+  <title>ECPC 2027 | Trainee Dashboard</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --navy: #1A2238;
+      --navy-light: #26324d;
+      --yellow: #FFC300;
+      --blue: #007BFF;
+      --red: #DC3545;
+      --green: #198754;
+      --bg: #f3f5f9;
+      --white: #ffffff;
+      --text: #20283a;
+      --muted: #7c8495;
+      --border: #e7eaf0;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Cairo', sans-serif;
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .topbar {
+      background: var(--navy);
+      color: white;
+      padding: 15px 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 19px;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      background: var(--yellow);
+      color: var(--navy);
+      display: grid;
+      place-items: center;
+      border-radius: 11px;
+      font-weight: 900;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .top-actions button {
+      background: transparent;
+      border: 1px solid #ffffff40;
+      color: white;
+      padding: 8px 15px;
+      border-radius: 9px;
+    }
+
+    .top-actions button:hover {
+      background: #ffffff15;
+    }
+
+    main {
+      width: min(1200px, 92%);
+      margin: 30px auto 60px;
+    }
+
+    .welcome {
+      background: var(--navy);
+      color: white;
+      padding: 28px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .welcome::after {
+      content: "";
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      border: 35px solid #ffffff08;
+      border-radius: 50%;
+      left: -65px;
+      top: -100px;
+    }
+
+    .welcome h1 {
+      margin: 0 0 7px;
+      font-size: clamp(23px, 4vw, 32px);
+    }
+
+    .welcome p {
+      margin: 0;
+      color: #c6ccda;
+    }
+
+    .team-badge {
+      background: #ffffff12;
+      border: 1px solid #ffffff25;
+      border-radius: 12px;
+      padding: 12px 18px;
+      min-width: 150px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .team-badge small {
+      display: block;
+      color: #c6ccda;
+      margin-bottom: 3px;
+    }
+
+    .team-badge strong {
+      font-size: 18px;
+      color: var(--yellow);
+    }
+
+    .section {
+      margin-top: 28px;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 15px;
+    }
+
+    .section-heading h2 {
+      font-size: 19px;
+      margin: 0;
+      color: var(--navy);
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .stat-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      padding: 19px;
+      border-radius: var(--radius);
+    }
+
+    .stat-card .label {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .stat-card .number {
+      font-size: 27px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-top: 5px;
+    }
+
+    .stat-card .hint {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .panel {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 15px;
+    }
+
+    .tab {
+      border: 1px solid var(--border);
+      background: white;
+      color: var(--muted);
+      border-radius: 9px;
+      padding: 8px 14px;
+      font-size: 13px;
+    }
+
+    .tab.active {
+      background: var(--navy);
+      color: white;
+      border-color: var(--navy);
+    }
+
+    .task-list {
+      display: grid;
+      gap: 11px;
+    }
+
+    .task {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 15px;
+    }
+
+    .task-main {
+      min-width: 0;
+    }
+
+    .task-title {
+      font-weight: 700;
+      color: var(--navy);
+      overflow-wrap: anywhere;
+    }
+
+    .task-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 9px;
+      align-items: center;
+    }
+
+    .chip {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 20px;
+      background: #f0f2f6;
+      color: #626b7c;
+      font-size: 11px;
+    }
+
+    .chip.overdue {
+      background: #fff0f1;
+      color: var(--red);
+    }
+
+    .chip.done {
+      background: #e9f7ef;
+      color: var(--green);
+    }
+
+    .chip.priority {
+      background: #fff7dc;
+      color: #946c00;
+    }
+
+    .task-link {
+      display: inline-block;
+      margin-top: 9px;
+      color: var(--blue);
+      font-size: 12px;
+      text-decoration: none;
+    }
+
+    .task-link:hover {
+      text-decoration: underline;
+    }
+
+    .task-status {
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .status-done {
+      color: var(--green);
+    }
+
+    .status-open {
+      color: var(--muted);
+    }
+
+    .member-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .member-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      min-width: 0;
+    }
+
+    .member-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .member-name {
+      color: var(--navy);
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+
+    .member-handle {
+      color: var(--muted);
+      font-size: 12px;
+      direction: ltr;
+      text-align: right;
+    }
+
+    .member-summary {
+      display: flex;
+      gap: 15px;
+      color: var(--muted);
+      font-size: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 13px;
+    }
+
+    .member-tasks {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    .member-tasks h4 {
+      margin: 0 0 9px;
+      font-size: 13px;
+      color: var(--navy);
+    }
+
+    .mini-task {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 0;
+      font-size: 12px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .mini-task:last-child {
+      border-bottom: 0;
+    }
+
+    .mini-task span:first-child {
+      overflow-wrap: anywhere;
+    }
+
+    .shared-task {
+      border-right: 4px solid var(--yellow);
+    }
+
+    .empty {
+      text-align: center;
+      padding: 25px 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .message {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 35px 20px;
+      text-align: center;
+      margin-top: 25px;
+    }
+
+    .message h2 {
+      color: var(--navy);
+      margin: 0 0 8px;
+    }
+
+    .message p {
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 25px 10px;
+    }
+
+    @media (max-width: 750px) {
+      .stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .member-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .welcome {
+        padding: 22px;
+      }
+    }
+
+    @media (max-width: 430px) {
+      main {
+        width: 94%;
+        margin-top: 18px;
+      }
+
+      .topbar {
+        padding: 12px 3%;
+      }
+
+      .brand {
+        font-size: 15px;
+      }
+
+      .top-actions button {
+        padding: 7px 10px;
+        font-size: 12px;
+      }
+
+      .stat-card {
+        padding: 14px;
+      }
+
+      .stat-card .number {
+        font-size: 23px;
+      }
+
+      .task {
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">E</div>
+      <span>ECPC 2027</span>
+    </div>
+
+    <div class="top-actions">
+      <span id="header-name" class="muted" style="color:#d7dce6"></span>
+      <button id="logout-btn" type="button">تسجيل الخروج</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="loading" class="message">
+      <h2>جاري تحميل بياناتك...</h2>
+      <p>بنراجع صلاحيات الدخول وبنحمّل بيانات الفريق.</p>
+    </div>
+
+    <div id="error" class="message hidden">
+      <h2 id="error-title">تعذر تحميل البيانات</h2>
+      <p id="error-text"></p>
+      <button id="retry-btn" type="button" style="margin-top:18px;background:#1A2238;color:white;border:0;padding:10px 18px;border-radius:9px">
+        إعادة المحاولة
+      </button>
+    </div>
+
+    <div id="dashboard" class="hidden">
+
+      <section class="welcome">
+        <div>
+          <h1>أهلًا، <span id="welcome-name">متدرب</span> 👋</h1>
+          <p>تابع تقدمك ومهام فريقك من مكان واحد.</p>
+        </div>
+
+        <div class="team-badge">
+          <small>فريقك الحالي</small>
+          <strong id="team-name">—</strong>
+          <div class="muted" id="team-plan" style="color:#c6ccda"></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-heading">
+          <h2>ملخص الفريق</h2>
+          <span class="muted" id="team-member-count"></span>
+        </div>
+
+        <div class="stats">
+          <div class="stat-card">
+            <div class="label">إجمالي المهام الفردية</div>
+            <div class="number" id="stat-total">0</div>
+            <div class="hint">لجميع أعضاء الفريق</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="label">المهام المكتملة</div>
+            <div class="number" id="stat-done">0</div>
+            <div class="hint">مهام تم إنهاؤها</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="label">المهام المتأخرة</div>
+            <div class="number" id="stat-overdue">0</div>
+            <div class="hint">لم يتم إنجازها بعد</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="label">مهام الفريق المشتركة</div>
+            <div class="number" id="stat-shared">0</div>
+            <div class="hint">تُحسب مرة واحدة للفريق</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-heading">
+          <h2>مهام الفريق المشتركة</h2>
+          <span class="muted">حالة واحدة لكل مهمة</span>
+        </div>
+
+        <div class="panel">
+          <div id="shared-tasks" class="task-list"></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-heading">
+          <h2>مهام أعضاء الفريق</h2>
+          <span class="muted">المهام الفردية لكل عضو</span>
+        </div>
+
+        <div class="panel">
+          <div class="tabs" id="task-tabs">
+            <button class="tab active" data-filter="all">الكل</button>
+            <button class="tab" data-filter="open">غير مكتملة</button>
+            <button class="tab" data-filter="overdue">متأخرة</button>
+            <button class="tab" data-filter="done">مكتملة</button>
+          </div>
+
+          <div id="task-list" class="task-list"></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-heading">
+          <h2>أعضاء الفريق</h2>
+          <span class="muted">بيانات التقدم والإنجاز</span>
+        </div>
+
+        <div id="members-grid" class="member-grid"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    ECPC 2027 · Team Progress Platform
+  </footer>
+
+<script>
+"use strict";
+
+const API = {
+  session: "/api/auth/session",
+  team: "/api/data/team",
+  logout: "/api/auth/logout"
+};
+
+let currentData = null;
+let currentFilter = "all";
+
+const $ = (id) => document.getElementById(id);
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+function safeURL(value) {
+  try {
+    const url = new URL(value);
+    if (url.protocol === "https:" || url.protocol === "http:") {
+      return url.href;
+    }
+  } catch (_) {}
+  return null;
+}
+
+function localToday() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function isOverdue(task) {
+  return Boolean(
+    !task.check &&
+    task.deadline &&
+    task.deadline.slice(0, 10) < localToday()
+  );
+}
+
+function formatDate(value) {
+  if (!value) return "بدون موعد";
+
+  const date = new Date(`${value.slice(0, 10)}T00:00:00`);
+
+  if (Number.isNaN(date.getTime())) return "تاريخ غير محدد";
+
+  return new Intl.DateTimeFormat("ar-EG", {
+    year: "numeric",
+    month: "short",
+    day: "numeric"
+  }).format(date);
+}
+
+async function getJSON(url, options = {}) {
+  const response = await fetch(url, {
+    credentials: "same-origin",
+    cache: "no-store",
+    ...options
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (response.status === 401) {
+    window.location.replace("/login.html");
+    throw new Error("انتهت جلسة تسجيل الدخول.");
+  }
+
+  if (!response.ok) {
+    throw new Error(data.error || `Request failed (${response.status})`);
+  }
+
+  return data;
+}
+
+function showError(title, message) {
+  $("loading").classList.add("hidden");
+  $("dashboard").classList.add("hidden");
+  $("error").classList.remove("hidden");
+
+  $("error-title").textContent = title;
+  $("error-text").textContent = message;
+}
+
+function showDashboard() {
+  $("loading").classList.add("hidden");
+  $("error").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+}
+
+function taskHTML(task, memberName = null, shared = false) {
+  const overdue = isOverdue(task);
+  const done = Boolean(task.check);
+
+  const category = Array.isArray(task.category)
+    ? task.category
+    : [];
+
+  const urls = Array.isArray(task.urls)
+    ? task.urls
+    : [];
+
+  const chips = [];
+
+  if (memberName) {
+    chips.push(`<span class="chip">${escapeHTML(memberName)}</span>`);
+  }
+
+  category.forEach(item => {
+    chips.push(`<span class="chip">${escapeHTML(item)}</span>`);
+  });
+
+  if (task.priority) {
+    chips.push(
+      `<span class="chip priority">${escapeHTML(task.priority)}</span>`
+    );
+  }
+
+  if (task.deadline) {
+    chips.push(
+      `<span class="chip ${overdue ? "overdue" : ""}">${overdue ? "متأخرة · " : "الموعد · "}${escapeHTML(formatDate(task.deadline))}</span>`
+    );
+  }
+
+  if (done) {
+    chips.push(`<span class="chip done">مكتملة</span>`);
+  }
+
+  const links = urls
+    .map(safeURL)
+    .filter(Boolean)
+    .map(url => `<a class="task-link" href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">فتح المادة أو الرابط ↗</a>`)
+    .join("<br>");
+
+  return `
+    <article class="task ${shared ? "shared-task" : ""}">
+      <div class="task-main">
+        <div class="task-title">${escapeHTML(task.name || "مهمة بدون اسم")}</div>
+        <div class="task-meta">${chips.join("")}</div>
+        ${links}
+      </div>
+      <div class="task-status ${done ? "status-done" : "status-open"}">
+        ${done ? "✓ تم" : "قيد التنفيذ"}
+      </div>
+    </article>
+  `;
+}
+
+function allIndividualTasks() {
+  return currentData.members.flatMap(member =>
+    (member.tasks || []).map(task => ({
+      task,
+      memberName: member.name
+    }))
+  );
+}
+
+function renderStats() {
+  const tasks = allIndividualTasks();
+  const done = tasks.filter(item => item.task.check).length;
+  const overdue = tasks.filter(item => isOverdue(item.task)).length;
+
+  $("stat-total").textContent = tasks.length;
+  $("stat-done").textContent = done;
+  $("stat-overdue").textContent = overdue;
+  $("stat-shared").textContent = currentData.team_tasks.length;
+
+  $("team-member-count").textContent =
+    `${currentData.members.length} أعضاء`;
+}
+
+function renderSharedTasks() {
+  const tasks = currentData.team_tasks;
+
+  $("shared-tasks").innerHTML = tasks.length
+    ? tasks.map(task => taskHTML(task, null, true)).join("")
+    : `<div class="empty">لا توجد مهام مشتركة مسجلة للفريق حاليًا.</div>`;
+}
+
+function renderTaskList() {
+  const tasks = allIndividualTasks();
+
+  const filtered = tasks.filter(item => {
+    if (currentFilter === "done") return item.task.check;
+    if (currentFilter === "open") return !item.task.check;
+    if (currentFilter === "overdue") return isOverdue(item.task);
+    return true;
+  });
+
+  $("task-list").innerHTML = filtered.length
+    ? filtered.map(item => taskHTML(item.task, item.memberName)).join("")
+    : `<div class="empty">لا توجد مهام في هذا التصنيف.</div>`;
+}
+
+function renderMembers() {
+  $("members-grid").innerHTML = currentData.members.map(member => {
+    const tasks = member.tasks || [];
+    const done = tasks.filter(task => task.check).length;
+    const overdue = tasks.filter(task => isOverdue(task)).length;
+
+    const taskItems = tasks.length
+      ? tasks.map(task => `
+          <div class="mini-task">
+            <span>${escapeHTML(task.name)}</span>
+            <span class="${task.check ? "status-done" : isOverdue(task) ? "task-status" : "status-open"}">
+              ${task.check ? "مكتملة" : isOverdue(task) ? "متأخرة" : "مفتوحة"}
+            </span>
+          </div>
+        `).join("")
+      : `<div class="empty">لا توجد مهام فردية.</div>`;
+
+    const profileURL = safeURL(member.cf_profile_url);
+
+    return `
+      <article class="member-card">
+        <div class="member-header">
+          <div>
+            <div class="member-name">${escapeHTML(member.name)}</div>
+            <div class="member-handle">${escapeHTML(member.handle || "")}</div>
+          </div>
+          <span class="chip">${escapeHTML(member.academic_year || "—")}</span>
+        </div>
+
+        <div class="member-summary">
+          <span>✓ ${done} مكتملة</span>
+          <span>◷ ${tasks.length - done} متبقية</span>
+          <span>⚠ ${overdue} متأخرة</span>
+          <span>🔥 ${Number(member.streak || 0)} يوم</span>
+        </div>
+
+        ${profileURL
+          ? `<a class="task-link" href="${escapeHTML(profileURL)}" target="_blank" rel="noopener noreferrer">Codeforces Profile ↗</a>`
+          : ""
+        }
+
+        <div class="member-tasks">
+          <h4>المهام الفردية (${tasks.length})</h4>
+          ${taskItems}
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+function render() {
+  const teams = currentData.teams || [];
+  const members = currentData.members || [];
+
+  if (!teams.length || !members.length) {
+    showError(
+      "بيانات الفريق غير مكتملة",
+      "لم يتم العثور على فريق أو أعضاء مرتبطين بحسابك. راجع بيانات Notion."
+    );
+    return;
+  }
+
+  const team = teams[0];
+
+  $("team-name").textContent = team.name || "—";
+  $("team-plan").textContent = `Plan: ${team.plan || "—"}`;
+
+  const self = members.find(member =>
+    member.name === window.currentUser.name
+  ) || members[0];
+
+  $("welcome-name").textContent = self.name || "متدرب";
+  $("header-name").textContent = self.name || "";
+
+  renderStats();
+  renderSharedTasks();
+  renderTaskList();
+  renderMembers();
+
+  showDashboard();
+}
+
+async function loadDashboard() {
+  $("error").classList.add("hidden");
+  $("dashboard").classList.add("hidden");
+  $("loading").classList.remove("hidden");
+
+  try {
+    const session = await getJSON(API.session);
+
+    if (!session.authenticated || session.user.role !== "trainee") {
+      window.location.replace("/login.html");
+      return;
+    }
+
+    window.currentUser = session.user;
+
+    const data = await getJSON(API.team);
+
+    if (!data.ok || data.role !== "trainee") {
+      throw new Error("تعذر التحقق من صلاحيات بيانات الفريق.");
+    }
+
+    currentData = {
+      teams: data.teams || [],
+      members: data.members || [],
+      team_tasks: data.team_tasks || []
+    };
+
+    render();
+
+  } catch (error) {
+    if (error.message !== "انتهت جلسة تسجيل الدخول.") {
+      showError("تعذر تحميل لوحة التحكم", error.message);
+    }
+  }
+}
+
+$("task-tabs").addEventListener("click", event => {
+  const button = event.target.closest("[data-filter]");
+  if (!button) return;
+
+  currentFilter = button.dataset.filter;
+
+  document.querySelectorAll(".tab").forEach(tab => {
+    tab.classList.toggle("active", tab === button);
+  });
+
+  renderTaskList();
+});
+
+$("retry-btn").addEventListener("click", loadDashboard);
+
+$("logout-btn").addEventListener("click", async () => {
+  const button = $("logout-btn");
+  button.disabled = true;
+
+  try {
+    await getJSON(API.logout, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: "{}"
+    });
+
+    window.location.replace("/login.html");
+
+  } catch (_) {
+    button.disabled = false;
+    alert("تعذر تسجيل الخروج. حاول مرة أخرى.");
+  }
+});
+
+loadDashboard();
+</script>
+
+</body>
+</html>
