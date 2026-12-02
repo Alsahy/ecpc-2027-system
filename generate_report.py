@@ -257,8 +257,8 @@ def fetch_cf_member_stats(handle: str, start_dt: datetime, end_dt: datetime) -> 
             stats["solved_count"] = len(unique_solved)
         else:
             stats["error"] = data.get("comment", f"HTTP {resp.status_code}")
-    except Exception as exc:
-        stats["error"] = str(exc)
+    except Exception:
+        stats["error"] = "Codeforces API request failed."
 
     time.sleep(0.5)
 
@@ -647,8 +647,8 @@ def generate_ai_analysis(report_data: dict) -> str:
             if text:
                 return text
         return "تعذر استخراج نص التحليل من Gemini API."
-    except Exception as exc:
-        return f"حدث خطأ أثناء الاتصال بـ Gemini API: {exc}"
+    except Exception:
+        return "تعذر الاتصال بخدمة التحليل الذكي حاليًا."
 
 
 # =========================================================
@@ -1018,8 +1018,8 @@ def main() -> None:
     for team_obj in target_teams:
         try:
             process_single_team(db_ids, team_obj, args.start, args.end, args.send_telegram)
-        except Exception as exc:
-            err_msg = f"❌ فشل توليد تقرير فريق {team_obj['name']}: {exc}"
+        except Exception:
+            err_msg = f"❌ فشل توليد تقرير فريق {team_obj['name']}."
             print(err_msg)
             errors.append(err_msg)
 
