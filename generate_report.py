@@ -175,7 +175,7 @@ def parse_star_rating(rating_str: str) -> int:
 
 def validate_report_inputs(start_str: str, end_str: str, team_name: str) -> None:
     """Validate untrusted workflow/CLI inputs before making external requests."""
-    date_pattern = re.compile(r"^\\d{4}-\\d{2}-\\d{2}$")
+    date_pattern = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
     for label, value in (("البداية", start_str), ("النهاية", end_str)):
         if not date_pattern.fullmatch(value):
