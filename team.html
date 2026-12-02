@@ -313,10 +313,6 @@
           <input type="text" id="link-group" list="existing-groups" placeholder="مثلاً: شيتات، مصادر، ميتنج..." />
           <datalist id="existing-groups"></datalist>
         </div>
-        <div class="form-field">
-          <label>أُضيف بواسطة (اختياري)</label>
-          <input type="text" id="link-by" placeholder="اسمك أو الـ Handle" />
-        </div>
         <div class="modal-actions">
           <button type="button" class="btn-secondary" onclick="closeLinkModal()">إلغاء</button>
           <button type="submit" class="add-btn" id="save-link-btn">حفظ الرابط</button>
@@ -326,8 +322,8 @@
   </div>
 
   <script>
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwtMEc8AQDnPaRQ9oZjSfox21hHAmBDdmiHw1MzGLpBXixWl_2juxLQgZ-T0p7uCOoj/exec";
     let currentTeamName = "";
+    let currentTeamId = "";
     let currentTeamLinks = [];
 
     function getCairoTodayISO() {
@@ -397,12 +393,16 @@
       container.innerHTML = `<div class="groups-grid">${html}</div>`;
     }
 
-    async function loadTeamLinks(teamName) {
+    async function loadTeamLinks(teamId) {
       const container = document.getElementById("pinned-links-container");
       try {
-        const res = await fetch(`${APPS_SCRIPT_URL}?team=${encodeURIComponent(teamName)}`);
+        if (!teamId) throw new Error("معرّف الفريق غير متاح");
+        const res = await fetch(`/api/data/team_links?team_id=${encodeURIComponent(teamId)}`, {
+          credentials: "same-origin",
+          cache: "no-store"
+        });
         const data = await res.json();
-        if (!data.ok) throw new Error(data.error);
+        if (!res.ok || !data.ok) throw new Error(data.error || "تعذر تحميل الروابط");
         currentTeamLinks = data.links || [];
         renderPinnedLinks();
       } catch (err) {
@@ -416,29 +416,27 @@
       const name = document.getElementById("link-name").value.trim();
       const url = document.getElementById("link-url").value.trim();
       const group = document.getElementById("link-group").value.trim() || "عام";
-      const added_by = document.getElementById("link-by").value.trim();
-
       btn.disabled = true;
       btn.textContent = "جاري الحفظ...";
 
       try {
-        const res = await fetch(APPS_SCRIPT_URL, {
+        const res = await fetch("/api/data/team_links", {
           method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            action: "add_link",
-            name, url, group, added_by,
-            team: currentTeamName
+            name, url, group,
+            team_id: currentTeamId
           })
         });
         const data = await res.json();
-        if (!data.ok) throw new Error(data.error || "Failed");
+        if (!res.ok || !data.ok) throw new Error(data.error || "تعذر حفظ الرابط");
 
-        currentTeamLinks.push({ id: data.id, name, url, group, added_by });
+        currentTeamLinks.push(data.link);
         renderPinnedLinks();
         closeLinkModal();
       } catch (err) {
-        alert("تعذر حفظ الرابط في Notion. تأكد من الرابط وإعدادات Apps Script.");
+        alert(err.message || "تعذر حفظ الرابط. حاول مرة أخرى.");
       } finally {
         btn.disabled = false;
         btn.textContent = "حفظ الرابط";
@@ -534,6 +532,7 @@
       const todayCairo = getCairoTodayISO();
       const firstMember = teamMembers[0] || {};
       currentTeamName = teamInfo?.name || firstMember.team || "الفريق";
+      currentTeamId = teamInfo?.id || "";
       const plan = teamInfo?.plan || firstMember.plan || "غير محدد";
       const lastUpdated = "";
       const solvedTodayCount = teamMembers.filter((m) => m.solved_today).length;
@@ -581,7 +580,7 @@
         </main>
       `;
 
-      loadTeamLinks(currentTeamName);
+      loadTeamLinks(currentTeamId);
     }
 
     async function initTeamPage() {
