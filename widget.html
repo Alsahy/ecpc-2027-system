@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="description" content="ملخص مهامك وتقدمك في ECPC 2027">
+  <link rel="manifest" href="/widget.webmanifest">
+  <link rel="icon" href="/widget-icon.svg" type="image/svg+xml">
+  <title>ECPC Widget</title>
+  <style>
+    :root{color-scheme:dark;--bg:#080f1d;--panel:#111c2e;--line:#24334a;--text:#f1f5f9;--muted:#91a2b8;--cyan:#22d3ee;--green:#34d399;--amber:#fbbf24;--red:#fb7185}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:12px;background:transparent;color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+    .widget{width:min(100%,520px);margin:auto;background:linear-gradient(145deg,#101d31,#091321);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 14px 40px #0005}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:9px}.logo{width:34px;height:34px;border-radius:11px;background:#123447;color:var(--cyan);display:grid;place-items:center;font-weight:900}.eyebrow{font-size:11px;color:var(--muted)}h1{font-size:16px;margin:0}.refresh{border:1px solid var(--line);background:#16243a;color:var(--text);border-radius:10px;padding:8px 10px;cursor:pointer}
+    .hello{margin:16px 0 12px}.name{font-size:19px;font-weight:800}.team{font-size:12px;color:var(--muted);margin-top:2px}
+    .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.stat{background:#0a1423;border:1px solid var(--line);border-radius:13px;padding:10px 8px;min-width:0}.value{font-size:20px;font-weight:850;line-height:1.2}.label{font-size:10px;color:var(--muted);margin-top:5px;white-space:nowrap}.cyan{color:var(--cyan)}.red{color:var(--red)}.gold{color:var(--amber)}.green{color:var(--green)}
+    .signals{display:flex;gap:8px;margin:10px 0 16px}.signal{flex:1;background:#0a1423;border:1px solid var(--line);border-radius:11px;padding:8px 10px;font-size:12px;color:var(--muted)}.signal b{color:var(--text);margin-inline-start:4px}
+    .section-title{font-size:13px;font-weight:800;margin:0 0 8px}.tasks{display:grid;gap:7px}.task{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0a1423;border:1px solid var(--line);border-radius:11px;padding:10px 11px;text-decoration:none;color:inherit;min-width:0}.task-main{min-width:0}.task-name{font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.task-meta{font-size:10px;color:var(--muted);margin-top:3px}.task-tag{font-size:10px;white-space:nowrap;color:var(--cyan)}.task.overdue .task-tag{color:var(--red)}.empty,.status{padding:18px 10px;text-align:center;color:var(--muted);font-size:12px}.footer{display:flex;justify-content:space-between;align-items:center;margin-top:13px;padding-top:10px;border-top:1px solid var(--line);font-size:10px;color:var(--muted)}.footer a{color:var(--cyan);text-decoration:none;font-weight:700}
+    @media(max-width:350px){body{padding:4px}.widget{padding:12px;border-radius:16px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.value{font-size:18px}.signals{flex-direction:column;gap:6px}}
+    @media(min-width:700px){body{padding:18px}.widget{width:100%}}
+    @media(prefers-reduced-motion:no-preference){.task{transition:border-color .15s ease}.task:hover{border-color:#34738a}}
+  </style>
+</head>
+<body>
+  <main class="widget" aria-live="polite">
+    <header class="top">
+      <div class="brand"><div class="logo">E</div><div><div class="eyebrow">ECPC 2027</div><h1>ملخص التقدم</h1></div></div>
+      <button class="refresh" id="refresh" type="button" aria-label="تحديث البيانات">↻ تحديث</button>
+    </header>
+    <section id="content"><div class="status">جاري تحميل بياناتك...</div></section>
+    <footer class="footer"><span id="updated">بيانات مباشرة من حسابك</span><a href="/trainee-dashboard.html">فتح ECPC ↗</a></footer>
+  </main>
+  <script>
+    const content=document.getElementById("content");
+    const updated=document.getElementById("updated");
+    const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+    const safeUrl=value=>{try{const u=new URL(value,location.origin);return ["https:","http:"].includes(u.protocol)?u.href:null}catch{return null}};
+    function deadlineLabel(task){
+      if(task.is_overdue)return "متأخرة";
+      if(task.deadline)return "الموعد: "+task.deadline;
+      return "بدون موعد";
+    }
+    function render(data){
+      const user=data.user||{},s=data.summary||{},tasks=Array.isArray(data.tasks)?data.tasks:[];
+      const taskHtml=tasks.length?tasks.map(task=>{
+        const url=(task.urls||[]).map(safeUrl).find(Boolean);
+        const inner='<div class="task-main"><div class="task-name">'+escapeHtml(task.name||"مهمة بدون اسم")+'</div><div class="task-meta">'+escapeHtml(task.category?.join("، ")||"مهمة")+' · '+(task.scope==="team"?"مهمة فريق":"مهمة شخصية")+'</div></div><span class="task-tag">'+escapeHtml(deadlineLabel(task))+'</span>';
+        return url?'<a class="task '+(task.is_overdue?"overdue":"")+'" href="'+escapeHtml(url)+'" target="_blank" rel="noopener noreferrer">'+inner+'</a>':'<div class="task '+(task.is_overdue?"overdue":"")+'">'+inner+'</div>';
+      }).join(""):'<div class="empty">مفيش مهام مفتوحة حاليًا. حافظ على تقدمك 👏</div>';
+      content.innerHTML='<div class="hello"><div class="name">'+escapeHtml(user.name||"أهلًا بيك")+'</div><div class="team">'+escapeHtml(user.team_name||"متدرب ECPC")+'</div></div>'+
+        '<div class="stats"><div class="stat"><div class="value cyan">'+(Number(s.open)||0)+'</div><div class="label">مهام مفتوحة</div></div><div class="stat"><div class="value green">'+(Number(s.completed)||0)+'</div><div class="label">مكتملة</div></div><div class="stat"><div class="value red">'+(Number(s.overdue)||0)+'</div><div class="label">متأخرة</div></div><div class="stat"><div class="value gold">'+(Number(s.due_today)||0)+'</div><div class="label">موعدها اليوم</div></div></div>'+
+        '<div class="signals"><div class="signal">🔥 Streak <b>'+(Number(user.streak)||0)+'</b></div><div class="signal">مسألة Accepted اليوم <b>'+(user.solved_today?"✓":"✕")+'</b></div></div>'+
+        '<h2 class="section-title">أقرب المهام</h2><div class="tasks">'+taskHtml+'</div>';
+      updated.textContent="آخر تحديث: "+new Date().toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"});
+    }
+    async function load(){
+      const button=document.getElementById("refresh");button.disabled=true;button.textContent="...";
+      try{
+        const response=await fetch("/api/data/widget",{method:"GET",credentials:"same-origin",cache:"no-store",headers:{"Accept":"application/json"}});
+        const data=await response.json().catch(()=>({}));
+        if(response.status===401){content.innerHTML='<div class="status">سجّل الدخول إلى ECPC أولًا، ثم افتح الـWidget مرة أخرى.</div>';return}
+        if(!response.ok||!data.ok)throw new Error(data.error||"تعذر تحميل البيانات");
+        render(data);
+      }catch(error){content.innerHTML='<div class="status">'+escapeHtml(error.message||"حصل خطأ أثناء تحميل البيانات")+'</div>'}
+      finally{button.disabled=false;button.textContent="↻ تحديث"}
+    }
+    document.getElementById("refresh").addEventListener("click",load);
+    load();
+    if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("/widget-sw.js").catch(()=>{}));
+  </script>
+</body>
+</html>
