@@ -569,29 +569,30 @@
 
       const btn = document.getElementById("save-excuse-btn");
       const reason = document.getElementById("excuse-reason").value.trim();
+      if (!reason) {
+        alert("اكتب سبب العذر أولاً.");
+        return;
+      }
 
       btn.disabled = true;
       btn.textContent = "جاري الإرسال...";
 
       try {
-        const res = await fetch(APPS_SCRIPT_URL, {
+        const res = await fetch("/api/data/excuses", {
           method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "add_excuse",
-            handle: currentMember.handle || "",
-            name: currentMember.name || "",
-            reason
-          })
+          credentials: "same-origin",
+          cache: "no-store",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ reason })
         });
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error || "Failed");
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || "تعذر تسجيل العذر.");
 
         document.getElementById("add-excuse-form").reset();
         closeModal("excuse-modal");
         alert("✅ تم تسجيل عذرك لليوم بنجاح.");
       } catch (err) {
-        alert("تعذر تسجيل العذر. حاول مرة أخرى.");
+        alert(err.message || "تعذر تسجيل العذر. تأكد من تسجيل الدخول ثم حاول مرة أخرى.");
       } finally {
         btn.disabled = false;
         btn.textContent = "إرسال العذر";
