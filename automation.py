@@ -1,12 +1,16 @@
+import hashlib
 import json
 import os
 import time
 import urllib.parse
 from datetime import datetime, timedelta
+from pathlib import Path
 from zoneinfo import ZoneInfo
+
 import requests
 
-# ================= الإعدادات والمتغيرات =================
+
+# ================= الإعدادات =================
 NOTION_TOKEN = os.getenv("NOTION_TOKEN", "").strip()
 TEAMS_DB_ID = os.getenv("TEAMS_DB_ID", "4269f76abfb3819aad63c522b8e250c8").strip()
 MEMBERS_DB_ID = os.getenv("MEMBERS_DB_ID", "4269f76abfb381009852ee9a6888b7dc").strip()
@@ -16,9 +20,13 @@ EXCUSES_DB_ID = os.getenv("EXCUSES_DB_ID", "4269f76abfb3813cb149c6c895d4a714").s
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "").strip()
 SEND_REMINDERS = os.getenv("SEND_REMINDERS", "false").strip().lower() == "true"
-SITE_BASE_URL = "https://ecpc-2027-system.vercel.app"
+EVENT_NAME = os.getenv("GITHUB_EVENT_NAME", "manual").strip()
 
+SITE_BASE_URL = "https://ecpc-2027-system.vercel.app"
+STATE_PATH = Path("notification_state.json")
+DATA_PATH = Path("data.json")
 CAIRO_TZ = ZoneInfo("Africa/Cairo")
+
 NOTION_HEADERS = {
     "Authorization": f"Bearer {NOTION_TOKEN}",
     "Notion-Version": "2022-06-28",
@@ -26,19 +34,32 @@ NOTION_HEADERS = {
 }
 
 
-# ================= دوال مساعدة لـ Notion =================
-def notion_query_all(db_id: str, payload: dict | None = None) -> list:
+# ================= أدوات عامة =================
+def stable_hash(value: str) -> str:
+    return hashlib.sha256(value.encode("utf-8")).hexdigest()
+
+
+def notion_query_all(db_id: str) -> list:
     url = f"https://api.notion.com/v1/databases/{db_id}/query"
     results = []
-    body = dict(payload or {})
+    body = {"page_size": 100}
+
     while True:
-        res = requests.post(url, headers=NOTION_HEADERS, json=body, timeout=25)
-        res.raise_for_status()
-        data = res.json()
+        response = requests.post(
+            url, headers=NOTION_HEADERS, json=body, timeout=25
+        )
+        response.raise_for_status()
+        data = response.json()
         results.extend(data.get("results", []))
+
         if not data.get("has_more"):
             break
-        body["start_cursor"] = data.get("next_cursor")
+
+        cursor = data.get("next_cursor")
+        if not cursor:
+            break
+        body["start_cursor"] = cursor
+
     return results
 
 
@@ -46,26 +67,28 @@ def get_text(prop: dict | None) -> str:
     if not prop:
         return ""
     ptype = prop.get("type")
+
     if ptype == "title":
-        return "".join(t.get("plain_text", "") for t in prop.get("title", [])).strip()
+        return "".join(x.get("plain_text", "") for x in prop.get("title", [])).strip()
     if ptype == "rich_text":
-        return "".join(t.get("plain_text", "") for t in prop.get("rich_text", [])).strip()
+        return "".join(x.get("plain_text", "") for x in prop.get("rich_text", [])).strip()
     if ptype == "select" and prop.get("select"):
         return prop["select"].get("name", "").strip()
     if ptype == "url":
         return (prop.get("url") or "").strip()
     if ptype == "phone_number":
         return (prop.get("phone_number") or "").strip()
+    if ptype == "number" and prop.get("number") is not None:
+        return str(prop["number"])
     if ptype == "rollup":
         rollup = prop.get("rollup") or {}
-        rtype = rollup.get("type")
-        if rtype == "array":
+        if rollup.get("type") == "array":
             for item in rollup.get("array", []):
-                val = get_text(item)
-                if val:
-                    return val
-        elif rtype in ("number", "date"):
-            return str(rollup.get(rtype) or "").strip()
+                value = get_text(item)
+                if value:
+                    return value
+        elif rollup.get("type") in ("number", "date"):
+            return str(rollup.get(rollup["type"]) or "").strip()
     return ""
 
 
@@ -88,229 +111,176 @@ def get_date(prop: dict | None) -> str:
 def get_relation_ids(prop: dict | None) -> list[str]:
     if not prop or prop.get("type") != "relation":
         return []
-    return [r["id"] for r in prop.get("relation", []) if "id" in r]
+    return [item["id"] for item in prop.get("relation", []) if item.get("id")]
 
 
-# ================= فحص Codeforces =================
-def check_solved_today_cf(handle: str, today_iso: str) -> bool:
-    if not handle:
-        return False
-    url = f"https://codeforces.com/api/user.status?handle={urllib.parse.quote(handle)}&from=1&count=25"
+def load_state() -> dict:
+    if not STATE_PATH.exists():
+        return {
+            "version": 1,
+            "initialized": False,
+            "task_assignments": {},
+            "sent_events": {},
+            "coach_report_dates": [],
+        }
+
     try:
-        res = requests.get(url, timeout=15)
-        if res.status_code != 200:
-            return False
-        data = res.json()
+        state = json.loads(STATE_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        raise RuntimeError("Notification state is unreadable; refusing to reset it.") from error
+
+    if state.get("version") != 1:
+        raise RuntimeError("Unsupported notification state version.")
+
+    state.setdefault("initialized", False)
+    state.setdefault("task_assignments", {})
+    state.setdefault("sent_events", {})
+    state.setdefault("coach_report_dates", [])
+    return state
+
+
+def save_state(state: dict) -> None:
+    temporary = STATE_PATH.with_suffix(".tmp")
+    temporary.write_text(
+        json.dumps(state, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    temporary.replace(STATE_PATH)
+
+
+def prune_state(state: dict, today_iso: str) -> None:
+    cutoff = (datetime.strptime(today_iso, "%Y-%m-%d") - timedelta(days=120)).date()
+    retained = {}
+    for key, item in state.get("sent_events", {}).items():
+        sent_date = (item or {}).get("date", "")
+        try:
+            parsed = datetime.strptime(sent_date, "%Y-%m-%d").date()
+        except ValueError:
+            continue
+        if parsed >= cutoff:
+            retained[key] = item
+    state["sent_events"] = retained
+
+    retained_reports = []
+    for report_date in state.get("coach_report_dates", []):
+        try:
+            if datetime.strptime(report_date, "%Y-%m-%d").date() >= cutoff:
+                retained_reports.append(report_date)
+        except ValueError:
+            continue
+    state["coach_report_dates"] = retained_reports
+
+
+# ================= Codeforces =================
+def check_solved_today_cf(handle: str, today_iso: str) -> bool | None:
+    """True/False only when the API result is sufficiently complete; None means unknown."""
+    if not handle:
+        return None
+
+    url = (
+        "https://codeforces.com/api/user.status"
+        f"?handle={urllib.parse.quote(handle)}&from=1&count=1000"
+    )
+    try:
+        response = requests.get(url, timeout=20)
+        response.raise_for_status()
+        data = response.json()
         if data.get("status") != "OK":
-            return False
-        for sub in data.get("result", []):
-            if sub.get("verdict") == "OK":
-                sub_date = datetime.fromtimestamp(sub["creationTimeSeconds"], CAIRO_TZ).strftime("%Y-%m-%d")
-                if sub_date == today_iso:
-                    return True
-    except Exception:
-        print("CF API check failed.")
-    return False
+            return None
+
+        submissions = data.get("result", [])
+        for submission in submissions:
+            created = submission.get("creationTimeSeconds")
+            if not created:
+                continue
+            submission_day = datetime.fromtimestamp(created, CAIRO_TZ).strftime("%Y-%m-%d")
+            if submission_day < today_iso:
+                return False
+            if submission_day == today_iso and submission.get("verdict") == "OK":
+                return True
+
+        # If the page is full and all entries are from today, there may be older
+        # submissions from today beyond the fetched page.
+        if len(submissions) >= 1000:
+            oldest = submissions[-1].get("creationTimeSeconds")
+            if oldest:
+                oldest_day = datetime.fromtimestamp(oldest, CAIRO_TZ).strftime("%Y-%m-%d")
+                if oldest_day >= today_iso:
+                    return None
+        return False
+    except (requests.RequestException, ValueError, KeyError, TypeError):
+        print(f"Codeforces verification unavailable for handle={handle!r}.")
+        return None
 
 
-# ================= إرسال رسائل تيليجرام =================
-def send_telegram_message(chat_id: str, text: str) -> bool:
+# ================= Telegram =================
+def send_telegram_message(chat_id: str, message: str) -> bool:
     if not TELEGRAM_BOT_TOKEN or not chat_id:
         return False
+
     try:
-        res = requests.post(
+        response = requests.post(
             f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage",
-            json={"chat_id": str(chat_id).strip(), "text": text, "disable_web_page_preview": True},
-            timeout=15,
+            json={
+                "chat_id": str(chat_id).strip(),
+                "text": message[:3900],
+                "disable_web_page_preview": True,
+            },
+            timeout=20,
         )
-        return res.status_code == 200
-    except Exception:
+        if response.status_code != 200:
+            return False
+        return response.json().get("ok") is True
+    except (requests.RequestException, ValueError):
         print("Telegram delivery failed.")
         return False
 
 
-def build_trainee_reminder(member: dict, overdue_tasks: list) -> str:
+def build_trainee_digest(member: dict, events: dict) -> str:
+    lines = [f"ملخص ECPC 2027 اليومي — {member['name']} 👋"]
+
+    sections = [
+        ("new_tasks", "🆕 مهام أُسندت إليك اليوم"),
+        ("due_tomorrow", "⏰ مواعيدها غدًا"),
+        ("overdue", "🔴 مهام تحولت إلى متأخرة"),
+    ]
+
+    for key, heading in sections:
+        items = events.get(key, [])
+        if not items:
+            continue
+        lines.extend(["", f"{heading} ({len(items)}):"])
+        for task in items[:12]:
+            deadline = f" — {task['deadline']}" if task.get("deadline") else ""
+            lines.append(f"• {task['name']}{deadline}")
+        if len(items) > 12:
+            lines.append(f"• ومهام أخرى عددها {len(items) - 12}")
+
+    if events.get("unsolved_today"):
+        lines.extend([
+            "",
+            "❌ لم يتم رصد حل Accepted على Codeforces اليوم.",
+            "حافظ على الاستمرارية وراجع صفحة تقدمك.",
+        ])
+
     handle = member.get("handle", "")
-    widget_url = f"{SITE_BASE_URL}/?handle={urllib.parse.quote(handle)}"
-    lines = [f"أهلاً يا {member['name']} 👋"]
-
-    if not member.get("solved_today"):
-        lines.append("❌ لسه مفيش مسألة اتحلت النهاردة على Codeforces — حافظ على الـ Streak بتاعك!")
-    if overdue_tasks:
-        lines.append(f"🔴 عندك {len(overdue_tasks)} مهام متأخرة:")
-        for t in overdue_tasks[:3]:
-            lines.append(f"• {t['name']} (Deadline: {t['deadline']})")
-
-    lines.append(f"🔗 صفحتك: {widget_url}")
-    return "\n".join(lines)
+    profile_url = f"{SITE_BASE_URL}/?handle={urllib.parse.quote(handle)}"
+    lines.extend(["", f"🔗 صفحتك: {profile_url}"])
+    return "\n".join(lines)[:3900]
 
 
-# ================= التنفيذ الرئيسي =================
-def main():
-    if not NOTION_TOKEN:
-        raise ValueError("NOTION_TOKEN environment variable is missing.")
-
-    now_cairo = datetime.now(CAIRO_TZ)
-    today_iso = now_cairo.strftime("%Y-%m-%d")
-    tomorrow_iso = (now_cairo + timedelta(days=1)).strftime("%Y-%m-%d")
-    time_str = now_cairo.strftime("%H:%M")
-    last_updated_str = now_cairo.strftime("%Y-%m-%d %H:%M (Cairo)")
-
-    # 1. جلب الفرق
-    teams_map = {}
-    for page in notion_query_all(TEAMS_DB_ID):
-        props = page.get("properties", {})
-        team_name = ""
-        for p in props.values():
-            if p.get("type") == "title":
-                team_name = get_text(p)
-                break
-        plan_name = get_text(props.get("Plan")) or "غير محدد"
-        teams_map[page["id"]] = {"name": team_name, "plan": plan_name}
-
-    # 2. جلب أعذار اليوم وربطها بالعضو من خلال Relation.
-    # يدعم كذلك السجلات القديمة التي كانت تستخدم Name / Reason.
-    excuses_by_member = {}
-    excuses_by_identity = {}
-
-    for page in notion_query_all(EXCUSES_DB_ID):
-        props = page.get("properties", {})
-        if get_date(props.get("Date")) != today_iso:
-            continue
-
-        reason = (
-            get_text(props.get("Excuse Reason"))
-            or get_text(props.get("Reason"))
-            or get_text(props.get("Name"))
-            or "عذر مسجل"
-        )
-
-        member_ids = get_relation_ids(props.get("Member"))
-        for member_id in member_ids:
-            excuses_by_member[member_id] = reason
-
-        # Compatibility with legacy rows that have no Member relation.
-        name_or_handle = (
-            get_text(props.get("Name"))
-            or get_text(props.get("Handle"))
-        ).lower()
-        if name_or_handle:
-            excuses_by_identity[name_or_handle] = reason
-
-    # 3. جلب المهام وتجميعها حسب Member ID
-    tasks_by_member = {}
-    completed_by_member = {}
-    for page in notion_query_all(TASKS_DB_ID):
-        props = page.get("properties", {})
-        member_ids = get_relation_ids(props.get("Member"))
-        if not member_ids:
-            continue
-		
-        task_title = ""
-        for p in props.values():
-            if p.get("type") == "title":
-                task_title = get_text(p)
-                break
-        if not task_title:
-            task_title = get_text(props.get("Name"))
-
-        task_obj = {
-            "id": page["id"],
-            "name": task_title or "مهمة بدون اسم",
-            "category": get_text(props.get("Category")) or "عام",
-            "url": get_text(props.get("URL")),
-            "priority": get_text(props.get("Priority")) or "Maybe Useful",
-            "deadline": get_date(props.get("Deadline")),
-            "check": get_checkbox(props.get("Check")),
-        }
-
-        for mid in member_ids:
-            if task_obj["check"]:
-                completed_by_member.setdefault(mid, []).append(task_obj)
-            elif task_obj["deadline"]:
-                tasks_by_member.setdefault(mid, []).append(task_obj)
-
-    # 4. جلب الأعضاء وفحص Codeforces وتجميع بيانات التقرير
-    output_members = []
-    reminders_sent = 0
-
-    solved_lines = []
-    excused_lines = []
-    unsolved_lines = []
-    due_soon_lines = []
-    overdue_lines = []
-
-    for page in notion_query_all(MEMBERS_DB_ID):
-        mid = page["id"]
-        props = page.get("properties", {})
-
-        name = get_text(props.get("Name")) or "متدرب"
-        handle = get_text(props.get("Handle"))
-        telegram_id = get_text(props.get("Telegram ID"))
-        streak = get_number(props.get("Streak"))
-
-        team_ids = get_relation_ids(props.get("Team"))
-        team_info = teams_map.get(team_ids[0], {}) if team_ids else {}
-        team_name = team_info.get("name") or get_text(props.get("Team")) or "بدون فريق"
-        plan_name = get_text(props.get("Plan")) or team_info.get("plan") or "غير محدد"
-
-        solved_today = check_solved_today_cf(handle, today_iso)
-        if handle:
-            time.sleep(0.35)
-
-        member_tasks = tasks_by_member.get(mid, [])
-        member_completed = completed_by_member.get(mid, [])
-
-        member_record = {
-            "last_updated": last_updated_str,
-            "name": name,
-            "handle": handle,
-            "team": team_name,
-            "plan": plan_name,
-            "solved_today": solved_today,
-            "streak": streak,
-            "tasks": member_tasks,
-            "completed_tasks": member_completed,
-        }
-        output_members.append(member_record)
-
-        # تصنيف المتدرب في التقرير اليومي
-        excuse_reason = (
-            excuses_by_member.get(mid)
-            or excuses_by_identity.get(handle.lower())
-            or excuses_by_identity.get(name.lower())
-        )
-        if solved_today:
-            solved_lines.append(f"✅ {name} ({team_name} | 🔥 {streak})")
-        elif excuse_reason:
-            excused_lines.append(f"🟡 {name} ({team_name} | 🔥 {streak}) — {excuse_reason}")
-        else:
-            unsolved_lines.append(f"❌ {name} ({team_name} | 🔥 {streak}) — لا يوجد عذر")
-
-        # تصنيف المهام (متبقي 24 ساعة أو أقل / متأخرة)
-        member_overdue = []
-        for t in member_tasks:
-            dl = t["deadline"]
-            if dl < today_iso:
-                member_overdue.append(t)
-                overdue_lines.append(f"- {name}: {t['name']} (الديدلاين: {dl})")
-            elif today_iso <= dl <= tomorrow_iso:
-                due_soon_lines.append(f"- {name}: {t['name']} (الديدلاين: {dl})")
-
-        # إرسال تنبيه تيليجرام فردي (عند تفعيل SEND_REMINDERS)
-        if SEND_REMINDERS and telegram_id:
-            if not excuse_reason and (not solved_today or member_overdue):
-                msg = build_trainee_reminder(member_record, member_overdue)
-                if send_telegram_message(telegram_id, msg):
-                    reminders_sent += 1
-                time.sleep(0.2)
-
-    # 5. حفظ data.json (بدون Telegram ID للحفاظ على الخصوصية)
-    with open("data.json", "w", encoding="utf-8") as f:
-        json.dump(output_members, f, ensure_ascii=False, indent=2)
-
-    # 6. بناء وإرسال التقرير اليومي الكامل للكوتش
-    report_parts = [
+def build_coach_report(
+    today_iso: str,
+    time_str: str,
+    solved_lines: list[str],
+    excused_lines: list[str],
+    unsolved_lines: list[str],
+    unknown_lines: list[str],
+    due_lines: list[str],
+    overdue_lines: list[str],
+    trainee_digests_sent: int,
+) -> str:
+    parts = [
         f"تقرير ECPC 2027 اليومي — {today_iso}",
         f"🕒 توقيت القاهرة: {time_str}",
         "",
@@ -323,27 +293,366 @@ def main():
         f"❌ لم يحلّوا بدون عذر ({len(unsolved_lines)}):",
         "\n".join(unsolved_lines) if unsolved_lines else "لا يوجد.",
         "",
-        f"⏳ مهام متبقي عليها 24 ساعة أو أقل ({len(due_soon_lines)}):",
-        "\n".join(due_soon_lines) if due_soon_lines else "لا يوجد.",
+        f"⚪ تعذر التحقق من Codeforces ({len(unknown_lines)}):",
+        "\n".join(unknown_lines) if unknown_lines else "لا يوجد.",
         "",
-        f"🔴 مهام متأخرة Overdue ({len(overdue_lines)}):",
+        f"⏳ مواعيد اليوم وغدًا ({len(due_lines)}):",
+        "\n".join(due_lines) if due_lines else "لا يوجد.",
+        "",
+        f"🔴 مهام متأخرة ({len(overdue_lines)}):",
         "\n".join(overdue_lines) if overdue_lines else "لا يوجد.",
+        "",
+        f"📩 ملخصات المتدربين المرسلة: {trainee_digests_sent}",
     ]
+    return "\n".join(parts)[:3900]
 
-    if SEND_REMINDERS:
-        report_parts.extend(["", f"📩 تنبيهات تيليجرام فردية مرسلة: {reminders_sent}"])
 
-    full_report = "\n".join(report_parts)
-    sent = send_telegram_message(TELEGRAM_CHAT_ID, full_report)
+# ================= اكتشاف المهام والمستلمين =================
+def get_task_title(properties: dict) -> str:
+    for prop in properties.values():
+        if prop.get("type") == "title":
+            value = get_text(prop)
+            if value:
+                return value
+    return get_text(properties.get("Name")) or "مهمة بدون اسم"
+
+
+def build_task_records(task_pages: list, members: list, teams_map: dict) -> tuple[dict, dict]:
+    members_by_team = {}
+    for member in members:
+        for team_id in member["team_ids"]:
+            members_by_team.setdefault(team_id, []).append(member["id"])
+
+    tasks_by_member = {}
+    shared_tasks_by_team = {}
+    task_records = {}
+
+    for page in task_pages:
+        props = page.get("properties", {})
+        member_ids = get_relation_ids(props.get("Member"))
+        team_ids = get_relation_ids(props.get("Team"))
+
+        if len(member_ids) == 1 and not team_ids:
+            recipient_ids = [member_ids[0]]
+            scope = "individual"
+        elif len(team_ids) == 1 and not member_ids:
+            recipient_ids = members_by_team.get(team_ids[0], [])
+            scope = "shared"
+        else:
+            # Ignore malformed or ambiguous relations, matching the platform API.
+            continue
+
+        task = {
+            "id": page["id"],
+            "name": get_task_title(props),
+            "category": get_text(props.get("Category")) or "عام",
+            "url": get_text(props.get("Custom URL")) or get_text(props.get("URL")),
+            "priority": get_text(props.get("Priority")) or "Maybe Useful",
+            "deadline": get_date(props.get("Deadline")),
+            "check": get_checkbox(props.get("Check")),
+            "created_date": (page.get("created_time") or "")[:10],
+            "scope": scope,
+            "team_id": team_ids[0] if team_ids else "",
+        }
+        task_records[task["id"]] = {"task": task, "recipients": recipient_ids}
+
+        for member_id in recipient_ids:
+            if not task["check"] and task["deadline"]:
+                tasks_by_member.setdefault(member_id, []).append(task)
+            elif task["check"]:
+                # Completed tasks are retained in the data feed for compatibility.
+                tasks_by_member.setdefault(member_id, [])
+
+        if scope == "shared":
+            shared_tasks_by_team.setdefault(team_ids[0], []).append(task)
+
+    return task_records, {
+        "tasks_by_member": tasks_by_member,
+        "shared_tasks_by_team": shared_tasks_by_team,
+    }
+
+
+def make_event_key(event_type: str, task_id: str, recipient_id: str, version: str = "") -> str:
+    raw = "|".join((event_type, task_id, recipient_id, version))
+    return stable_hash(raw)
+
+
+def add_event(events_by_member: dict, hashes_by_member: dict, member_id: str,
+              event_type: str, task: dict | None, event_hash: str) -> None:
+    events_by_member.setdefault(member_id, {
+        "new_tasks": [],
+        "due_tomorrow": [],
+        "overdue": [],
+        "unsolved_today": False,
+    })
+    hashes_by_member.setdefault(member_id, set()).add(event_hash)
+    if task is not None:
+        events_by_member[member_id][event_type].append(task)
+    else:
+        events_by_member[member_id]["unsolved_today"] = True
+
+
+# ================= التنفيذ الرئيسي =================
+def main():
+    if not NOTION_TOKEN:
+        raise ValueError("NOTION_TOKEN environment variable is missing.")
+
+    now = datetime.now(CAIRO_TZ)
+    today_iso = now.strftime("%Y-%m-%d")
+    tomorrow_iso = (now + timedelta(days=1)).strftime("%Y-%m-%d")
+    time_str = now.strftime("%H:%M")
+    last_updated = now.strftime("%Y-%m-%d %H:%M (Cairo)")
+
+    # Two UTC cron entries cover Cairo winter/summer time. Only the matching
+    # Cairo evening window is allowed to send; manual dispatch is explicit.
+    scheduled_delivery_window = EVENT_NAME != "schedule" or now.hour in (21, 22)
+    delivery_enabled = SEND_REMINDERS and scheduled_delivery_window
+
+    state = load_state()
+    prune_state(state, today_iso)
+
+    # 1. Teams
+    teams_map = {}
+    for page in notion_query_all(TEAMS_DB_ID):
+        props = page.get("properties", {})
+        team_name = ""
+        for prop in props.values():
+            if prop.get("type") == "title":
+                team_name = get_text(prop)
+                break
+        teams_map[page["id"]] = {
+            "name": team_name,
+            "plan": get_text(props.get("Plan")) or "غير محدد",
+        }
+
+    # 2. Today's excuses
+    excuses_by_member = {}
+    excuses_by_identity = {}
+    for page in notion_query_all(EXCUSES_DB_ID):
+        props = page.get("properties", {})
+        if get_date(props.get("Date")) != today_iso:
+            continue
+
+        reason = (
+            get_text(props.get("Excuse Reason"))
+            or get_text(props.get("Reason"))
+            or get_text(props.get("Name"))
+            or "عذر مسجل"
+        )
+        for member_id in get_relation_ids(props.get("Member")):
+            excuses_by_member[member_id] = reason
+
+        legacy_identity = (
+            get_text(props.get("Name")) or get_text(props.get("Handle"))
+        ).lower()
+        if legacy_identity:
+            excuses_by_identity[legacy_identity] = reason
+
+    # 3. Members
+    members = []
+    for page in notion_query_all(MEMBERS_DB_ID):
+        props = page.get("properties", {})
+        team_ids = get_relation_ids(props.get("Team"))
+        team_info = teams_map.get(team_ids[0], {}) if team_ids else {}
+        members.append({
+            "id": page["id"],
+            "name": get_text(props.get("Name")) or "متدرب",
+            "handle": get_text(props.get("Handle")),
+            "telegram_id": get_text(props.get("Telegram ID")),
+            "streak": get_number(props.get("Streak")),
+            "team_ids": team_ids,
+            "team": team_info.get("name") or "بدون فريق",
+            "plan": get_text(props.get("Plan")) or team_info.get("plan") or "غير محدد",
+        })
+    member_map = {member["id"]: member for member in members}
+
+    # 4. All task scopes, including shared team tasks and tasks without deadlines.
+    task_pages = notion_query_all(TASKS_DB_ID)
+    task_records, task_groups = build_task_records(task_pages, members, teams_map)
+    tasks_by_member = task_groups["tasks_by_member"]
+
+    # 5. Daily Codeforces status and public dashboard data.
+    output_members = []
+    solved_lines, excused_lines, unsolved_lines, unknown_lines = [], [], [], []
+    due_lines, overdue_lines = [], []
+    solved_status = {}
+
+    for member in members:
+        mid = member["id"]
+        solved = check_solved_today_cf(member["handle"], today_iso)
+        solved_status[mid] = solved
+        if member["handle"]:
+            time.sleep(0.35)
+
+        excuse = (
+            excuses_by_member.get(mid)
+            or excuses_by_identity.get(member["handle"].lower())
+            or excuses_by_identity.get(member["name"].lower())
+        )
+        member_tasks = tasks_by_member.get(mid, [])
+        completed_tasks = [
+            record["task"] for record in task_records.values()
+            if record["task"]["check"] and mid in record["recipients"]
+        ]
+
+        output_members.append({
+            "last_updated": last_updated,
+            "name": member["name"],
+            "handle": member["handle"],
+            "team": member["team"],
+            "plan": member["plan"],
+            "solved_today": solved is True,
+            "streak": member["streak"],
+            "tasks": member_tasks,
+            "completed_tasks": completed_tasks,
+        })
+
+        if solved is True:
+            solved_lines.append(f"✅ {member['name']} ({member['team']} | 🔥 {member['streak']})")
+        elif excuse:
+            excused_lines.append(f"🟡 {member['name']} ({member['team']} | 🔥 {member['streak']}) — {excuse}")
+        elif solved is False:
+            unsolved_lines.append(f"❌ {member['name']} ({member['team']} | 🔥 {member['streak']}) — لا يوجد عذر")
+        else:
+            unknown_lines.append(f"⚪ {member['name']} ({member['team']}) — تعذر التحقق")
+
+        for task in member_tasks:
+            deadline = task["deadline"]
+            if deadline < today_iso:
+                overdue_lines.append(f"- {member['name']}: {task['name']} (الديدلاين: {deadline})")
+            elif today_iso <= deadline <= tomorrow_iso:
+                due_lines.append(f"- {member['name']}: {task['name']} (الديدلاين: {deadline})")
+
+    DATA_PATH.write_text(
+        json.dumps(output_members, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+
+    if not delivery_enabled:
+        print(
+            f"Data sync completed without sending. event={EVENT_NAME}, "
+            f"cairo_time={time_str}, scheduled_window={scheduled_delivery_window}"
+        )
+        return
+
+    # 6. Discover events for a single daily digest per trainee.
+    events_by_member = {}
+    hashes_by_member = {}
+    current_assignments = {}
+
+    for task_id, record in task_records.items():
+        task = record["task"]
+        recipients = record["recipients"]
+        task_hash = stable_hash(task_id)
+        current_recipient_hashes = sorted(stable_hash(mid) for mid in recipients)
+        current_assignments[task_hash] = current_recipient_hashes
+
+        previous_recipients = set(state["task_assignments"].get(task_hash, []))
+        for mid in recipients:
+            recipient_hash = stable_hash(mid)
+            is_new_assignment = (
+                recipient_hash not in previous_recipients
+                if state["initialized"]
+                else task["created_date"] == today_iso
+            )
+            if is_new_assignment:
+                event_hash = make_event_key("new_task", task_id, mid, today_iso)
+                if event_hash not in state["sent_events"]:
+                    add_event(events_by_member, hashes_by_member, mid,
+                              "new_tasks", task, event_hash)
+
+            if task["check"]:
+                continue
+
+            deadline = task["deadline"]
+            if deadline == tomorrow_iso:
+                event_hash = make_event_key("due_tomorrow", task_id, mid, deadline)
+                if event_hash not in state["sent_events"]:
+                    add_event(events_by_member, hashes_by_member, mid,
+                              "due_tomorrow", task, event_hash)
+
+            if deadline and deadline < today_iso:
+                event_hash = make_event_key("overdue", task_id, mid, deadline)
+                if event_hash not in state["sent_events"]:
+                    add_event(events_by_member, hashes_by_member, mid,
+                              "overdue", task, event_hash)
+
+    # 7. Add the 9pm Codeforces event only when verification is definitive.
+    for member in members:
+        mid = member["id"]
+        if solved_status.get(mid) is False:
+            event_hash = make_event_key("unsolved", today_iso, mid, today_iso)
+            if event_hash not in state["sent_events"]:
+                add_event(events_by_member, hashes_by_member, mid,
+                          "unsolved_today", None, event_hash)
+
+    # 8. One combined Telegram digest per trainee; excuses suppress the entire digest.
+    digests_sent = 0
+    processed_event_hashes = {}
+    for member in members:
+        mid = member["id"]
+        events = events_by_member.get(mid)
+        if not events:
+            continue
+
+        excuse = (
+            excuses_by_member.get(mid)
+            or excuses_by_identity.get(member["handle"].lower())
+            or excuses_by_identity.get(member["name"].lower())
+        )
+        event_hashes = hashes_by_member.get(mid, set())
+
+        if excuse:
+            for event_hash in event_hashes:
+                processed_event_hashes[event_hash] = {
+                    "date": today_iso,
+                    "status": "suppressed_excuse",
+                }
+            continue
+
+        if not member["telegram_id"]:
+            for event_hash in event_hashes:
+                processed_event_hashes[event_hash] = {
+                    "date": today_iso,
+                    "status": "skipped_no_telegram",
+                }
+            continue
+
+        message = build_trainee_digest(member, events)
+        if send_telegram_message(member["telegram_id"], message):
+            digests_sent += 1
+            for event_hash in event_hashes:
+                processed_event_hashes[event_hash] = {
+                    "date": today_iso,
+                    "status": "sent",
+                }
+        else:
+            print(f"Digest delivery failed for member_hash={stable_hash(mid)}.")
+
+    state["sent_events"].update(processed_event_hashes)
+    state["task_assignments"] = current_assignments
+    state["initialized"] = True
+
+    # 9. One coach report per Cairo date.
+    coach_report_sent = False
+    if today_iso not in state["coach_report_dates"]:
+        report = build_coach_report(
+            today_iso, time_str, solved_lines, excused_lines,
+            unsolved_lines, unknown_lines, due_lines, overdue_lines,
+            digests_sent,
+        )
+        coach_report_sent = send_telegram_message(TELEGRAM_CHAT_ID, report)
+        if coach_report_sent:
+            state["coach_report_dates"].append(today_iso)
+
+    save_state(state)
+
     print(
-        "Daily sync completed: "
-        f"solved={len(solved_lines)}, "
-        f"excused={len(excused_lines)}, "
-        f"unsolved={len(unsolved_lines)}, "
-        f"overdue={len(overdue_lines)}, "
-        f"due_soon={len(due_soon_lines)}, "
-        f"reminders_sent={reminders_sent}, "
-        f"coach_report_sent={sent}"
+        "Daily notification digest completed: "
+        f"trainee_digests_sent={digests_sent}, "
+        f"coach_report_sent={coach_report_sent}, "
+        f"events_recorded={len(processed_event_hashes)}, "
+        f"cairo_date={today_iso}, cairo_time={time_str}"
     )
 
 
