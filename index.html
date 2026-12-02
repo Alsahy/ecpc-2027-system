@@ -670,7 +670,16 @@ function renderTaskCard(task, mode) {
   const isOverdue = mode === "overdue";
   const isArchived = mode === "archived";
   const priorityClass = getPriorityClass(task.priority);
-  const cleanUrl = extractUrlValue(task.url);
+  const rawUrl = extractUrlValue(task.url);
+  let cleanUrl = "";
+  try {
+    const parsedUrl = new URL(rawUrl);
+    if (parsedUrl.protocol === "http:" || parsedUrl.protocol === "https:") {
+      cleanUrl = parsedUrl.href;
+    }
+  } catch (_) {
+    cleanUrl = "";
+  }
   const hasUrl = cleanUrl !== "";
   const btnClass = isArchived ? "btn-open secondary" : "btn-open";
   const btnLabel = isArchived ? "مراجعة الرابط ↗" : "ابدأ الآن / شاهد";
