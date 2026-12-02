@@ -108,8 +108,8 @@ def check_solved_today_cf(handle: str, today_iso: str) -> bool:
                 sub_date = datetime.fromtimestamp(sub["creationTimeSeconds"], CAIRO_TZ).strftime("%Y-%m-%d")
                 if sub_date == today_iso:
                     return True
-    except Exception as e:
-        print(f"CF API error for {handle}: {e}")
+    except Exception:
+        print("CF API check failed.")
     return False
 
 
@@ -124,8 +124,8 @@ def send_telegram_message(chat_id: str, text: str) -> bool:
             timeout=15,
         )
         return res.status_code == 200
-    except Exception as e:
-        print(f"Telegram error for {chat_id}: {e}")
+    except Exception:
+        print("Telegram delivery failed.")
         return False
 
 
@@ -313,8 +313,17 @@ def main():
         report_parts.extend(["", f"📩 تنبيهات تيليجرام فردية مرسلة: {reminders_sent}"])
 
     full_report = "\n".join(report_parts)
-    print(full_report)
-    send_telegram_message(TELEGRAM_CHAT_ID, full_report)
+    sent = send_telegram_message(TELEGRAM_CHAT_ID, full_report)
+    print(
+        "Daily sync completed: "
+        f"solved={len(solved_lines)}, "
+        f"excused={len(excused_lines)}, "
+        f"unsolved={len(unsolved_lines)}, "
+        f"overdue={len(overdue_lines)}, "
+        f"due_soon={len(due_soon_lines)}, "
+        f"reminders_sent={reminders_sent}, "
+        f"coach_report_sent={sent}"
+    )
 
 
 if __name__ == "__main__":
