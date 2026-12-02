@@ -149,7 +149,7 @@ def save_state(state: dict) -> None:
 
 
 def prune_state(state: dict, today_iso: str) -> None:
-    cutoff = (datetime.strptime(today_iso, "%Y-%m-%d") - timedelta(days=120)).date()
+    cutoff = (datetime.strptime(today_iso, "%Y-%m-%d") - timedelta(days=400)).date()
     retained = {}
     for key, item in state.get("sent_events", {}).items():
         sent_date = (item or {}).get("date", "")
@@ -648,8 +648,10 @@ def main():
 
     state["sent_events"].update(processed_event_hashes)
 
-    # Keep newly-added recipients out of the snapshot when their digest failed,
-    # so the next scheduled run can rediscover and retry their new-assignment event.
+    # Rebuild the assignment snapshot from live tasks; deleted tasks disappear.
+    # Keep newly-added recipients out when their digest failed, so the next
+    # scheduled run can rediscover and retry their new-assignment event.
+    state["task_assignments"] = {}
     for task_id, record in task_records.items():
         task_hash = stable_hash(task_id)
         previous = set(state["task_assignments"].get(task_hash, []))
