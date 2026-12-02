@@ -597,13 +597,25 @@
 
         <div class="panel">
           <div class="tabs" id="task-tabs">
-            <button class="tab active" data-filter="all">الكل</button>
-            <button class="tab" data-filter="open">غير مكتملة</button>
+            <button class="tab active" data-filter="all">كل المهام الحالية</button>
             <button class="tab" data-filter="overdue">متأخرة</button>
-            <button class="tab" data-filter="done">مكتملة</button>
           </div>
 
           <div id="task-list" class="task-list"></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-heading">
+          <h2>أرشيف المهام</h2>
+          <span class="muted">راجع المهام المكتملة أو أعدها للمهام الحالية</span>
+        </div>
+        <div class="panel">
+          <div class="tabs" id="archive-tabs">
+            <button class="tab active" data-archive-filter="personal">مهامي المكتملة</button>
+            <button class="tab" data-archive-filter="shared">المهام المشتركة المكتملة</button>
+          </div>
+          <div id="archive-task-list" class="task-list"></div>
         </div>
       </section>
 
@@ -663,6 +675,7 @@ const API = {
 
 let currentData = null;
 let currentFilter = "all";
+let currentArchiveFilter = "personal";
 
 const $ = (id) => document.getElementById(id);
 
@@ -843,26 +856,36 @@ function renderStats() {
 }
 
 function renderSharedTasks() {
-  const tasks = currentData.team_tasks;
+  const tasks = currentData.team_tasks.filter(task => !task.check);
 
   $("shared-tasks").innerHTML = tasks.length
     ? tasks.map(task => taskHTML(task, null, true)).join("")
-    : `<div class="empty">لا توجد مهام مشتركة مسجلة للفريق حاليًا.</div>`;
+    : `<div class="empty">لا توجد مهام مشتركة غير مكتملة حاليًا.</div>`;
 }
 
 function renderTaskList() {
-  const tasks = allIndividualTasks();
-
-  const filtered = tasks.filter(item => {
-    if (currentFilter === "done") return item.task.check;
-    if (currentFilter === "open") return !item.task.check;
-    if (currentFilter === "overdue") return isOverdue(item.task);
-    return true;
-  });
+  const tasks = allIndividualTasks().filter(item => !item.task.check);
+  const filtered = tasks.filter(item =>
+    currentFilter === "overdue" ? isOverdue(item.task) : true
+  );
 
   $("task-list").innerHTML = filtered.length
     ? filtered.map(item => taskHTML(item.task, item.memberName, false, item.memberId)).join("")
-    : `<div class="empty">لا توجد مهام في هذا التصنيف.</div>`;
+    : `<div class="empty">لا توجد مهام حالية في هذا التصنيف.</div>`;
+}
+
+function renderArchive() {
+  const personalTasks = allIndividualTasks().filter(item =>
+    item.memberId === window.currentUser?.member_id && item.task.check
+  );
+  const sharedTasks = currentData.team_tasks.filter(task => task.check);
+  const tasks = currentArchiveFilter === "shared"
+    ? sharedTasks.map(task => ({ task, shared: true }))
+    : personalTasks.map(item => ({ task: item.task, shared: false, memberName: item.memberName, memberId: item.memberId }));
+
+  $("archive-task-list").innerHTML = tasks.length
+    ? tasks.map(item => taskHTML(item.task, item.shared ? null : item.memberName, Boolean(item.shared), item.memberId || null)).join("")
+    : `<div class="empty">لا توجد مهام مكتملة في هذا الأرشيف حاليًا.</div>`;
 }
 
 function renderMembers() {
@@ -871,16 +894,17 @@ function renderMembers() {
     const done = tasks.filter(task => task.check).length;
     const overdue = tasks.filter(task => isOverdue(task)).length;
 
-    const taskItems = tasks.length
-      ? tasks.map(task => `
+    const activeTasks = tasks.filter(task => !task.check);
+    const taskItems = activeTasks.length
+      ? activeTasks.map(task => `
           <div class="mini-task">
             <span>${escapeHTML(task.name)}</span>
-            <span class="${task.check ? "status-done" : isOverdue(task) ? "task-status" : "status-open"}">
-              ${task.check ? "مكتملة" : isOverdue(task) ? "متأخرة" : "مفتوحة"}
+            <span class="${isOverdue(task) ? "task-status" : "status-open"}">
+              ${isOverdue(task) ? "متأخرة" : "مفتوحة"}
             </span>
           </div>
         `).join("")
-      : `<div class="empty">لا توجد مهام فردية.</div>`;
+      : `<div class="empty">لا توجد مهام حالية.</div>`;
 
     const profileURL = safeURL(member.cf_profile_url);
 
@@ -907,7 +931,7 @@ function renderMembers() {
         }
 
         <div class="member-tasks">
-          <h4>المهام الفردية (${tasks.length})</h4>
+          <h4>المهام الحالية (${activeTasks.length})</h4>
           ${taskItems}
         </div>
       </article>
@@ -947,6 +971,7 @@ function render() {
   renderStats();
   renderSharedTasks();
   renderTaskList();
+  renderArchive();
   renderMembers();
 
   showDashboard();
@@ -991,14 +1016,21 @@ async function loadDashboard() {
 $("task-tabs").addEventListener("click", event => {
   const button = event.target.closest("[data-filter]");
   if (!button) return;
-
   currentFilter = button.dataset.filter;
-
-  document.querySelectorAll(".tab").forEach(tab => {
+  $("task-tabs").querySelectorAll(".tab").forEach(tab => {
     tab.classList.toggle("active", tab === button);
   });
-
   renderTaskList();
+});
+
+$("archive-tabs").addEventListener("click", event => {
+  const button = event.target.closest("[data-archive-filter]");
+  if (!button) return;
+  currentArchiveFilter = button.dataset.archiveFilter;
+  $("archive-tabs").querySelectorAll(".tab").forEach(tab => {
+    tab.classList.toggle("active", tab === button);
+  });
+  renderArchive();
 });
 
 function openTaskModal() {
