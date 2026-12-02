@@ -421,9 +421,28 @@
       margin: 0;
     }
 
-    .hidden {
-      display: none !important;
+    .task-toggle {
+      flex-shrink: 0; border: 1px solid var(--border); background: white;
+      color: var(--navy); border-radius: 9px; padding: 8px 11px;
+      font-size: 12px; font-weight: 700; min-width: 105px;
     }
+    .task-toggle:hover:not(:disabled) { border-color: var(--navy); background: #f5f7fb; }
+    .task-toggle.is-done { color: var(--green); border-color: #b9e4ca; background: #e9f7ef; }
+    .task-toggle:disabled { cursor: not-allowed; opacity: 0.55; }
+    .add-task-btn { border: 0; background: var(--yellow); color: var(--navy); border-radius: 9px; padding: 9px 15px; font-weight: 800; }
+    .add-task-btn:hover { filter: brightness(0.96); }
+    .modal-overlay { position: fixed; inset: 0; z-index: 1000; background: #101827a8; display: grid; place-items: center; padding: 18px; }
+    .task-modal { width: min(460px, 100%); background: white; border-radius: 16px; padding: 22px; box-shadow: 0 15px 50px #0002; }
+    .task-modal h2 { margin: 0 0 17px; color: var(--navy); font-size: 20px; }
+    .task-form-field { display: grid; gap: 6px; margin-bottom: 13px; }
+    .task-form-field label { color: var(--text); font-size: 13px; font-weight: 700; }
+    .task-form-field input, .task-form-field select { width: 100%; min-width: 0; border: 1px solid var(--border); border-radius: 9px; padding: 10px 11px; background: white; color: var(--text); }
+    .task-form-actions { display: flex; gap: 9px; margin-top: 18px; }
+    .task-form-actions button { flex: 1; border: 0; border-radius: 9px; padding: 10px; font-weight: 700; }
+    .task-submit { background: var(--navy); color: white; }
+    .task-cancel { background: #eef0f4; color: var(--text); }
+    .task-form-message { color: var(--red); font-size: 12px; min-height: 18px; margin-top: 8px; }
+    .hidden { display: none !important; }
 
     .footer {
       text-align: center;
@@ -569,8 +588,11 @@
 
       <section class="section">
         <div class="section-heading">
-          <h2>مهام أعضاء الفريق</h2>
-          <span class="muted">المهام الفردية لكل عضو</span>
+          <div>
+            <h2>مهام أعضاء الفريق</h2>
+            <span class="muted">المهام الفردية لكل عضو</span>
+          </div>
+          <button id="add-task-btn" class="add-task-btn" type="button">+ إضافة مهمة</button>
         </div>
 
         <div class="panel">
@@ -594,6 +616,33 @@
         <div id="members-grid" class="member-grid"></div>
       </section>
 
+      <div id="task-modal" class="modal-overlay hidden">
+        <form id="task-form" class="task-modal">
+          <h2>إضافة مهمة فردية</h2>
+          <div class="task-form-field">
+            <label for="new-task-name">اسم المهمة</label>
+            <input id="new-task-name" type="text" maxlength="200" required placeholder="اكتب اسم المهمة">
+          </div>
+          <div class="task-form-field">
+            <label for="new-task-member">إسناد المهمة إلى</label>
+            <select id="new-task-member" required></select>
+          </div>
+          <div class="task-form-field">
+            <label for="new-task-deadline">الموعد النهائي</label>
+            <input id="new-task-deadline" type="date" required>
+          </div>
+          <div class="task-form-field">
+            <label for="new-task-url">رابط المهمة (اختياري)</label>
+            <input id="new-task-url" type="url" placeholder="https://example.com">
+          </div>
+          <div id="task-form-message" class="task-form-message"></div>
+          <div class="task-form-actions">
+            <button id="task-submit" class="task-submit" type="submit">إضافة المهمة</button>
+            <button id="task-cancel" class="task-cancel" type="button">إلغاء</button>
+          </div>
+        </form>
+      </div>
+
     </div>
   </main>
 
@@ -607,7 +656,9 @@
 const API = {
   session: "/api/auth/session",
   team: "/api/data/team",
-  logout: "/api/auth/logout"
+  logout: "/api/auth/logout",
+  createTask: "/api/tasks/create",
+  updateTask: "/api/tasks/update"
 };
 
 let currentData = null;
@@ -701,7 +752,7 @@ function showDashboard() {
   $("dashboard").classList.remove("hidden");
 }
 
-function taskHTML(task, memberName = null, shared = false) {
+function taskHTML(task, memberName = null, shared = false, ownerMemberId = null) {
   const overdue = isOverdue(task);
   const done = Boolean(task.check);
 
@@ -745,6 +796,16 @@ function taskHTML(task, memberName = null, shared = false) {
     .map(url => `<a class="task-link" href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">فتح المادة أو الرابط ↗</a>`)
     .join("<br>");
 
+  const canToggle = shared || ownerMemberId === window.currentUser?.member_id;
+  const toggleButton = canToggle
+    ? `<button type="button" class="task-toggle ${done ? "is-done" : ""}"
+         data-task-toggle data-task-id="${escapeHTML(task.id)}"
+         data-next-check="${done ? "false" : "true"}"
+         aria-label="${done ? "إعادة فتح المهمة" : "تحديد المهمة كمكتملة"}">
+         ${done ? "✓ مكتملة" : "تحديد كمكتملة"}
+       </button>`
+    : `<div class="task-status ${done ? "status-done" : "status-open"}">${done ? "✓ تم" : "قيد التنفيذ"}</div>`;
+
   return `
     <article class="task ${shared ? "shared-task" : ""}">
       <div class="task-main">
@@ -752,9 +813,7 @@ function taskHTML(task, memberName = null, shared = false) {
         <div class="task-meta">${chips.join("")}</div>
         ${links}
       </div>
-      <div class="task-status ${done ? "status-done" : "status-open"}">
-        ${done ? "✓ تم" : "قيد التنفيذ"}
-      </div>
+      ${toggleButton}
     </article>
   `;
 }
@@ -763,7 +822,8 @@ function allIndividualTasks() {
   return currentData.members.flatMap(member =>
     (member.tasks || []).map(task => ({
       task,
-      memberName: member.name
+      memberName: member.name,
+      memberId: member.id
     }))
   );
 }
@@ -801,7 +861,7 @@ function renderTaskList() {
   });
 
   $("task-list").innerHTML = filtered.length
-    ? filtered.map(item => taskHTML(item.task, item.memberName)).join("")
+    ? filtered.map(item => taskHTML(item.task, item.memberName, false, item.memberId)).join("")
     : `<div class="empty">لا توجد مهام في هذا التصنيف.</div>`;
 }
 
@@ -873,8 +933,13 @@ function render() {
   $("team-plan").textContent = `Plan: ${team.plan || "—"}`;
 
   const self = members.find(member =>
-    member.name === window.currentUser.name
-  ) || members[0];
+    member.id === window.currentUser.member_id
+  );
+
+  if (!self) {
+    showError("تعذر تحديد حسابك", "حسابك غير موجود ضمن أعضاء الفريق المرتبطين بجلسة الدخول.");
+    return;
+  }
 
   $("welcome-name").textContent = self.name || "متدرب";
   $("header-name").textContent = self.name || "";
@@ -934,6 +999,84 @@ $("task-tabs").addEventListener("click", event => {
   });
 
   renderTaskList();
+});
+
+function openTaskModal() {
+  const select = $("new-task-member");
+  const members = currentData?.members || [];
+  select.innerHTML = members.map(member =>
+    `<option value="${escapeHTML(member.id)}">${escapeHTML(member.name)}</option>`
+  ).join("");
+  $("task-form").reset();
+  select.value = window.currentUser?.member_id || "";
+  $("task-form-message").textContent = "";
+  $("task-modal").classList.remove("hidden");
+}
+
+function closeTaskModal() {
+  $("task-modal").classList.add("hidden");
+  $("task-form").reset();
+  $("task-form-message").textContent = "";
+}
+
+$("add-task-btn").addEventListener("click", openTaskModal);
+$("task-cancel").addEventListener("click", closeTaskModal);
+$("task-modal").addEventListener("click", event => {
+  if (event.target === $("task-modal")) closeTaskModal();
+});
+
+$("task-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const submit = $("task-submit");
+  const message = $("task-form-message");
+  const payload = {
+    name: $("new-task-name").value.trim(),
+    member_id: $("new-task-member").value,
+    deadline: $("new-task-deadline").value,
+    url: $("new-task-url").value.trim() || null
+  };
+  if (!payload.name || !payload.member_id || !payload.deadline) {
+    message.textContent = "من فضلك أكمل البيانات المطلوبة.";
+    return;
+  }
+  submit.disabled = true;
+  submit.textContent = "جاري الإضافة...";
+  message.textContent = "";
+  try {
+    await getJSON(API.createTask, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    closeTaskModal();
+    await loadDashboard();
+    alert("تمت إضافة المهمة بنجاح.");
+  } catch (error) {
+    message.textContent = error.message || "تعذر إضافة المهمة.";
+  } finally {
+    submit.disabled = false;
+    submit.textContent = "إضافة المهمة";
+  }
+});
+
+document.addEventListener("click", async event => {
+  const button = event.target.closest("[data-task-toggle]");
+  if (!button || button.disabled) return;
+  const taskId = button.dataset.taskId;
+  const nextCheck = button.dataset.nextCheck === "true";
+  if (!taskId) return;
+  button.disabled = true;
+  try {
+    await getJSON(API.updateTask, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ task_id: taskId, check: nextCheck })
+    });
+    await loadDashboard();
+  } catch (error) {
+    alert(error.message || "تعذر تحديث حالة المهمة.");
+    button.disabled = false;
+  }
 });
 
 $("retry-btn").addEventListener("click", loadDashboard);
