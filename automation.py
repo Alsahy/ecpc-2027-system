@@ -120,6 +120,7 @@ def load_state() -> dict:
             "version": 1,
             "initialized": False,
             "task_assignments": {},
+            "task_overdue": {},
             "sent_events": {},
             "coach_report_dates": [],
         }
@@ -134,6 +135,7 @@ def load_state() -> dict:
 
     state.setdefault("initialized", False)
     state.setdefault("task_assignments", {})
+    state.setdefault("task_overdue", {})
     state.setdefault("sent_events", {})
     state.setdefault("coach_report_dates", [])
     return state
@@ -327,12 +329,15 @@ def build_task_records(task_pages: list, members: list, teams_map: dict) -> tupl
     shared_tasks_by_team = {}
     task_records = {}
 
+    known_member_ids = {member["id"] for member in members}
     for page in task_pages:
         props = page.get("properties", {})
         member_ids = get_relation_ids(props.get("Member"))
         team_ids = get_relation_ids(props.get("Team"))
 
         if len(member_ids) == 1 and not team_ids:
+            if member_ids[0] not in known_member_ids:
+                continue
             recipient_ids = [member_ids[0]]
             scope = "individual"
         elif len(team_ids) == 1 and not member_ids:
@@ -401,6 +406,7 @@ def main():
     now = datetime.now(CAIRO_TZ)
     today_iso = now.strftime("%Y-%m-%d")
     tomorrow_iso = (now + timedelta(days=1)).strftime("%Y-%m-%d")
+    yesterday_iso = (now - timedelta(days=1)).strftime("%Y-%m-%d")
     time_str = now.strftime("%H:%M")
     last_updated = now.strftime("%Y-%m-%d %H:%M (Cairo)")
 
@@ -554,6 +560,8 @@ def main():
     events_by_member = {}
     hashes_by_member = {}
     current_assignments = {}
+    current_overdue = {}
+    overdue_transition_members = {}
 
     for task_id, record in task_records.items():
         task = record["task"]
@@ -576,21 +584,30 @@ def main():
                     add_event(events_by_member, hashes_by_member, mid,
                               "new_tasks", task, event_hash)
 
+            deadline = task["deadline"]
+            overdue_state_key = stable_hash(f"{task_id}|{mid}")
+            is_overdue = bool(not task["check"] and deadline and deadline < today_iso)
+            was_overdue = bool(state["task_overdue"].get(overdue_state_key, False))
+            current_overdue[overdue_state_key] = is_overdue
+
+            if is_overdue and not was_overdue:
+                # On the first activation, only alert tasks that became overdue
+                # yesterday; older overdue tasks are treated as baseline.
+                if state["initialized"] or deadline == yesterday_iso:
+                    event_hash = make_event_key("overdue", task_id, mid, today_iso)
+                    if event_hash not in state["sent_events"]:
+                        add_event(events_by_member, hashes_by_member, mid,
+                                  "overdue", task, event_hash)
+                        overdue_transition_members[overdue_state_key] = mid
+
             if task["check"]:
                 continue
 
-            deadline = task["deadline"]
             if deadline == tomorrow_iso:
                 event_hash = make_event_key("due_tomorrow", task_id, mid, deadline)
                 if event_hash not in state["sent_events"]:
                     add_event(events_by_member, hashes_by_member, mid,
                               "due_tomorrow", task, event_hash)
-
-            if deadline and deadline < today_iso:
-                event_hash = make_event_key("overdue", task_id, mid, deadline)
-                if event_hash not in state["sent_events"]:
-                    add_event(events_by_member, hashes_by_member, mid,
-                              "overdue", task, event_hash)
 
     # 7. Add the 9pm Codeforces event only when verification is definitive.
     for member in members:
@@ -662,6 +679,16 @@ def main():
             if mid in failed_digest_members and stable_hash(mid) not in previous
         }
         state["task_assignments"][task_hash] = sorted(current - failed_new_recipients)
+
+    next_overdue_state = {}
+    for state_key, is_overdue in current_overdue.items():
+        member_id = overdue_transition_members.get(state_key)
+        was_overdue = bool(state["task_overdue"].get(state_key, False))
+        if is_overdue and member_id in failed_digest_members and not was_overdue:
+            next_overdue_state[state_key] = False
+        else:
+            next_overdue_state[state_key] = is_overdue
+    state["task_overdue"] = next_overdue_state
     state["initialized"] = True
 
     # 9. One coach report per Cairo date.
