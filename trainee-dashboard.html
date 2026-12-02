@@ -179,9 +179,15 @@
 
     .stats {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
     }
+    .period-tabs { display:flex; gap:6px; flex-wrap:wrap; margin-top:12px; }
+    .period-tabs .tab { padding:6px 10px; font-size:12px; }
+    .team-link { display:inline-flex; align-items:center; gap:7px; background:var(--yellow); color:var(--navy); text-decoration:none; padding:10px 14px; border-radius:10px; font-weight:800; position:relative; z-index:1; }
+    .activity-status { display:inline-flex; align-items:center; gap:7px; padding:7px 11px; border-radius:9px; font-size:12px; font-weight:800; }
+    .activity-status.yes { color:var(--green); background:#e9f7ef; }
+    .activity-status.no { color:var(--red); background:#fff0f1; }
 
     .stat-card {
       background: var(--white);
@@ -532,65 +538,47 @@
       <section class="welcome">
         <div>
           <h1>أهلًا، <span id="welcome-name">متدرب</span> 👋</h1>
-          <p>تابع تقدمك ومهام فريقك من مكان واحد.</p>
+          <p>تابع تقدمك ومهامك الشخصية.</p>
         </div>
-
-        <div class="team-badge">
-          <small>فريقك الحالي</small>
-          <strong id="team-name">—</strong>
-          <div class="muted" id="team-plan" style="color:#c6ccda"></div>
-        </div>
+        <a class="team-link" href="/team-dashboard.html">متابعة الفريق ←</a>
       </section>
 
       <section class="section">
         <div class="section-heading">
-          <h2>ملخص الفريق</h2>
-          <span class="muted" id="team-member-count"></span>
+          <h2>نشاطك على Codeforces</h2>
+          <span id="activity-solved" class="activity-status no">لم يتم الحل اليوم</span>
         </div>
-
         <div class="stats">
           <div class="stat-card">
-            <div class="label">إجمالي المهام الفردية</div>
-            <div class="number" id="stat-total">0</div>
-            <div class="hint">لجميع أعضاء الفريق</div>
+            <div class="label">Solved Today?</div>
+            <div class="number" id="activity-today">—</div>
+            <div class="hint">حسب بيانات متابعة الفريق</div>
           </div>
-
           <div class="stat-card">
-            <div class="label">المهام المكتملة</div>
-            <div class="number" id="stat-done">0</div>
-            <div class="hint">مهام تم إنهاؤها</div>
+            <div class="label">Streak</div>
+            <div class="number" id="activity-streak">0</div>
+            <div class="hint">أيام متتالية</div>
           </div>
-
           <div class="stat-card">
-            <div class="label">المهام المتأخرة</div>
-            <div class="number" id="stat-overdue">0</div>
-            <div class="hint">لم يتم إنجازها بعد</div>
+            <div class="label">أيام تم فيها الحل</div>
+            <div class="number" id="activity-count">—</div>
+            <div class="hint" id="activity-period-label">آخر 7 أيام</div>
+            <div class="period-tabs" id="period-tabs">
+              <button class="tab active" data-period="7">أسبوع</button>
+              <button class="tab" data-period="30">شهر</button>
+              <button class="tab" data-period="90">3 شهور</button>
+              <button class="tab" data-period="180">6 شهور</button>
+              <button class="tab" data-period="365">سنة</button>
+            </div>
           </div>
-
-          <div class="stat-card">
-            <div class="label">مهام الفريق المشتركة</div>
-            <div class="number" id="stat-shared">0</div>
-            <div class="hint">تُحسب مرة واحدة للفريق</div>
-          </div>
-        </div>
-      </section>
-
-      <section class="section">
-        <div class="section-heading">
-          <h2>مهام الفريق المشتركة</h2>
-          <span class="muted">حالة واحدة لكل مهمة</span>
-        </div>
-
-        <div class="panel">
-          <div id="shared-tasks" class="task-list"></div>
         </div>
       </section>
 
       <section class="section">
         <div class="section-heading">
           <div>
-            <h2>مهام أعضاء الفريق</h2>
-            <span class="muted">المهام الفردية لكل عضو</span>
+            <h2>مهامي</h2>
+            <span class="muted">المهام الفردية المسندة إليك</span>
           </div>
           <button id="add-task-btn" class="add-task-btn" type="button">+ إضافة مهمة</button>
         </div>
@@ -599,6 +587,7 @@
           <div class="tabs" id="task-tabs">
             <button class="tab active" data-filter="all">كل المهام الحالية</button>
             <button class="tab" data-filter="overdue">متأخرة</button>
+            <button class="tab" data-filter="upcoming">قادمة</button>
           </div>
 
           <div id="task-list" class="task-list"></div>
@@ -617,15 +606,6 @@
           </div>
           <div id="archive-task-list" class="task-list"></div>
         </div>
-      </section>
-
-      <section class="section">
-        <div class="section-heading">
-          <h2>أعضاء الفريق</h2>
-          <span class="muted">بيانات التقدم والإنجاز</span>
-        </div>
-
-        <div id="members-grid" class="member-grid"></div>
       </section>
 
       <div id="task-modal" class="modal-overlay hidden">
@@ -668,6 +648,7 @@
 const API = {
   session: "/api/auth/session",
   team: "/api/data/team",
+  activity: "/api/data/activity",
   logout: "/api/auth/logout",
   createTask: "/api/tasks/create",
   updateTask: "/api/tasks/update"
@@ -676,6 +657,8 @@ const API = {
 let currentData = null;
 let currentFilter = "all";
 let currentArchiveFilter = "personal";
+let currentPeriod = "7";
+let currentActivity = null;
 
 const $ = (id) => document.getElementById(id);
 
@@ -841,18 +824,33 @@ function allIndividualTasks() {
   );
 }
 
-function renderStats() {
-  const tasks = allIndividualTasks();
-  const done = tasks.filter(item => item.task.check).length;
-  const overdue = tasks.filter(item => isOverdue(item.task)).length;
+function ownTasks() {
+  const selfId = window.currentUser?.member_id;
+  const self = currentData.members.find(member => member.id === selfId);
+  return (self?.tasks || []).map(task => ({
+    task,
+    memberName: self.name,
+    memberId: self.id
+  }));
+}
 
-  $("stat-total").textContent = tasks.length;
-  $("stat-done").textContent = done;
-  $("stat-overdue").textContent = overdue;
-  $("stat-shared").textContent = currentData.team_tasks.length;
+function renderActivity(self) {
+  const solved = Boolean(self.solved_today);
+  $("activity-today").textContent = solved ? "نعم" : "لا";
+  $("activity-streak").textContent = Number(self.streak || 0);
+  $("activity-solved").textContent = solved ? "تم الحل اليوم ✓" : "لم يتم الحل اليوم";
+  $("activity-solved").classList.toggle("yes", solved);
+  $("activity-solved").classList.toggle("no", !solved);
 
-  $("team-member-count").textContent =
-    `${currentData.members.length} أعضاء`;
+  const labels = {"7":"آخر 7 أيام","30":"آخر 30 يومًا","90":"آخر 3 شهور","180":"آخر 6 شهور","365":"آخر 365 يومًا"};
+  $("activity-period-label").textContent = labels[currentPeriod];
+
+  const count = currentActivity?.days_solved?.[currentPeriod];
+  $("activity-count").textContent = Number.isFinite(Number(count)) ? Number(count) : "—";
+  if (!currentActivity?.available) {
+    $("activity-count").textContent = "—";
+    $("activity-period-label").textContent = currentActivity?.message || "تعذر تحميل سجل الحلول";
+  }
 }
 
 function renderSharedTasks() {
@@ -864,13 +862,17 @@ function renderSharedTasks() {
 }
 
 function renderTaskList() {
-  const tasks = allIndividualTasks().filter(item => !item.task.check);
-  const filtered = tasks.filter(item =>
-    currentFilter === "overdue" ? isOverdue(item.task) : true
-  );
+  const tasks = ownTasks().filter(item => !item.task.check);
+  const filtered = tasks.filter(item => {
+    if (currentFilter === "overdue") return isOverdue(item.task);
+    if (currentFilter === "upcoming") {
+      return Boolean(item.task.deadline && item.task.deadline.slice(0, 10) > localToday());
+    }
+    return true;
+  });
 
   $("task-list").innerHTML = filtered.length
-    ? filtered.map(item => taskHTML(item.task, item.memberName, false, item.memberId)).join("")
+    ? filtered.map(item => taskHTML(item.task, null, false, item.memberId)).join("")
     : `<div class="empty">لا توجد مهام حالية في هذا التصنيف.</div>`;
 }
 
@@ -940,21 +942,15 @@ function renderMembers() {
 }
 
 function render() {
-  const teams = currentData.teams || [];
   const members = currentData.members || [];
 
-  if (!teams.length || !members.length) {
+  if (!members.length) {
     showError(
       "بيانات الفريق غير مكتملة",
       "لم يتم العثور على فريق أو أعضاء مرتبطين بحسابك. راجع بيانات Notion."
     );
     return;
   }
-
-  const team = teams[0];
-
-  $("team-name").textContent = team.name || "—";
-  $("team-plan").textContent = `Plan: ${team.plan || "—"}`;
 
   const self = members.find(member =>
     member.id === window.currentUser.member_id
@@ -968,11 +964,9 @@ function render() {
   $("welcome-name").textContent = self.name || "متدرب";
   $("header-name").textContent = self.name || "";
 
-  renderStats();
-  renderSharedTasks();
+  renderActivity(self);
   renderTaskList();
   renderArchive();
-  renderMembers();
 
   showDashboard();
 }
@@ -1004,6 +998,7 @@ async function loadDashboard() {
       team_tasks: data.team_tasks || []
     };
 
+    currentActivity = await getJSON(API.activity).catch(() => null);
     render();
 
   } catch (error) {
@@ -1021,6 +1016,17 @@ $("task-tabs").addEventListener("click", event => {
     tab.classList.toggle("active", tab === button);
   });
   renderTaskList();
+});
+
+$("period-tabs").addEventListener("click", event => {
+  const button = event.target.closest("[data-period]");
+  if (!button) return;
+  currentPeriod = button.dataset.period;
+  $("period-tabs").querySelectorAll(".tab").forEach(tab => {
+    tab.classList.toggle("active", tab === button);
+  });
+  const self = currentData?.members?.find(member => member.id === window.currentUser?.member_id);
+  if (self) renderActivity(self);
 });
 
 $("archive-tabs").addEventListener("click", event => {
