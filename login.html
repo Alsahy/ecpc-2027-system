@@ -27,7 +27,7 @@
       min-height: 100svh;
       display: grid;
       place-items: center;
-      padding: 28px 18px;
+      padding: 22px 18px;
       background:
         radial-gradient(ellipse at 50% 0%, #34415f 0%, transparent 48%),
         linear-gradient(145deg, var(--navy) 0%, var(--navy-deep) 100%);
@@ -43,18 +43,21 @@
       background: linear-gradient(155deg, #26334e 0%, var(--panel) 58%, #1c263c 100%);
       box-shadow: 0 24px 70px #050a1480, inset 0 1px 0 #ffffff0c;
       text-align: center;
+      transform: translateY(-10px);
     }
 
     .brand-mark {
-      width: 112px;
-      height: 112px;
+      width: 124px;
+      height: 124px;
       display: block;
-      object-fit: contain;
-      margin: 0 auto 22px;
-      padding: 7px;
-      border-radius: 18px;
-      background: #fff;
-      box-shadow: 0 8px 24px #050a1438;
+      margin: 0 auto 14px;
+      overflow: visible;
+    }
+
+    .brand-mark svg {
+      display: block;
+      width: 100%;
+      height: 100%;
     }
 
     .coach-credit {
@@ -157,8 +160,17 @@
 
     @media (max-width: 420px) {
       body { padding: 18px 14px; }
-      .card { border-radius: 19px; }
+      .card { border-radius: 19px; transform: translateY(-4px); }
+      .brand-mark { width: 108px; height: 108px; margin-bottom: 12px; }
       .sign-in-area { padding-inline: 10px; }
+    }
+
+    @media (max-height: 700px) {
+      body { padding-block: 12px; }
+      .card { padding-block: 24px; transform: none; }
+      .brand-mark { width: 88px; height: 88px; margin-bottom: 10px; }
+      .sign-in-area { margin-top: 20px; padding-block: 16px 10px; }
+      .access-note { margin-top: 14px; }
     }
 
     @media (prefers-reduced-motion: no-preference) {
@@ -175,11 +187,25 @@
 
 <body>
   <main class="card">
-    <img
-      class="brand-mark"
-      src="https://media.licdn.com/dms/image/v2/C4E1BAQERt_6w7EMUYQ/company-background_10000/company-background_10000/0/1603290244441/ecpc_egyptian_collegiate_programming_contest_cover?e=2147483647&t=i6_SNNsZOk4wln5myAL2oKA7ritF1gEuV7mKX5ZYDZA&v=beta"
-      alt="ECPC — Egyptian Collegiate Programming Contest"
-    >
+    <div class="brand-mark" role="img" aria-label="ECPC Egyptian Collegiate Programming Contest logo">
+      <svg viewBox="0 0 240 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <g stroke="none">
+          <path d="M18 112 L72 38 L111 112 Z" fill="#1673B9"/>
+          <path d="M72 112 L127 26 L181 112 Z" fill="#FFC928"/>
+          <path d="M143 112 L190 51 L224 112 Z" fill="#E43D45"/>
+          <path d="M71 112 L127 26 L127 112 Z" fill="#F2B51B" opacity=".78"/>
+          <path d="M18 112 L72 38 L72 112 Z" fill="#0E5F9D" opacity=".8"/>
+          <path d="M143 112 L190 51 L190 112 Z" fill="#C92E3B" opacity=".8"/>
+          <path d="M119 17 C119 7 126 2 135 2 C145 2 151 10 151 19 C151 26 147 30 143 34 L143 43 L127 43 L127 34 C122 30 119 25 119 17Z" fill="#FFC928" stroke="#E5A900" stroke-width="2"/>
+          <path d="M127 48 H143 M130 53 H140" stroke="#E5A900" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="193" cy="34" r="8" fill="#E43D45"/>
+          <path d="M193 43 L193 76 M193 52 L178 65 M193 52 L207 65 M193 76 L181 95 M193 76 L205 95" fill="none" stroke="#E43D45" stroke-width="7" stroke-linecap="round"/>
+        </g>
+        <text x="120" y="158" text-anchor="middle" font-family="Arial,sans-serif" font-size="43" font-weight="900" letter-spacing="2" fill="#1673B9">E<tspan fill="#FFC928">C</tspan><tspan fill="#E43D45">P</tspan><tspan fill="#1673B9">C</tspan></text>
+        <text x="120" y="180" text-anchor="middle" font-family="Arial,sans-serif" font-size="10.5" font-weight="700" letter-spacing="1.05" fill="#E8EDF5">EGYPTIAN COLLEGIATE</text>
+        <text x="120" y="195" text-anchor="middle" font-family="Arial,sans-serif" font-size="10.5" font-weight="700" letter-spacing="1.05" fill="#E8EDF5">PROGRAMMING CONTEST</text>
+      </svg>
+    </div>
     <p class="eyebrow">ECPC 2027 · TRAINING PORTAL</p>
     <h1>Welcome back</h1>
     <p class="subtitle">Sign in to access your personal training dashboard and team workspace.</p>
