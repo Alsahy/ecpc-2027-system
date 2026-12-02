@@ -104,14 +104,20 @@
 
       if (!data.authenticated) return false;
 
-      googleButton.classList.add("hidden");
-      logoutButton.classList.remove("hidden");
+      const user = data.user || {};
+      const destinations = {
+        trainee: "/trainee-dashboard.html",
+        coach: "/coach-x7k9m2.html"
+      };
+      const destination = destinations[user.role];
 
-      const user = data.user;
-      showStatus(
-        `Signed in as ${user.email} (${user.role}).`
-      );
+      if (!destination) {
+        showStatus("Your account role is not recognized. Please contact the administrator.");
+        return true;
+      }
 
+      showStatus("Signed in successfully. Opening your dashboard...");
+      window.location.replace(destination);
       return true;
     }
 
