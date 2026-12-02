@@ -1028,7 +1028,7 @@ html[data-theme="light"] .text-muted,html[data-theme="light"] .muted{color:#6875
         $("excuse-member-filter").addEventListener("change", () => loadExcuses().catch(showExcusesError));
         renderSummary(getCairoTodayISO());
         renderGallery();
-        await loadExcuses();
+        await loadExcuses().catch(showExcusesError);
       } catch (error) {
         $("gallery").innerHTML = `<div class="state-box">${escapeHTML(error.message || "تعذر تحميل بيانات لوحة الكوتش.")}</div>`;
       }
