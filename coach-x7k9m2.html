@@ -483,6 +483,49 @@
       color: var(--text-muted);
     }
 
+    .excuses-panel {
+      background: var(--card-navy);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 14px;
+      margin: 14px 0;
+    }
+
+    .excuses-form {
+      display: grid;
+      grid-template-columns: minmax(160px, 1fr) minmax(150px, 0.8fr) minmax(180px, 1.5fr) auto;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .excuses-form input, .excuses-form select {
+      min-width: 0;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      background: var(--card-navy);
+      color: var(--text-main);
+      padding: 9px;
+    }
+
+    .excuses-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .excuse-chip {
+      border: 1px solid var(--card-border);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 0.8rem;
+      color: var(--text-main);
+    }
+
+    @media (max-width: 760px) {
+      .excuses-form { grid-template-columns: 1fr; }
+    }
+
     @media (max-width: 1024px) {
       .members-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -531,6 +574,17 @@
       </div>
     </div>
 
+    <section class="excuses-panel">
+      <strong>الأعذار اليومية</strong>
+      <div class="excuses-form">
+        <select id="excuse-member" aria-label="المتدرب"></select>
+        <input id="excuse-date" type="date" aria-label="تاريخ العذر" />
+        <input id="excuse-reason" type="text" maxlength="500" placeholder="سبب العذر..." aria-label="سبب العذر" />
+        <button type="button" class="filter-btn" id="add-excuse-btn">إضافة عذر</button>
+      </div>
+      <div id="excuses-list" class="excuses-list"><span class="empty-tasks">جاري تحميل الأعذار...</span></div>
+    </section>
+
     <main id="gallery" class="teams-gallery">
       <div class="state-box">جاري تحميل بيانات الفرق...</div>
     </main>
@@ -542,7 +596,8 @@
       session: "/api/auth/session",
       team: "/api/data/team",
       update: "/api/tasks/update",
-      logout: "/api/auth/logout"
+      logout: "/api/auth/logout",
+      excuses: "/api/data/excuses"
     };
     const SITE_BASE_URL = "https://ecpc-2027-system.vercel.app";
     let allMembers = [];
@@ -813,6 +868,49 @@
       $("gallery").innerHTML = (teamsHTML || '<div class="state-box">لا توجد نتائج مطابقة للبحث أو الفلتر الحالي.</div>') + sharedHTML;
     }
 
+    function renderExcuses(excuses) {
+      const names = new Map(allMembers.map((member) => [String(member.id), member.name]));
+      const list = $("excuses-list");
+      if (!excuses.length) {
+        list.innerHTML = '<span class="empty-tasks">لا توجد أعذار مسجلة في التاريخ المحدد.</span>';
+        return;
+      }
+      list.innerHTML = excuses.map((item) =>
+        `<span class="excuse-chip">${escapeHTML(names.get(String(item.member_id)) || "عضو غير معروف")}: ${escapeHTML(item.reason)}</span>`
+      ).join("");
+    }
+
+    async function loadExcuses() {
+      const selectedDate = $("excuse-date").value || getCairoTodayISO();
+      const data = await apiRequest(`${API.excuses}?date=${encodeURIComponent(selectedDate)}`);
+      renderExcuses(data.excuses || []);
+    }
+
+    async function addExcuse() {
+      const button = $("add-excuse-btn");
+      const memberId = $("excuse-member").value;
+      const dateValue = $("excuse-date").value;
+      const reason = $("excuse-reason").value.trim();
+      if (!memberId || !dateValue || !reason) {
+        alert("اختار المتدرب والتاريخ واكتب سبب العذر.");
+        return;
+      }
+      button.disabled = true;
+      try {
+        await apiRequest(API.excuses, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ member_id: memberId, date: dateValue, reason })
+        });
+        $("excuse-reason").value = "";
+        await loadExcuses();
+      } catch (error) {
+        alert(error.message || "تعذر تسجيل العذر.");
+      } finally {
+        button.disabled = false;
+      }
+    }
+
     async function initCoachDashboard() {
       try {
         const session = await apiRequest(API.session);
@@ -839,8 +937,19 @@
           ...task,
           url: taskUrl(task)
         }));
+        $("excuse-date").value = getCairoTodayISO();
+        $("excuse-member").innerHTML = allMembers
+          .slice()
+          .sort((a, b) => String(a.name).localeCompare(String(b.name), "ar"))
+          .map((member) => `<option value="${escapeHTML(member.id)}">${escapeHTML(member.name)} — ${escapeHTML(member.team_name || "بدون فريق")}</option>`)
+          .join("");
+        $("add-excuse-btn").addEventListener("click", addExcuse);
+        $("excuse-date").addEventListener("change", () => loadExcuses().catch((error) => {
+          $("excuses-list").textContent = error.message || "تعذر تحميل الأعذار.";
+        }));
         renderSummary(getCairoTodayISO());
         renderGallery();
+        await loadExcuses();
       } catch (error) {
         $("gallery").innerHTML = `<div class="state-box">${escapeHTML(error.message || "تعذر تحميل بيانات لوحة الكوتش.")}</div>`;
       }
