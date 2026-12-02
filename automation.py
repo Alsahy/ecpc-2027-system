@@ -168,15 +168,34 @@ def main():
         plan_name = get_text(props.get("Plan")) or "غير محدد"
         teams_map[page["id"]] = {"name": team_name, "plan": plan_name}
 
-    # 2. جلب أعذار اليوم مع السبب
-    excuses_map = {}
+    # 2. جلب أعذار اليوم وربطها بالعضو من خلال Relation.
+    # يدعم كذلك السجلات القديمة التي كانت تستخدم Name / Reason.
+    excuses_by_member = {}
+    excuses_by_identity = {}
+
     for page in notion_query_all(EXCUSES_DB_ID):
         props = page.get("properties", {})
-        if get_date(props.get("Date")) == today_iso:
-            name_or_handle = get_text(props.get("Name")).lower()
-            reason = get_text(props.get("Reason")) or "عذر مسجل"
-            if name_or_handle:
-                excuses_map[name_or_handle] = reason
+        if get_date(props.get("Date")) != today_iso:
+            continue
+
+        reason = (
+            get_text(props.get("Excuse Reason"))
+            or get_text(props.get("Reason"))
+            or get_text(props.get("Name"))
+            or "عذر مسجل"
+        )
+
+        member_ids = get_relation_ids(props.get("Member"))
+        for member_id in member_ids:
+            excuses_by_member[member_id] = reason
+
+        # Compatibility with legacy rows that have no Member relation.
+        name_or_handle = (
+            get_text(props.get("Name"))
+            or get_text(props.get("Handle"))
+        ).lower()
+        if name_or_handle:
+            excuses_by_identity[name_or_handle] = reason
 
     # 3. جلب المهام وتجميعها حسب Member ID
     tasks_by_member = {}
@@ -256,7 +275,11 @@ def main():
         output_members.append(member_record)
 
         # تصنيف المتدرب في التقرير اليومي
-        excuse_reason = excuses_map.get(handle.lower()) or excuses_map.get(name.lower())
+        excuse_reason = (
+            excuses_by_member.get(mid)
+            or excuses_by_identity.get(handle.lower())
+            or excuses_by_identity.get(name.lower())
+        )
         if solved_today:
             solved_lines.append(f"✅ {name} ({team_name} | 🔥 {streak})")
         elif excuse_reason:
