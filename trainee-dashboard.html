@@ -815,7 +815,7 @@ function taskHTML(task, memberName = null, shared = false, ownerMemberId = null)
          data-task-toggle data-task-id="${escapeHTML(task.id)}"
          data-next-check="${done ? "false" : "true"}"
          aria-label="${done ? "إعادة فتح المهمة" : "تحديد المهمة كمكتملة"}">
-         ${done ? "✓ مكتملة" : "تحديد كمكتملة"}
+         ${done ? "↶ استعادة" : "تحديد كمكتملة"}
        </button>`
     : `<div class="task-status ${done ? "status-done" : "status-open"}">${done ? "✓ تم" : "قيد التنفيذ"}</div>`;
 
