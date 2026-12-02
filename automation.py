@@ -604,6 +604,7 @@ def main():
     # 8. One combined Telegram digest per trainee; excuses suppress the entire digest.
     digests_sent = 0
     processed_event_hashes = {}
+    failed_digest_members = set()
     for member in members:
         mid = member["id"]
         events = events_by_member.get(mid)
@@ -642,10 +643,23 @@ def main():
                     "status": "sent",
                 }
         else:
+            failed_digest_members.add(mid)
             print(f"Digest delivery failed for member_hash={stable_hash(mid)}.")
 
     state["sent_events"].update(processed_event_hashes)
-    state["task_assignments"] = current_assignments
+
+    # Keep newly-added recipients out of the snapshot when their digest failed,
+    # so the next scheduled run can rediscover and retry their new-assignment event.
+    for task_id, record in task_records.items():
+        task_hash = stable_hash(task_id)
+        previous = set(state["task_assignments"].get(task_hash, []))
+        current = set(current_assignments.get(task_hash, []))
+        failed_new_recipients = {
+            stable_hash(mid)
+            for mid in record["recipients"]
+            if mid in failed_digest_members and stable_hash(mid) not in previous
+        }
+        state["task_assignments"][task_hash] = sorted(current - failed_new_recipients)
     state["initialized"] = True
 
     # 9. One coach report per Cairo date.
