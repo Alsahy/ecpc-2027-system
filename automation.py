@@ -318,17 +318,15 @@ def get_task_title(properties: dict) -> str:
     return get_text(properties.get("Name")) or "مهمة بدون اسم"
 
 
-def build_task_records(task_pages: list, members: list, teams_map: dict) -> tuple[dict, dict]:
+def build_task_records(task_pages: list, members: list, teams_map: dict) -> dict:
     members_by_team = {}
     for member in members:
         for team_id in member["team_ids"]:
             members_by_team.setdefault(team_id, []).append(member["id"])
 
-    tasks_by_member = {}
-    shared_tasks_by_team = {}
     task_records = {}
-
     known_member_ids = {member["id"] for member in members}
+
     for page in task_pages:
         props = page.get("properties", {})
         member_ids = get_relation_ids(props.get("Member"))
@@ -360,21 +358,7 @@ def build_task_records(task_pages: list, members: list, teams_map: dict) -> tupl
         }
         task_records[task["id"]] = {"task": task, "recipients": recipient_ids}
 
-        if scope == "individual":
-            member_id = recipient_ids[0]
-            if not task["check"] and task["deadline"]:
-                tasks_by_member.setdefault(member_id, []).append(task)
-            elif task["check"]:
-                # Keep the existing data.json contract: individual tasks only.
-                tasks_by_member.setdefault(member_id, [])
-
-        if scope == "shared":
-            shared_tasks_by_team.setdefault(team_ids[0], []).append(task)
-
-    return task_records, {
-        "tasks_by_member": tasks_by_member,
-        "shared_tasks_by_team": shared_tasks_by_team,
-    }
+    return task_records
 
 
 def make_event_key(event_type: str, task_id: str, recipient_id: str, version: str = "") -> str:
@@ -407,7 +391,6 @@ def main():
     tomorrow_iso = (now + timedelta(days=1)).strftime("%Y-%m-%d")
     yesterday_iso = (now - timedelta(days=1)).strftime("%Y-%m-%d")
     time_str = now.strftime("%H:%M")
-    last_updated = now.strftime("%Y-%m-%d %H:%M (Cairo)")
 
     # Two UTC cron entries cover Cairo winter/summer time. Scheduled messages
     # are sent only during the 21:00 Cairo hour; manual dispatch is explicit.
@@ -470,12 +453,9 @@ def main():
             "team": team_info.get("name") or "بدون فريق",
             "plan": get_text(props.get("Plan")) or team_info.get("plan") or "غير محدد",
         })
-    member_map = {member["id"]: member for member in members}
-
     # 4. All task scopes, including shared team tasks and tasks without deadlines.
     task_pages = notion_query_all(TASKS_DB_ID)
-    task_records, task_groups = build_task_records(task_pages, members, teams_map)
-    tasks_by_member = task_groups["tasks_by_member"]
+    task_records = build_task_records(task_pages, members, teams_map)
 
     # 5. Daily Codeforces status and public dashboard data.
     solved_lines, excused_lines, unsolved_lines, unknown_lines = [], [], [], []
