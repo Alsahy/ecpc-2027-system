@@ -1,4 +1,4 @@
-
+import logging
 import os
 import json
 from http.server import BaseHTTPRequestHandler
@@ -10,7 +10,7 @@ from api._lib.auth import get_current_user
 
 NOTION_VERSION = "2022-06-28"
 NOTION_API = "https://api.notion.com/v1"
-
+logger = logging.getLogger(__name__)
 
 def notion_headers():
     return {
@@ -311,7 +311,9 @@ class handler(BaseHTTPRequestHandler):
             )
 
         except Exception:
+            logger.exception("TEAM_DATA_API_ERROR")
             return json_response(
-                self, 500,
+                self,
+                500,
                 {"error": "Team data service unavailable"}
             )
