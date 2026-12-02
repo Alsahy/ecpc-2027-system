@@ -80,27 +80,39 @@ def relation_ids(properties, name):
     ]
 
 
+
 def rollup_values(properties, name):
     prop = properties.get(name, {})
     rollup = prop.get("rollup", {})
 
-    if rollup.get("type") != "array":
-        value = rollup.get(rollup.get("type"), {})
+    rollup_type = rollup.get("type")
+
+    if rollup_type != "array":
+        value = rollup.get(rollup_type)
+
         if isinstance(value, dict):
             return [
                 value.get("url")
                 or value.get("name")
                 or value.get("plain_text")
-            ]
+            ] if any(value.get(k) for k in ("url", "name", "plain_text")) else []
+
+        if isinstance(value, str) and value:
+            return [value]
+
         return []
 
     values = []
 
     for item in rollup.get("array", []):
         item_type = item.get("type")
-        value = item.get(item_type, {})
+        value = item.get(item_type)
 
-        if isinstance(value, dict):
+        if isinstance(value, str):
+            if value:
+                values.append(value)
+
+        elif isinstance(value, dict):
             result = (
                 value.get("url")
                 or value.get("name")
@@ -109,7 +121,21 @@ def rollup_values(properties, name):
             if result:
                 values.append(result)
 
+        elif isinstance(value, list):
+            for entry in value:
+                if not isinstance(entry, dict):
+                    continue
+
+                result = (
+                    entry.get("plain_text")
+                    or entry.get("name")
+                    or entry.get("url")
+                )
+                if result:
+                    values.append(result)
+
     return values
+
 
 
 def member_record(page, include_private=False):
