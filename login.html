@@ -1,0 +1,220 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1A2238">
+  <title>ECPC 2027 | Sign In</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: #1A2238;
+      color: #fff;
+      font-family: Arial, sans-serif;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 420px;
+      padding: 36px 28px;
+      border: 1px solid #34405c;
+      border-radius: 18px;
+      background: #222d46;
+      text-align: center;
+    }
+
+    h1 { margin: 0 0 10px; }
+
+    p {
+      color: #c5ccda;
+      line-height: 1.6;
+    }
+
+    #google-button {
+      display: flex;
+      justify-content: center;
+      margin: 28px 0 18px;
+    }
+
+    #status {
+      min-height: 48px;
+      margin-top: 18px;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+
+    button {
+      padding: 11px 22px;
+      border: 0;
+      border-radius: 8px;
+      background: #FFC300;
+      color: #1A2238;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .hidden { display: none; }
+  </style>
+
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+
+<body>
+  <main class="card">
+    <h1>ECPC 2027</h1>
+    <p>Sign in using your registered Google account.</p>
+
+    <div id="google-button"></div>
+
+    <div id="status" role="status" aria-live="polite">
+      Loading sign-in...
+    </div>
+
+    <button id="logout-button" class="hidden" type="button">
+      Sign Out
+    </button>
+  </main>
+
+  <script>
+    const statusBox = document.getElementById("status");
+    const googleButton = document.getElementById("google-button");
+    const logoutButton = document.getElementById("logout-button");
+
+    function showStatus(message) {
+      statusBox.textContent = message;
+    }
+
+    async function checkSession() {
+      const response = await fetch("/api/auth/session", {
+        credentials: "same-origin",
+        cache: "no-store"
+      });
+
+      if (!response.ok) return false;
+
+      const data = await response.json();
+
+      if (!data.authenticated) return false;
+
+      googleButton.classList.add("hidden");
+      logoutButton.classList.remove("hidden");
+
+      const user = data.user;
+      showStatus(
+        `Signed in as ${user.email} (${user.role}).`
+      );
+
+      return true;
+    }
+
+    async function handleGoogleCredential(response) {
+      showStatus("Verifying your Google account...");
+
+      try {
+        const result = await fetch("/api/auth/google", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            credential: response.credential
+          })
+        });
+
+        const data = await result.json();
+
+        if (!result.ok || !data.ok) {
+          showStatus(
+            data.error === "Access not authorized"
+              ? "This Google account is not registered in ECPC."
+              : "Sign-in failed. Please try again."
+          );
+          return;
+        }
+
+        await checkSession();
+      } catch {
+        showStatus("Unable to connect. Please try again.");
+      }
+    }
+
+    async function initializeLogin() {
+      try {
+        const response = await fetch("/api/auth/config", {
+          cache: "no-store"
+        });
+
+        if (!response.ok) {
+          throw new Error("Configuration unavailable");
+        }
+
+        const config = await response.json();
+
+        if (!config.client_id) {
+          throw new Error("Missing Google Client ID");
+        }
+
+        if (await checkSession()) return;
+
+        if (!window.google?.accounts?.id) {
+          throw new Error("Google Sign-In did not load");
+        }
+
+        google.accounts.id.initialize({
+          client_id: config.client_id,
+          callback: handleGoogleCredential
+        });
+
+        google.accounts.id.renderButton(
+          googleButton,
+          {
+            theme: "outline",
+            size: "large",
+            shape: "rectangular",
+            text: "signin_with",
+            width: 280
+          }
+        );
+
+        showStatus("Choose your Google account to continue.");
+
+      } catch {
+        showStatus("Sign-in is temporarily unavailable.");
+      }
+    }
+
+    logoutButton.addEventListener("click", async () => {
+      logoutButton.disabled = true;
+      showStatus("Signing out...");
+
+      try {
+        const response = await fetch("/api/auth/logout", {
+          method: "POST",
+          credentials: "same-origin"
+        });
+
+        if (!response.ok) {
+          throw new Error("Logout failed");
+        }
+
+        window.location.reload();
+
+      } catch {
+        showStatus("Sign-out failed. Please try again.");
+        logoutButton.disabled = false;
+      }
+    });
+
+    window.addEventListener("load", initializeLogin);
+  </script>
+</body>
+</html>
