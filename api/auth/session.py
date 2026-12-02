@@ -1,4 +1,3 @@
-
 import json
 from http.server import BaseHTTPRequestHandler
 
@@ -27,15 +26,23 @@ class handler(BaseHTTPRequestHandler):
                     self, 401, {"authenticated": False}
                 )
 
+            public_user = {
+                "role": user["role"],
+                "email": user["email"],
+                "name": user.get("name")
+            }
+
+            # The member ID is needed by the trainee UI
+            # to identify the current user's own tasks.
+            if user["role"] == "trainee":
+                public_user["member_id"] = user["member_id"]
+                public_user["team_id"] = user["team_id"]
+
             return respond(
                 self, 200,
                 {
                     "authenticated": True,
-                    "user": {
-                        "role": user["role"],
-                        "email": user["email"],
-                        "name": user.get("name")
-                    }
+                    "user": public_user
                 }
             )
 
