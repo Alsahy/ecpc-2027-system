@@ -37,6 +37,7 @@ class handler(BaseHTTPRequestHandler):
             if user["role"] == "trainee":
                 public_user["member_id"] = user["member_id"]
                 public_user["team_id"] = user["team_id"]
+                public_user["handle"] = user.get("handle", "")
 
             return respond(
                 self, 200,
