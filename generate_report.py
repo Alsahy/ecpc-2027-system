@@ -173,6 +173,28 @@ def parse_star_rating(rating_str: str) -> int:
     return rating_str.count("⭐")
 
 
+def validate_report_inputs(start_str: str, end_str: str, team_name: str) -> None:
+    """Validate untrusted workflow/CLI inputs before making external requests."""
+    date_pattern = re.compile(r"^\\d{4}-\\d{2}-\\d{2}$")
+
+    for label, value in (("البداية", start_str), ("النهاية", end_str)):
+        if not date_pattern.fullmatch(value):
+            raise ValueError(f"تاريخ {label} يجب أن يكون بالصيغة YYYY-MM-DD.")
+        try:
+            datetime.strptime(value, "%Y-%m-%d")
+        except ValueError as exc:
+            raise ValueError(f"تاريخ {label} غير صالح.") from exc
+
+    start_dt, end_dt = parse_date_bounds(start_str, end_str)
+    if start_dt > end_dt:
+        raise ValueError("تاريخ البداية يجب أن يكون قبل أو مساوياً لتاريخ النهاية.")
+
+    if len(team_name) > 100:
+        raise ValueError("اسم الفريق يجب ألا يتجاوز 100 حرف.")
+    if any(ord(char) < 32 or ord(char) == 127 for char in team_name):
+        raise ValueError("اسم الفريق يحتوي على محارف تحكم غير مسموح بها.")
+
+
 def parse_date_bounds(start_str: str, end_str: str) -> tuple[datetime, datetime]:
     start_dt = datetime.strptime(start_str, "%Y-%m-%d").replace(
         hour=0, minute=0, second=0, tzinfo=CAIRO_TZ
@@ -994,6 +1016,11 @@ def main() -> None:
     parser.add_argument("--end", type=str, required=True, help="تاريخ النهاية YYYY-MM-DD")
     parser.add_argument("--send-telegram", action="store_true", help="إرسال التقارير إلى تيليجرام الكوتش")
     args = parser.parse_args()
+
+    try:
+        validate_report_inputs(args.start, args.end, args.team)
+    except ValueError as exc:
+        parser.error(str(exc))
 
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
     db_ids = load_db_ids(DB_IDS_PATH)
