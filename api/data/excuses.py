@@ -91,45 +91,25 @@ def notion_query(database_id, payload):
 def read_json_body(handler):
     if "application/json" not in handler.headers.get("Content-Type", "").lower():
         raise ValueError("Content-Type must be application/json")
-
     try:
         length = int(handler.headers.get("Content-Length", "0"))
     except (TypeError, ValueError):
         raise ValueError("Invalid Content-Length")
-
     if length < 1 or length > MAX_BODY_SIZE:
         raise ValueError("Invalid request size")
-
     try:
         body = json.loads(handler.rfile.read(length).decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError):
         raise ValueError("Invalid JSON body")
-
-    if not isinstance(body, dict) or set(body) != {"member_id", "date", "reason"}:
-        raise ValueError("Request must contain member_id, date, and reason only")
-    return body
-
-
-def validate_input(body):
-    try:
-        member_id = str(uuid.UUID(str(body["member_id"]).strip()))
-    except (ValueError, TypeError, AttributeError):
-        raise ValueError("Invalid member")
-
-    try:
-        excuse_date = date.fromisoformat(str(body["date"]).strip()).isoformat()
-    except (ValueError, TypeError):
-        raise ValueError("Date must use YYYY-MM-DD format")
-
+    if not isinstance(body, dict) or set(body) != {"reason"}:
+        raise ValueError("Request must contain reason only")
     reason = body["reason"]
     if not isinstance(reason, str):
         raise ValueError("Excuse reason is required")
     reason = reason.strip()
     if not reason or len(reason) > 500:
         raise ValueError("Excuse reason must be between 1 and 500 characters")
-
-    return member_id, excuse_date, reason
-
+    return reason
 
 def ensure_member_exists(member_id):
     response = requests.get(
@@ -170,31 +150,41 @@ class handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         try:
-            if not self._require_coach():
-                return
+            user = get_current_user(self)
+            if not user:
+                return send_json(self, 401, {"ok": False, "error": "Authentication required"})
+            if user.get("role") != "coach":
+                return send_json(self, 403, {"ok": False, "error": "Coach access required"})
 
-            title_name = database_schema()
             query = parse_qs(urlparse(self.path).query)
-            requested_date = query.get("date", [None])[0]
-            if requested_date:
+            try:
+                days = int(query.get("days", ["7"])[0])
+            except (TypeError, ValueError):
+                return send_json(self, 400, {"ok": False, "error": "Invalid days filter"})
+            if days not in (7, 14, 30, 90):
+                return send_json(self, 400, {"ok": False, "error": "Days must be 7, 14, 30, or 90"})
+
+            member_id = query.get("member_id", [None])[0]
+            if member_id:
                 try:
-                    target_date = date.fromisoformat(requested_date).isoformat()
-                except ValueError:
-                    return send_json(self, 400, {"ok": False, "error": "Invalid date"})
-            else:
-                target_date = datetime.now(CAIRO_TZ).date().isoformat()
+                    member_id = str(uuid.UUID(member_id))
+                except (ValueError, TypeError, AttributeError):
+                    return send_json(self, 400, {"ok": False, "error": "Invalid member filter"})
+
+            end_date = datetime.now(CAIRO_TZ).date()
+            start_date = date.fromordinal(end_date.toordinal() - days + 1)
+            title_name = database_schema()
+            filters = [
+                {"property": "Date", "date": {"on_or_after": start_date.isoformat()}},
+                {"property": "Date", "date": {"on_or_before": end_date.isoformat()}},
+            ]
+            if member_id:
+                filters.append({"property": "Member", "relation": {"contains": member_id}})
 
             pages = notion_query(
                 os.environ["EXCUSES_DB_ID"],
-                {
-                    "filter": {
-                        "property": "Date",
-                        "date": {"equals": target_date},
-                    },
-                    "page_size": 100,
-                },
+                {"filter": {"and": filters}, "page_size": 100},
             )
-
             excuses = []
             for page in pages:
                 props = page.get("properties", {})
@@ -207,13 +197,15 @@ class handler(BaseHTTPRequestHandler):
                     "reason": get_title_value(props.get(title_name, {})) or "عذر مسجل",
                     "date": (props.get("Date", {}).get("date") or {}).get("start"),
                 })
-
+            excuses.sort(key=lambda item: (item.get("date") or "", item.get("member_id") or ""), reverse=True)
             send_json(self, 200, {
                 "ok": True,
-                "date": target_date,
+                "from": start_date.isoformat(),
+                "to": end_date.isoformat(),
+                "days": days,
+                "member_id": member_id,
                 "excuses": excuses,
             })
-
         except requests.RequestException:
             logger.exception("EXCUSES_QUERY_FAILED")
             send_json(self, 502, {"ok": False, "error": "Excuses service unavailable"})
@@ -225,15 +217,26 @@ class handler(BaseHTTPRequestHandler):
         try:
             if self.headers.get("Origin") != ALLOWED_ORIGIN:
                 return send_json(self, 403, {"ok": False, "error": "Origin not allowed"})
-            if not self._require_coach():
-                return
+            user = get_current_user(self)
+            if not user:
+                return send_json(self, 401, {"ok": False, "error": "Authentication required"})
+            if user.get("role") != "trainee" or not user.get("member_id"):
+                return send_json(self, 403, {"ok": False, "error": "Trainee access required"})
 
-            body = read_json_body(self)
-            member_id, excuse_date, reason = validate_input(body)
+            reason = read_json_body(self)
+            member_id = str(uuid.UUID(user["member_id"]))
+            excuse_date = datetime.now(CAIRO_TZ).date().isoformat()
             title_name = database_schema()
 
-            if not ensure_member_exists(member_id):
-                return send_json(self, 400, {"ok": False, "error": "Invalid member"})
+            existing = notion_query(
+                os.environ["EXCUSES_DB_ID"],
+                {"filter": {"and": [
+                    {"property": "Date", "date": {"equals": excuse_date}},
+                    {"property": "Member", "relation": {"contains": member_id}},
+                ]}, "page_size": 1},
+            )
+            if existing:
+                return send_json(self, 409, {"ok": False, "error": "تم تسجيل عذر لهذا اليوم بالفعل."})
 
             response = requests.post(
                 f"{NOTION_API}/pages",
@@ -241,9 +244,7 @@ class handler(BaseHTTPRequestHandler):
                 json={
                     "parent": {"database_id": os.environ["EXCUSES_DB_ID"]},
                     "properties": {
-                        title_name: {
-                            "title": [{"text": {"content": reason}}]
-                        },
+                        title_name: {"title": [{"text": {"content": reason}}]},
                         "Date": {"date": {"start": excuse_date}},
                         "Member": {"relation": [{"id": member_id}]},
                     },
@@ -253,13 +254,8 @@ class handler(BaseHTTPRequestHandler):
             if not response.ok:
                 logger.error("NOTION_EXCUSE_CREATE_FAILED status=%s", response.status_code)
                 response.raise_for_status()
-
             page = response.json()
-            send_json(self, 201, {
-                "ok": True,
-                "excuse_id": page.get("id"),
-            })
-
+            send_json(self, 201, {"ok": True, "excuse_id": page.get("id"), "date": excuse_date})
         except ValueError as error:
             send_json(self, 400, {"ok": False, "error": str(error)})
         except requests.RequestException:
