@@ -42,7 +42,14 @@ def query_database(database_id, filters=None):
             json=payload,
             timeout=20
         )
-        response.raise_for_status()
+        if not response.ok:
+            logger.error(
+                "NOTION_QUERY_FAILED status=%s response=%s",
+                response.status_code,
+                response.text[:1000]
+            )
+        
+            response.raise_for_status()
 
         data = response.json()
         results.extend(data.get("results", []))
