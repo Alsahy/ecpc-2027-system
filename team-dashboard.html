@@ -32,9 +32,34 @@
     .team-link a{color:var(--blue);text-decoration:none}
     @media(max-width:700px){.links-form,.link-groups{grid-template-columns:1fr}}
     @media(max-width:700px){.grid{grid-template-columns:1fr}main{width:94%;margin-top:17px}.hero{padding:19px}.actions a,.actions button{padding:7px 9px;font-size:12px}}
+  
+    .theme-toggle{position:fixed;top:14px;right:16px;z-index:9999;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:42px;min-height:42px;padding:8px 12px;border:1px solid #ffffff45;border-radius:12px;background:#1a2238;color:#fff;font:700 13px/1.2 inherit;cursor:pointer;box-shadow:0 4px 16px #0002;transition:background .2s,border-color .2s}
+    .theme-toggle:hover{transform:translateY(-1px)}
+    html[data-theme="light"] .theme-toggle{background:#fff;color:#1a2238;border-color:#cbd5e1}
+    @media(max-width:520px){.theme-toggle{top:9px;right:9px;min-width:38px;min-height:38px;padding:7px 9px;font-size:12px}}
+
+html[data-theme="dark"] body{background:#0b1220;color:#e5eaf2}
+html[data-theme="dark"] .card,html[data-theme="dark"] .panel,html[data-theme="dark"] .message,html[data-theme="dark"] .link-group,html[data-theme="dark"] .member-card,html[data-theme="dark"] .task-card{background:#111c2e;border-color:#29384f;color:#e5eaf2}
+html[data-theme="dark"] .heading h2,html[data-theme="dark"] .name,html[data-theme="dark"] .link-group h3,html[data-theme="dark"] h2,html[data-theme="dark"] h3{color:#e5eaf2}
+html[data-theme="dark"] .muted,html[data-theme="dark"] p,html[data-theme="dark"] .handle{color:#a8b3c7}
+html[data-theme="dark"] .links-form input,html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#0b1526!important;border-color:#334155!important;color:#e5eaf2!important}
+html[data-theme="dark"] .shared-toggle{background:#1b2940;border-color:#334155;color:#e5eaf2}
+html[data-theme="dark"] .chip{background:#26354d;color:#d5deeb}
+html[data-theme="dark"] .task{border-color:#29384f}
+
   </style>
+
+  <script>
+    (() => {
+      let saved = null;
+      try { saved = localStorage.getItem("ecpc-theme"); } catch (_) {}
+      const theme = saved === "light" || saved === "dark" ? saved : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
 </head>
 <body>
+  <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch color theme" title="Switch color theme">◐ <span>Theme</span></button>
 <header class="topbar">
   <div class="brand"><div class="brand-mark">E</div><span>ECPC 2027 · متابعة الفريق</span></div>
   <div class="actions"><a href="/trainee-dashboard.html">لوحة مهامي</a><button id="logout-btn" type="button">تسجيل الخروج</button></div>
@@ -172,5 +197,24 @@ $("logout-btn").addEventListener("click",async()=>{
 });
 load();
 </script>
+
+  <script>
+    (() => {
+      const button = document.getElementById("theme-toggle");
+      if (!button) return;
+      const apply = (theme) => {
+        document.documentElement.dataset.theme = theme;
+        button.innerHTML = theme === "dark" ? "☀️ <span>Light</span>" : "🌙 <span>Dark</span>";
+        button.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
+        button.title = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
+      };
+      apply(document.documentElement.dataset.theme || "light");
+      button.addEventListener("click", () => {
+        const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        try { localStorage.setItem("ecpc-theme", next); } catch (_) {}
+        apply(next);
+      });
+    })();
+  </script>
 </body>
 </html>
