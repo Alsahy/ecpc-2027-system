@@ -148,7 +148,8 @@ async function load(){
     const data=await request("/api/data/team");
     if(!data.ok||data.role!=="trainee")throw new Error("لا تتوفر صلاحية عرض بيانات الفريق.");
     render(data);
-    await loadTeamLinks();
+    try{await loadTeamLinks();}
+    catch(error){$("team-links").innerHTML='<div class="empty">'+esc(error.message||"تعذر تحميل روابط الفريق.")+'</div>';}
   }catch(error){$("loading").classList.add("hidden");$("error").classList.remove("hidden");$("error-title").textContent="تعذر تحميل بيانات الفريق";$("error-text").textContent=error.message;}
 }
 $("retry-btn").addEventListener("click",load);
