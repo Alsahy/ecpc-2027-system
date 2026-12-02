@@ -4,7 +4,6 @@ import json
 import hmac
 import hashlib
 import logging
-from http.cookies import SimpleCookie
 
 import requests
 
@@ -106,19 +105,27 @@ def find_member_by_email(email):
 
 
 def get_current_user(handler):
-    cookie = SimpleCookie()
-    cookie.load(handler.headers.get("Cookie", ""))
+    raw_cookie_header = handler.headers.get("Cookie", "")
 
-    morsel = cookie.get(COOKIE_NAME)
-    if not morsel or not morsel.value:
-        logger.warning("SESSION_DIAG cookie_present=false")
+    session_id = None
+
+    for item in raw_cookie_header.split(";"):
+        name, separator, value = item.strip().partition("=")
+
+        if separator and name == COOKIE_NAME:
+            session_id = value.strip()
+            break
+
+    logger.info(
+        "SESSION_DIAG cookie_header_present=%s cookie_found=%s",
+        bool(raw_cookie_header),
+        bool(session_id)
+    )
+
+    if not session_id:
         return None
 
-    key = session_key(morsel.value)
-
-    # Diagnostic: لا نسجل المفتاح أو قيمة الجلسة.
-    logger.info("SESSION_DIAG cookie_present=true")
-
+    key = session_key(session_id)
     raw_session = redis_command(["GET", key])
 
     if raw_session is None:
@@ -155,6 +162,7 @@ def get_current_user(handler):
             return None
 
         logger.info("SESSION_DIAG coach_session_valid=true")
+
         return {
             "role": "coach",
             "email": email
