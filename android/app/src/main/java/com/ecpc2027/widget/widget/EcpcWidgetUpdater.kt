@@ -157,7 +157,7 @@ object EcpcWidgetUpdater {
         views.setInt(R.id.widget_root, "setBackgroundColor", background)
         views.setTextColor(R.id.widget_heading, primary)
         views.setTextColor(R.id.widget_empty, muted)
-        cards.forEach { views.setInt(it, "setBackgroundColor", card) }
+        cards.forEach { views.setInt(it, "setBackgroundResource", if (dark) R.drawable.ecpc_widget_task_card else R.drawable.ecpc_widget_task_card_light) }
         titles.forEach { views.setTextColor(it, primary) }
         times.forEach { views.setTextColor(it, secondary) }
     }
