@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
@@ -34,30 +35,19 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <LinearLayout
-            android:id="@+id/widget_task_card_1"
-            style="@style/WidgetTaskCard">
+        <LinearLayout android:id="@+id/widget_task_card_1" style="@style/WidgetTaskCard">
             <TextView android:id="@+id/widget_task_title_1" style="@style/WidgetTaskTitle" />
             <TextView android:id="@+id/widget_task_time_1" style="@style/WidgetTaskTime" />
         </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/widget_task_card_2"
-            style="@style/WidgetTaskCard">
+        <LinearLayout android:id="@+id/widget_task_card_2" style="@style/WidgetTaskCard">
             <TextView android:id="@+id/widget_task_title_2" style="@style/WidgetTaskTitle" />
             <TextView android:id="@+id/widget_task_time_2" style="@style/WidgetTaskTime" />
         </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/widget_task_card_3"
-            style="@style/WidgetTaskCard">
+        <LinearLayout android:id="@+id/widget_task_card_3" style="@style/WidgetTaskCard">
             <TextView android:id="@+id/widget_task_title_3" style="@style/WidgetTaskTitle" />
             <TextView android:id="@+id/widget_task_time_3" style="@style/WidgetTaskTime" />
         </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/widget_task_card_4"
-            style="@style/WidgetTaskCard">
+        <LinearLayout android:id="@+id/widget_task_card_4" style="@style/WidgetTaskCard">
             <TextView android:id="@+id/widget_task_title_4" style="@style/WidgetTaskTitle" />
             <TextView android:id="@+id/widget_task_time_4" style="@style/WidgetTaskTime" />
         </LinearLayout>
