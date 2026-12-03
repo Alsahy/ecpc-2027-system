@@ -9,6 +9,7 @@ from google.auth.transport.requests import Request
 from google.oauth2 import id_token
 
 from api._lib.auth import find_member_by_email, redis_command
+from api._lib.coach_access import get_coach_team_ids
 
 DEVICE_TOKEN_TTL = 30 * 24 * 60 * 60
 
@@ -48,21 +49,32 @@ def issue_device_token(credential):
     if not email or google_user.get("email_verified") is not True:
         raise InvalidGoogleCredential()
 
-    # Device widgets are trainee-only. Coach access remains web-only.
-    coach_email = os.environ["COACH_EMAIL"].strip().lower()
-    if email == coach_email:
-        raise PermissionError("Device access is for trainees only")
+    # Coach devices are authorized only by explicit team assignments.
+    coach_team_ids = get_coach_team_ids(email)
+    if coach_team_ids:
+        user = {
+            "role": "coach",
+            "email": email,
+            "name": (google_user.get("name") or "").strip(),
+            "team_ids": coach_team_ids
+        }
+    else:
+        member = find_member_by_email(email)
+        if not member:
+            raise PermissionError("Account is not authorized")
 
-    member = find_member_by_email(email)
-    if not member:
-        raise PermissionError("Account is not authorized")
+        user = {
+            "role": "trainee",
+            "email": email,
+            "member_id": member["member_id"],
+            "team_id": member["team_id"],
+            "name": member.get("name") or "متدرب",
+            "handle": member.get("handle") or ""
+        }
 
     token = "ecpcd_" + secrets.token_urlsafe(32)
     record = {
-        "role": "trainee",
-        "email": email,
-        "member_id": member["member_id"],
-        "team_id": member["team_id"],
+        **user,
         "created_at": int(time.time())
     }
 
@@ -73,7 +85,7 @@ def issue_device_token(credential):
         "EX",
         DEVICE_TOKEN_TTL
     ])
-    return token, member
+    return token, user
 
 
 def get_device_user(handler):
@@ -96,13 +108,33 @@ def get_device_user(handler):
     except (TypeError, json.JSONDecodeError):
         return None
 
-    if not isinstance(record, dict) or record.get("role") != "trainee":
+    if not isinstance(record, dict):
         return None
 
     email_value = record.get("email")
     if not isinstance(email_value, str) or not email_value.strip():
         return None
     email = email_value.strip().lower()
+
+    if record.get("role") == "coach":
+        current_team_ids = get_coach_team_ids(email)
+        token_team_ids = record.get("team_ids")
+        if (
+            not current_team_ids
+            or not isinstance(token_team_ids, list)
+            or set(token_team_ids) != set(current_team_ids)
+        ):
+            return None
+
+        return {
+            "role": "coach",
+            "email": email,
+            "name": record.get("name") or "Coach",
+            "team_ids": current_team_ids
+        }
+
+    if record.get("role") != "trainee":
+        return None
 
     member = find_member_by_email(email)
     if not member:
