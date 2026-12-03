@@ -10,7 +10,7 @@ Example (replace every placeholder with real values):
 
 ```json
 {
-  "coach@example.com": [
+  "__primary__": [
     "Ba7r",
     "Samadony"
   ],
