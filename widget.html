@@ -30,6 +30,18 @@
     @media(max-width:430px){body{padding:7px}.widget{padding:14px;border-radius:20px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{padding:11px 12px}.value{font-size:22px}.profile{padding:16px 2px 14px}}
     @media(max-width:330px){.widget{padding:11px}.signals{grid-template-columns:1fr}.actions{gap:5px}.icon-btn{min-width:34px;padding:0 8px}.task{padding:10px;gap:8px}.task-state{max-width:88px}}
     @media(min-width:700px){body{padding:18px}.widget{width:100%;max-width:600px}}
+
+    html[data-style="calm"]{--accent:#8aa99a;--accent-soft:#26372f;--green:#8fc5a8;--green-soft:#20372d;--line:#29353a}
+    html[data-style="calm"][data-theme="light"]{--accent:#547d69;--accent-soft:#e8f0eb;--green:#39785a;--green-soft:#e8f3ec;--line:#dce7df}
+    html[data-style="neon"][data-theme="dark"]{--page:#070b16;--surface:#0c1324;--surface-2:#111d33;--surface-3:#0a1427;--line:#26385a;--accent:#63e7ff;--accent-soft:#102c43;--green:#65edb5;--green-soft:#10372f;--amber:#ffd166;--red:#ff718f;--red-soft:#3b182b;--shadow:0 22px 65px #0009,0 0 34px #18bce411}
+    html[data-style="neon"][data-theme="light"]{--accent:#087f98;--accent-soft:#e0f7fb;--shadow:0 18px 45px #1d49601c}
+    html[data-style="neon"][data-theme="dark"] body{background:radial-gradient(ellipse at 12% 0%,#12304a 0,transparent 42%),radial-gradient(ellipse at 95% 95%,#241746 0,transparent 38%),var(--page)}
+    html[data-style="neon"][data-theme="dark"] .widget{border-color:#29466a;box-shadow:var(--shadow),inset 0 1px #ffffff08}
+    html[data-style="neon"][data-theme="dark"] .logo{box-shadow:0 0 22px #36d9f52a}
+    html[data-style="neon"][data-theme="dark"] .stat{background:linear-gradient(145deg,#14233a,#0d172a);border-color:#263c5d}
+    html[data-style="neon"][data-theme="dark"] .stat .value{text-shadow:0 0 18px currentColor}
+    html[data-style="neon"][data-theme="dark"] .profile-mark{box-shadow:0 0 18px #39d9ef20}
+    html[data-style="neon"][data-theme="dark"] .task:hover{box-shadow:0 0 20px #34cfe51c}
     @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
   </style>
 </head>
@@ -39,6 +51,7 @@
       <div class="brand"><div class="logo" aria-hidden="true">E</div><div><div class="eyebrow">ECPC 2027</div><h1>ملخص التقدم</h1></div></div>
       <div class="actions">
         <button class="icon-btn" id="themeToggle" type="button" aria-label="تفعيل الوضع الفاتح" title="تغيير المظهر"><span class="icon" id="themeIcon" aria-hidden="true">☀</span><span id="themeLabel">فاتح</span></button>
+        <button class="icon-btn" id="styleToggle" type="button" aria-label="تغيير نمط التصميم" title="نمط التصميم"><span class="icon" aria-hidden="true">⌘</span><span id="styleLabel">تلقائي</span></button>
         <button class="icon-btn" id="refresh" type="button" aria-label="تحديث البيانات" title="تحديث"><span class="icon" aria-hidden="true">↻</span></button>
       </div>
     </header>
@@ -52,6 +65,19 @@
     const themeToggle=document.getElementById("themeToggle");
     const themeIcon=document.getElementById("themeIcon");
     const themeLabel=document.getElementById("themeLabel");
+    const styleToggle=document.getElementById("styleToggle");
+    const styleLabel=document.getElementById("styleLabel");
+    const styleModes=["auto","calm","neon"];
+    const styleNames={auto:"تلقائي",calm:"هادئ",neon:"Neon"};
+    let styleMode="auto";
+    function applyStyle(mode,save=true){
+      styleMode=styleModes.includes(mode)?mode:"auto";
+      const resolved=styleMode==="auto"?(matchMedia("(max-width: 699px)").matches?"calm":"neon"):styleMode;
+      root.dataset.style=resolved;
+      styleLabel.textContent=styleNames[styleMode];
+      styleToggle.setAttribute("aria-label","نمط التصميم: "+styleNames[styleMode]);
+      if(save){try{localStorage.setItem("ecpc-widget-style",styleMode)}catch{}}
+    }
     const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
     const safeUrl=value=>{try{const u=new URL(value,location.origin);return ["https:","http:"].includes(u.protocol)?u.href:null}catch{return null}};
     function applyTheme(theme,save=true){
@@ -66,6 +92,10 @@
     let savedTheme=null;
     try{savedTheme=localStorage.getItem("ecpc-widget-theme")}catch{}
     applyTheme(savedTheme|| (matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"),false);
+    try{styleMode=localStorage.getItem("ecpc-widget-style")||"auto"}catch{styleMode="auto"}
+    applyStyle(styleMode,false);
+    styleToggle.addEventListener("click",()=>applyStyle(styleModes[(styleModes.indexOf(styleMode)+1)%styleModes.length]));
+    matchMedia("(max-width: 699px)").addEventListener?.("change",()=>{if(styleMode==="auto")applyStyle("auto",false)});
     themeToggle.addEventListener("click",()=>applyTheme(root.dataset.theme==="dark"?"light":"dark"));
     function deadlineLabel(task){
       if(task.is_overdue)return "متأخرة";
