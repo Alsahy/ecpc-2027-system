@@ -50,13 +50,13 @@ def issue_device_token(credential):
         raise InvalidGoogleCredential()
 
     # Coach devices are authorized only by explicit team assignments.
-    coach_team_ids = get_coach_team_ids(email)
-    if coach_team_ids:
+    coach_team_assignments = get_coach_team_ids(email)
+    if coach_team_assignments:
         user = {
             "role": "coach",
             "email": email,
             "name": (google_user.get("name") or "").strip(),
-            "team_ids": coach_team_ids
+            "team_assignments": coach_team_assignments
         }
     else:
         member = find_member_by_email(email)
@@ -117,12 +117,12 @@ def get_device_user(handler):
     email = email_value.strip().lower()
 
     if record.get("role") == "coach":
-        current_team_ids = get_coach_team_ids(email)
-        token_team_ids = record.get("team_ids")
+        current_team_assignments = get_coach_team_ids(email)
+        token_team_assignments = record.get("team_assignments")
         if (
-            not current_team_ids
-            or not isinstance(token_team_ids, list)
-            or set(token_team_ids) != set(current_team_ids)
+            not current_team_assignments
+            or not isinstance(token_team_assignments, list)
+            or set(token_team_assignments) != set(current_team_assignments)
         ):
             return None
 
@@ -130,7 +130,7 @@ def get_device_user(handler):
             "role": "coach",
             "email": email,
             "name": record.get("name") or "Coach",
-            "team_ids": current_team_ids
+            "team_assignments": current_team_assignments
         }
 
     if record.get("role") != "trainee":
