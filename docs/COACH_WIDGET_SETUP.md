@@ -1,32 +1,14 @@
 # Coach Widget setup
 
-The Coach Android widget uses a separate device token and a server-side team allowlist.
+The Coach Android widget is designed for one Coach account: the Google account configured in the Vercel environment variable `COACH_EMAIL`.
 
-## Required Vercel environment variable
+## Required configuration
 
-Create `COACH_TEAM_ACCESS_JSON` in the Vercel project settings. Its value must be a JSON object mapping each coach's lowercase Google account email to the exact team names or Notion page IDs of the teams assigned to that coach.
+- Keep the existing `COACH_EMAIL` value set to the Coach's verified Google account.
+- No `COACH_TEAM_ACCESS_JSON` variable is required.
+- The Coach Widget automatically reads all teams from the configured Notion Teams database. It does not require per-team assignment records.
 
-Example (replace every placeholder with real values):
-
-```json
-{
-  "__primary__": [
-    "Ba7r",
-    "Samadony"
-  ],
-  "another-coach@example.com": [
-    "Another Team"
-  ]
-}
-```
-
-- Team entries may be exact team names (recommended for easier setup) or Notion page UUIDs from the Teams database. Team names are case-insensitive but must resolve to exactly one team.
-- Use `__primary__` for the existing `COACH_EMAIL` account. Additional coach entries use their lowercase Google email.
-- A coach with no explicit entry is not authorized for Coach device access.
-- A device token stores the assigned team identifiers and is rejected if the allowlist changes.
-- Never put this mapping in frontend JavaScript or commit real emails/team IDs to the repository.
-
-After adding or changing this variable, redeploy the Vercel project so the serverless functions receive the updated configuration.
+After changing `COACH_EMAIL`, redeploy the Vercel project and sign in again on the Coach device.
 
 ## Coach widget behavior
 
@@ -38,4 +20,4 @@ After adding or changing this variable, redeploy the Vercel project so the serve
 
 ## Security
 
-Coach device tokens are separate from trainee access at the data endpoint. The Coach widget endpoint only returns teams listed in the server-side allowlist and members/tasks related to those teams. The widget cache is encrypted using Android Keystore.
+Only the Google account matching `COACH_EMAIL` receives the Coach device role. Other authorized accounts must exist as trainees in the Members database. Coach and trainee device tokens remain role-separated, and the widget cache is encrypted using Android Keystore.
