@@ -177,6 +177,13 @@ class MainActivity : ComponentActivity() {
                 val tokenResponse = DeviceApi.issueDeviceToken(googleCredential.idToken)
                 if (isWidgetSetup && tokenResponse.role != expectedRole) error("نوع الحساب لا يطابق نوع الويدجيت المطلوب.")
                 DeviceTokenStore.save(this@MainActivity, tokenResponse.accessToken, tokenResponse.role)
+                if (tokenResponse.role == "coach") {
+                    WidgetCacheStore.clear(this@MainActivity)
+                    EcpcWidgetUpdater.updateAll(this@MainActivity)
+                } else {
+                    CoachWidgetCacheStore.clear(this@MainActivity)
+                    CoachWidgetUpdater.updateAll(this@MainActivity)
+                }
                 WidgetRefreshScheduler.schedule(this@MainActivity)
                 status.text = if (tokenResponse.role == "coach") "تم ربط حساب Coach بنجاح." else "تم ربط حساب المتدرب بنجاح."
                 loginButton.visibility = View.GONE
