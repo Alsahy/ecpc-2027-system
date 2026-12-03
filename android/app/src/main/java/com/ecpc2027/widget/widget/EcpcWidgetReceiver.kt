@@ -16,13 +16,10 @@ class EcpcWidgetReceiver : AppWidgetProvider() {
         appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray
     ) {
-        val loading = RemoteViews(
-            context.packageName,
-            com.ecpc2027.widget.R.layout.ecpc_widget_layout
-        ).apply {
-            setTextViewText(R.id.widget_title, "ECPC 2027")
-            setTextViewText(R.id.widget_message, "جارٍ تحميل بياناتك...")
-            setViewVisibility(R.id.widget_message, android.view.View.VISIBLE)
+        val loading = RemoteViews(context.packageName, R.layout.ecpc_widget_layout).apply {
+            setViewVisibility(R.id.widget_task_list, android.view.View.GONE)
+            setViewVisibility(R.id.widget_empty, android.view.View.VISIBLE)
+            setTextViewText(R.id.widget_empty, "جارٍ تحميل المهام...")
         }
         appWidgetIds.forEach { appWidgetManager.updateAppWidget(it, loading) }
 
