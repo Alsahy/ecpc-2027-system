@@ -1,7 +1,6 @@
 package com.ecpc2027.widget.widget
 
 import android.content.Context
-import androidx.glance.appwidget.updateAll
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.ecpc2027.widget.auth.DeviceTokenStore
@@ -25,14 +24,14 @@ class WidgetRefreshWorker(
                 applicationContext,
                 "افتح التطبيق وسجّل الدخول لعرض بياناتك."
             )
-            EcpcHomeWidget().updateAll(applicationContext)
+            EcpcWidgetUpdater.updateAll(applicationContext)
             return Result.success()
         }
 
         return try {
             val response = DeviceApi.fetchWidgetData(token)
             WidgetCacheStore.save(applicationContext, response.toString())
-            EcpcHomeWidget().updateAll(applicationContext)
+            EcpcWidgetUpdater.updateAll(applicationContext)
             Result.success()
         } catch (error: DeviceApiException) {
             if (error.statusCode == 401 || error.statusCode == 403) {
@@ -40,7 +39,7 @@ class WidgetRefreshWorker(
                     applicationContext,
                     "انتهت صلاحية الربط. افتح التطبيق وسجّل الدخول مجددًا."
                 )
-                EcpcHomeWidget().updateAll(applicationContext)
+                EcpcWidgetUpdater.updateAll(applicationContext)
                 Result.success()
             } else {
                 Result.retry()
