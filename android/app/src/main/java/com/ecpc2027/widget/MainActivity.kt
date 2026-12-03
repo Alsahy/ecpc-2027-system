@@ -1,6 +1,6 @@
 package com.ecpc2027.widget
 
-import android.app.Activity
+import androidx.activity.ComponentActivity
 import android.os.Bundle
 import android.view.Gravity
 import android.view.ViewGroup
@@ -11,6 +11,7 @@ import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.lifecycle.lifecycleScope
+import androidx.glance.appwidget.updateAll
 import com.ecpc2027.widget.auth.DeviceTokenStore
 import com.ecpc2027.widget.data.DeviceApi
 import com.ecpc2027.widget.widget.EcpcHomeWidget
@@ -20,7 +21,7 @@ import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import kotlinx.coroutines.launch
 
-class MainActivity : Activity() {
+class MainActivity : ComponentActivity() {
     private lateinit var status: TextView
     private lateinit var loginButton: Button
     private lateinit var logoutButton: Button
