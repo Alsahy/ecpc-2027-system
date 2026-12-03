@@ -27,6 +27,9 @@ def get_coach_team_ids(email):
         raise RuntimeError("COACH_TEAM_ACCESS_JSON must be a JSON object")
 
     assigned = assignments.get(normalized_email)
+    primary_email = os.environ.get("COACH_EMAIL", "").strip().lower()
+    if assigned is None and normalized_email == primary_email:
+        assigned = assignments.get("__primary__")
     if not isinstance(assigned, list) or not assigned:
         return None
 
