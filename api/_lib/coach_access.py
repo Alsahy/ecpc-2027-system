@@ -4,11 +4,11 @@ import uuid
 
 
 def get_coach_team_ids(email):
-    """Return the explicitly assigned Notion team IDs for a coach email.
+    """Return explicit coach assignments.
 
-    COACH_TEAM_ACCESS_JSON must be a JSON object whose keys are normalized
-    email addresses and whose values are non-empty arrays of Notion team IDs.
-    Missing or malformed assignments fail closed.
+    COACH_TEAM_ACCESS_JSON maps lowercase email addresses to arrays of team
+    identifiers. Values may be Notion team UUIDs or exact team names. Names
+    are normalized with casefold() and resolved uniquely against Notion.
     """
     normalized_email = (email or "").strip().lower()
     if not normalized_email:
@@ -30,15 +30,18 @@ def get_coach_team_ids(email):
     if not isinstance(assigned, list) or not assigned:
         return None
 
-    team_ids = []
+    normalized = []
     for value in assigned:
-        if not isinstance(value, str):
-            raise RuntimeError("Coach team assignments must be string IDs")
+        if not isinstance(value, str) or not value.strip():
+            raise RuntimeError("Coach team assignments must be non-empty strings")
+        value = value.strip()
         try:
-            team_id = str(uuid.UUID(value.strip()))
-        except (ValueError, AttributeError):
-            raise RuntimeError("Invalid team ID in coach assignments")
-        if team_id not in team_ids:
-            team_ids.append(team_id)
+            value = str(uuid.UUID(value))
+        except ValueError:
+            if len(value) > 100:
+                raise RuntimeError("Coach team name is too long")
+            value = value.casefold()
+        if value not in normalized:
+            normalized.append(value)
 
-    return team_ids or None
+    return normalized or None
