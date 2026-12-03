@@ -13,7 +13,8 @@ data class DeviceTokenResponse(
     val accessToken: String,
     val expiresIn: Long,
     val name: String,
-    val handle: String
+    val handle: String,
+    val role: String
 )
 
 object DeviceApi {
@@ -25,13 +26,19 @@ object DeviceApi {
                 accessToken = json.getString("access_token"),
                 expiresIn = json.optLong("expires_in"),
                 name = json.optJSONObject("user")?.optString("name").orEmpty(),
-                handle = json.optJSONObject("user")?.optString("handle").orEmpty()
+                handle = json.optJSONObject("user")?.optString("handle").orEmpty(),
+                role = json.optJSONObject("user")?.optString("role").orEmpty().ifBlank { "trainee" }
             )
         }
 
     suspend fun fetchWidgetData(deviceToken: String): JSONObject =
         withContext(Dispatchers.IO) {
             request("/api/data/widget_device", "GET", bearerToken = deviceToken)
+        }
+
+    suspend fun fetchCoachWidgetData(deviceToken: String): JSONObject =
+        withContext(Dispatchers.IO) {
+            request("/api/data/coach_widget", "GET", bearerToken = deviceToken)
         }
 
     suspend fun revokeDeviceToken(deviceToken: String) {
