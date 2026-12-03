@@ -53,19 +53,29 @@ class handler(BaseHTTPRequestHandler):
                     {"ok": False, "error": "Coach access required"}
                 )
 
-            team_ids = user.get("team_ids") or []
-            if not team_ids:
+            assignments = user.get("team_assignments") or []
+            if not assignments:
                 return json_response(
                     self, 403,
                     {"ok": False, "error": "No teams are assigned to this coach"}
                 )
 
-            team_pages = query_database(os.environ["TEAMS_DB_ID"])
-            teams = [
-                team_record(page)
-                for page in team_pages
-                if page.get("id") in team_ids
-            ]
+            all_team_pages = query_database(os.environ["TEAMS_DB_ID"])
+            all_teams = [team_record(page) for page in all_team_pages]
+            teams = []
+            for assignment in assignments:
+                matches = [
+                    team for team in all_teams
+                    if team["id"] == assignment
+                    or (team.get("name") or "").strip().casefold() == assignment
+                ]
+                if len(matches) != 1:
+                    return json_response(
+                        self, 403,
+                        {"ok": False, "error": "A coach team assignment is missing or ambiguous"}
+                    )
+                if matches[0]["id"] not in {team["id"] for team in teams}:
+                    teams.append(matches[0])
             visible_team_ids = {team["id"] for team in teams}
             if not visible_team_ids:
                 return json_response(
