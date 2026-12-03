@@ -4,23 +4,23 @@ The Coach Android widget uses a separate device token and a server-side team all
 
 ## Required Vercel environment variable
 
-Create `COACH_TEAM_ACCESS_JSON` in the Vercel project settings. Its value must be a JSON object mapping each coach's lowercase Google account email to the Notion page IDs of the teams assigned to that coach.
+Create `COACH_TEAM_ACCESS_JSON` in the Vercel project settings. Its value must be a JSON object mapping each coach's lowercase Google account email to the exact team names or Notion page IDs of the teams assigned to that coach.
 
 Example (replace every placeholder with real values):
 
 ```json
 {
   "coach@example.com": [
-    "00000000-0000-0000-0000-000000000001",
-    "00000000-0000-0000-0000-000000000002"
+    "Ba7r",
+    "Samadony"
   ],
   "another-coach@example.com": [
-    "00000000-0000-0000-0000-000000000003"
+    "Another Team"
   ]
 }
 ```
 
-- Team IDs must be Notion page UUIDs from the Teams database.
+- Team entries may be exact team names (recommended for easier setup) or Notion page UUIDs from the Teams database. Team names are case-insensitive but must resolve to exactly one team.
 - Email keys are normalized to lowercase.
 - A coach with no explicit entry is not authorized for Coach device access.
 - A device token stores the assigned team IDs and is rejected if the allowlist changes.
