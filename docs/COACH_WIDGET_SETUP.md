@@ -21,9 +21,9 @@ Example (replace every placeholder with real values):
 ```
 
 - Team entries may be exact team names (recommended for easier setup) or Notion page UUIDs from the Teams database. Team names are case-insensitive but must resolve to exactly one team.
-- Email keys are normalized to lowercase.
+- Use `__primary__` for the existing `COACH_EMAIL` account. Additional coach entries use their lowercase Google email.
 - A coach with no explicit entry is not authorized for Coach device access.
-- A device token stores the assigned team IDs and is rejected if the allowlist changes.
+- A device token stores the assigned team identifiers and is rejected if the allowlist changes.
 - Never put this mapping in frontend JavaScript or commit real emails/team IDs to the repository.
 
 After adding or changing this variable, redeploy the Vercel project so the serverless functions receive the updated configuration.
