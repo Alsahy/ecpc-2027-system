@@ -1,6 +1,9 @@
 name: ECPC 2027 Daily Sync & Notification Digests
 
 on:
+  pull_request:
+    branches:
+      - main
   schedule:
     # 18:00 UTC = 9pm Cairo during DST; 19:00 UTC = 9pm Cairo during winter.
     # automation.py sends scheduled messages only during the 21:00-21:59 Cairo hour.
@@ -32,7 +35,21 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  validate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Validate automation syntax
+        run: python -m py_compile automation.py
+
   sync-and-notify:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
