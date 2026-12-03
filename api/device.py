@@ -76,8 +76,11 @@ class handler(BaseHTTPRequestHandler):
                 "token_type": "Bearer",
                 "expires_in": DEVICE_TOKEN_TTL,
                 "user": {
+                    "role": member.get("role") or "trainee",
                     "name": member.get("name") or "متدرب",
-                    "handle": member.get("handle") or ""
+                    "handle": member.get("handle") or "",
+                    "email": member.get("email"),
+                    "team_ids": member.get("team_ids", [])
                 }
             })
 
