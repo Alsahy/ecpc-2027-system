@@ -13,10 +13,14 @@ from api._lib.auth import find_member_by_email, redis_command
 DEVICE_TOKEN_TTL = 30 * 24 * 60 * 60
 
 
+class InvalidGoogleCredential(Exception):
+    """The supplied Google ID token is invalid or expired."""
+
+
 def _device_token_key(token):
     secret = os.environ["SESSION_SECRET"].encode("utf-8")
     if len(secret) < 32:
-        raise ValueError("SESSION_SECRET is too short")
+        raise RuntimeError("SESSION_SECRET is too short")
 
     digest = hmac.new(
         secret,
@@ -27,18 +31,26 @@ def _device_token_key(token):
 
 
 def issue_device_token(credential):
-    google_user = id_token.verify_oauth2_token(
-        credential,
-        Request(),
-        os.environ["GOOGLE_CLIENT_ID"]
-    )
+    try:
+        google_user = id_token.verify_oauth2_token(
+            credential,
+            Request(),
+            os.environ["GOOGLE_CLIENT_ID"]
+        )
+    except ValueError as exc:
+        raise InvalidGoogleCredential() from exc
 
-    email = google_user.get("email", "").strip().lower()
+    email_value = google_user.get("email")
+    if not isinstance(email_value, str):
+        raise InvalidGoogleCredential()
+
+    email = email_value.strip().lower()
     if not email or google_user.get("email_verified") is not True:
-        raise ValueError("Invalid Google identity")
+        raise InvalidGoogleCredential()
 
     # Device widgets are trainee-only. Coach access remains web-only.
-    if email == os.environ["COACH_EMAIL"].strip().lower():
+    coach_email = os.environ["COACH_EMAIL"].strip().lower()
+    if email == coach_email:
         raise PermissionError("Device access is for trainees only")
 
     member = find_member_by_email(email)
@@ -87,12 +99,11 @@ def get_device_user(handler):
     if not isinstance(record, dict) or record.get("role") != "trainee":
         return None
 
-    email = record.get("email", "").strip().lower()
-    if not email:
+    email_value = record.get("email")
+    if not isinstance(email_value, str) or not email_value.strip():
         return None
+    email = email_value.strip().lower()
 
-    # Re-check current Notion membership and team on every use. This makes
-    # removal or reassignment in Members revoke access even before token expiry.
     member = find_member_by_email(email)
     if not member:
         return None
@@ -108,6 +119,7 @@ def get_device_user(handler):
 def revoke_device_token(handler):
     header = handler.headers.get("Authorization", "")
     scheme, separator, token = header.partition(" ")
+
     if not separator or scheme.lower() != "bearer":
         return False
 
