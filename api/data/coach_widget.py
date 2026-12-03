@@ -77,11 +77,11 @@ class handler(BaseHTTPRequestHandler):
             member_pages = query_database(
                 os.environ["MEMBERS_DB_ID"], members_filter
             )
-            members = [
-                member_record(page)
-                for page in member_pages
-                if page.get("id")
-            ]
+            members = []
+            for page in member_pages:
+                member = member_record(page)
+                if member.get("id") and member.get("team_id") in visible_team_ids:
+                    members.append(member)
             member_map = {member["id"]: member for member in members}
             for member in members:
                 team = next(
@@ -168,13 +168,13 @@ class handler(BaseHTTPRequestHandler):
             solved_today = sum(
                 1 for member in members if member.get("solved_today")
             )
-            alerts = []
+            alerts_by_member = {}
             for member in members:
                 overdue_count = member["overdue_count"]
                 due_today_count = member["due_today_count"]
 
                 if overdue_count >= 2:
-                    alerts.append({
+                    alerts_by_member[member["id"]] = {
                         "member_id": member["id"],
                         "name": member.get("name") or "متدرب",
                         "team_name": member.get("team_name"),
@@ -182,19 +182,21 @@ class handler(BaseHTTPRequestHandler):
                         "priority": "high",
                         "reason": "Repeated overdue tasks",
                         "count": overdue_count
-                    })
+                    }
 
                 if due_today_count > 0 and not member.get("solved_today"):
-                    alerts.append({
-                        "member_id": member["id"],
-                        "name": member.get("name") or "متدرب",
-                        "team_name": member.get("team_name"),
-                        "type": "due_today_not_solved",
-                        "priority": "normal",
-                        "reason": "Due today with no solve recorded",
-                        "count": due_today_count
-                    })
+                    if member["id"] not in alerts_by_member:
+                        alerts_by_member[member["id"]] = {
+                            "member_id": member["id"],
+                            "name": member.get("name") or "متدرب",
+                            "team_name": member.get("team_name"),
+                            "type": "due_today_not_solved",
+                            "priority": "normal",
+                            "reason": "Due today with no solve recorded",
+                            "count": due_today_count
+                        }
 
+            alerts = list(alerts_by_member.values())
             alerts.sort(
                 key=lambda item: (
                     0 if item["priority"] == "high" else 1,
@@ -218,7 +220,7 @@ class handler(BaseHTTPRequestHandler):
                     "total_trainees": len(members),
                     "solved_today": solved_today,
                     "not_solved_today": max(0, len(members) - solved_today),
-                    "needs_attention": len(alerts),
+                    "needs_attention": len(alerts_by_member),
                     "overdue_tasks": overdue_tasks,
                     "due_today_tasks": due_today_tasks,
                     "pending_team_tasks": pending_team_tasks,
