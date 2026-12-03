@@ -80,7 +80,7 @@ class handler(BaseHTTPRequestHandler):
                     "name": member.get("name") or "متدرب",
                     "handle": member.get("handle") or "",
                     "email": member.get("email"),
-                    "team_ids": member.get("team_ids", [])
+                    "team_assignments": member.get("team_assignments", [])
                 }
             })
 
