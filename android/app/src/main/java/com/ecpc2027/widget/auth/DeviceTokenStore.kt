@@ -19,11 +19,19 @@ private val Context.deviceTokenStore by preferencesDataStore(name = "ecpc_device
 object DeviceTokenStore {
     private const val KEY_ALIAS = "ecpc_device_token_key"
     private val tokenKey = stringPreferencesKey("encrypted_device_token")
+    private val roleKey = stringPreferencesKey("device_role")
 
-    suspend fun save(context: Context, token: String) {
+    suspend fun save(context: Context, token: String, role: String = "trainee") {
+        require(role == "trainee" || role == "coach")
         val encrypted = encrypt(token)
-        context.deviceTokenStore.edit { it[tokenKey] = encrypted }
+        context.deviceTokenStore.edit {
+            it[tokenKey] = encrypted
+            it[roleKey] = role
+        }
     }
+
+    suspend fun readRole(context: Context): String =
+        context.deviceTokenStore.data.first()[roleKey] ?: "trainee"
 
     suspend fun read(context: Context): String? {
         val encrypted = context.deviceTokenStore.data.first()[tokenKey] ?: return null
@@ -31,7 +39,10 @@ object DeviceTokenStore {
     }
 
     suspend fun clear(context: Context) {
-        context.deviceTokenStore.edit { it.remove(tokenKey) }
+        context.deviceTokenStore.edit {
+            it.remove(tokenKey)
+            it.remove(roleKey)
+        }
     }
 
     private fun encrypt(value: String): String {
