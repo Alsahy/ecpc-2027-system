@@ -16,13 +16,6 @@ class EcpcWidgetReceiver : AppWidgetProvider() {
         appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray
     ) {
-        val loading = RemoteViews(context.packageName, R.layout.ecpc_widget_layout).apply {
-            setViewVisibility(R.id.widget_task_list, android.view.View.GONE)
-            setViewVisibility(R.id.widget_empty, android.view.View.VISIBLE)
-            setTextViewText(R.id.widget_empty, "جارٍ تحميل المهام...")
-        }
-        appWidgetIds.forEach { appWidgetManager.updateAppWidget(it, loading) }
-
         val pendingResult = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
