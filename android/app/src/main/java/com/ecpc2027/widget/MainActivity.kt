@@ -1,21 +1,24 @@
 package com.ecpc2027.widget
 
-import androidx.activity.ComponentActivity
+import android.appwidget.AppWidgetManager
+import android.content.Intent
 import android.os.Bundle
 import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.activity.ComponentActivity
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.lifecycle.lifecycleScope
 import com.ecpc2027.widget.auth.DeviceTokenStore
 import com.ecpc2027.widget.data.DeviceApi
-import com.ecpc2027.widget.widget.WidgetCacheStore
 import com.ecpc2027.widget.widget.EcpcWidgetUpdater
 import com.ecpc2027.widget.widget.WidgetRefreshScheduler
+import com.ecpc2027.widget.widget.WidgetThemeStore
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import kotlinx.coroutines.launch
@@ -23,92 +26,144 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
     private lateinit var status: TextView
     private lateinit var loginButton: Button
+    private lateinit var doneButton: Button
+    private lateinit var darkButton: Button
+    private lateinit var lightButton: Button
+    private lateinit var systemButton: Button
     private lateinit var logoutButton: Button
-    private lateinit var refreshButton: Button
+    private var widgetId: Int = AppWidgetManager.INVALID_APPWIDGET_ID
+
+    private val isWidgetSetup: Boolean
+        get() = widgetId != AppWidgetManager.INVALID_APPWIDGET_ID
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        widgetId = intent.getIntExtra(
+            AppWidgetManager.EXTRA_APPWIDGET_ID,
+            AppWidgetManager.INVALID_APPWIDGET_ID
+        )
+        if (isWidgetSetup) {
+            setResult(RESULT_CANCELED)
+        }
         renderScreen()
         refreshSessionStatus()
     }
 
     private fun renderScreen() {
         status = TextView(this).apply {
-            text = "جارٍ التحقق من حالة تسجيل الدخول..."
-            textSize = 16f
+            text = "جارٍ التحقق من حالة الربط..."
+            textSize = 14f
             gravity = Gravity.CENTER
+            setTextColor(0xFF64748B.toInt())
         }
         loginButton = Button(this).apply {
-            text = "تسجيل الدخول باستخدام Google"
+            text = "ربط حساب Google"
             setOnClickListener { signIn() }
         }
-        refreshButton = Button(this).apply {
-            text = "تحديث بيانات الـ Widget الآن"
+        darkButton = Button(this).apply {
+            text = "Dark"
+            setOnClickListener { chooseTheme(WidgetThemeStore.DARK) }
+        }
+        lightButton = Button(this).apply {
+            text = "Light"
+            setOnClickListener { chooseTheme(WidgetThemeStore.LIGHT) }
+        }
+        systemButton = Button(this).apply {
+            text = "System"
+            setOnClickListener { chooseTheme(WidgetThemeStore.SYSTEM) }
+        }
+        doneButton = Button(this).apply {
+            text = if (isWidgetSetup) "إضافة الويدجيت" else "تم"
             setOnClickListener {
-                WidgetRefreshScheduler.refreshNow(this@MainActivity)
-                status.text = "تم طلب تحديث البيانات."
+                lifecycleScope.launch {
+                    WidgetRefreshScheduler.refreshNow(this@MainActivity)
+                    completeWidgetConfiguration()
+                }
             }
-            visibility = android.view.View.GONE
+            visibility = if (isWidgetSetup) View.GONE else View.VISIBLE
         }
         logoutButton = Button(this).apply {
-            text = "تسجيل الخروج من هذا الجهاز"
+            text = "إلغاء ربط الحساب من هذا الجهاز"
             setOnClickListener { signOut() }
-            visibility = android.view.View.GONE
+            visibility = View.GONE
         }
 
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
+            gravity = Gravity.CENTER_HORIZONTAL
             setPadding(28, 28, 28, 28)
-            addView(
-                TextView(this@MainActivity).apply {
-                    text = "ECPC 2027"
-                    textSize = 26f
-                    gravity = Gravity.CENTER
-                },
-                ViewGroup.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-                )
-            )
-            addView(status)
-            addView(loginButton)
-            addView(refreshButton)
-            addView(logoutButton)
+            addView(TextView(this@MainActivity).apply {
+                text = if (isWidgetSetup) "إعداد ECPC Widget" else "إعدادات الويدجيت"
+                textSize = 22f
+                gravity = Gravity.CENTER
+                setTextColor(0xFF182230.toInt())
+            }, matchWidth())
+            addView(TextView(this@MainActivity).apply {
+                text = "اختار المظهر"
+                textSize = 14f
+                gravity = Gravity.CENTER
+                setPadding(0, 22, 0, 4)
+                setTextColor(0xFF64748B.toInt())
+            }, matchWidth())
+            addView(systemButton, matchWidth())
+            addView(darkButton, matchWidth())
+            addView(lightButton, matchWidth())
+            addView(status, matchWidth())
+            addView(loginButton, matchWidth())
+            addView(doneButton, matchWidth())
+            addView(logoutButton, matchWidth())
         }
         setContentView(content)
+        updateThemeButtons()
+    }
+
+    private fun matchWidth() = LinearLayout.LayoutParams(
+        ViewGroup.LayoutParams.MATCH_PARENT,
+        ViewGroup.LayoutParams.WRAP_CONTENT
+    )
+
+    private fun chooseTheme(theme: String) {
+        WidgetThemeStore.set(this, theme)
+        updateThemeButtons()
+        lifecycleScope.launch { EcpcWidgetUpdater.updateAll(this@MainActivity) }
+    }
+
+    private fun updateThemeButtons() {
+        val selected = WidgetThemeStore.get(this)
+        systemButton.isEnabled = selected != WidgetThemeStore.SYSTEM
+        darkButton.isEnabled = selected != WidgetThemeStore.DARK
+        lightButton.isEnabled = selected != WidgetThemeStore.LIGHT
     }
 
     private fun refreshSessionStatus() {
         lifecycleScope.launch {
-            try {
-                val token = DeviceTokenStore.read(this@MainActivity)
-                val signedIn = !token.isNullOrBlank()
-                status.text = if (signedIn) {
-                    "تم ربط هذا الجهاز بحساب ECPC."
-                } else {
-                    "سجّل الدخول لإضافة Widget خاص بحسابك."
-                }
-                loginButton.visibility = if (signedIn) android.view.View.GONE else android.view.View.VISIBLE
-                refreshButton.visibility = if (signedIn) android.view.View.VISIBLE else android.view.View.GONE
-                logoutButton.visibility = if (signedIn) android.view.View.VISIBLE else android.view.View.GONE
-                if (signedIn) WidgetRefreshScheduler.schedule(this@MainActivity)
+            val token = try {
+                DeviceTokenStore.read(this@MainActivity)
             } catch (_: Exception) {
-                DeviceTokenStore.clear(this@MainActivity)
-                status.text = "تعذّر قراءة بيانات الدخول المحفوظة. سجّل الدخول مرة أخرى."
-                loginButton.visibility = android.view.View.VISIBLE
-                refreshButton.visibility = android.view.View.GONE
-                logoutButton.visibility = android.view.View.GONE
+                null
+            }
+            val signedIn = !token.isNullOrBlank()
+            status.text = if (signedIn) {
+                "الحساب مربوط. الويدجيت جاهزة لعرض مهامك."
+            } else {
+                "اربط حسابك مرة واحدة لعرض مهامك وروابطها."
+            }
+            loginButton.visibility = if (signedIn) View.GONE else View.VISIBLE
+            logoutButton.visibility = if (signedIn && !isWidgetSetup) View.VISIBLE else View.GONE
+            if (signedIn) {
+                WidgetRefreshScheduler.schedule(this@MainActivity)
+                if (isWidgetSetup) doneButton.visibility = View.VISIBLE
+            } else {
+                doneButton.visibility = View.GONE
             }
         }
     }
 
     private fun signIn() {
         if (BuildConfig.GOOGLE_WEB_CLIENT_ID.isBlank()) {
-            status.text = "إعداد Google OAuth غير مكتمل. يلزم ضبط Web Client ID أولًا."
+            status.text = "إعداد Google OAuth غير مكتمل."
             return
         }
-
         loginButton.isEnabled = false
         status.text = "جارٍ فتح تسجيل الدخول..."
         lifecycleScope.launch {
@@ -123,21 +178,21 @@ class MainActivity : ComponentActivity() {
                     .build()
                 val result = CredentialManager.create(this@MainActivity)
                     .getCredential(this@MainActivity, request)
-
                 val credential = result.credential
                 if (
                     credential !is CustomCredential ||
                     credential.type != GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
-                ) {
-                    error("لم يتم استلام Google ID Token صالح.")
-                }
+                ) error("لم يتم استلام Google ID Token صالح.")
 
                 val googleCredential = GoogleIdTokenCredential.createFrom(credential.data)
                 val tokenResponse = DeviceApi.issueDeviceToken(googleCredential.idToken)
                 DeviceTokenStore.save(this@MainActivity, tokenResponse.accessToken)
                 WidgetRefreshScheduler.schedule(this@MainActivity)
-                status.text = "أهلًا " + tokenResponse.name.ifBlank { "بك" } + "، تم ربط الجهاز بنجاح."
-                refreshSessionStatus()
+                status.text = "تم ربط الحساب بنجاح."
+                loginButton.visibility = View.GONE
+                logoutButton.visibility = if (isWidgetSetup) View.GONE else View.VISIBLE
+                if (isWidgetSetup) doneButton.visibility = View.VISIBLE
+                EcpcWidgetUpdater.updateAll(this@MainActivity)
             } catch (error: Exception) {
                 status.text = error.message ?: "فشل تسجيل الدخول. حاول مرة أخرى."
             } finally {
@@ -146,38 +201,33 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun completeWidgetConfiguration() {
+        if (isWidgetSetup) {
+            val result = Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
+            setResult(RESULT_OK, result)
+        }
+        finish()
+    }
+
     private fun signOut() {
         logoutButton.isEnabled = false
         status.text = "جارٍ إلغاء ربط الجهاز..."
         lifecycleScope.launch {
             try {
                 val token = DeviceTokenStore.read(this@MainActivity)
-                var revocationConfirmed = true
-
                 if (!token.isNullOrBlank()) {
-                    try {
-                        DeviceApi.revokeDeviceToken(token)
-                    } catch (_: Exception) {
-                        revocationConfirmed = false
-                    }
+                    try { DeviceApi.revokeDeviceToken(token) } catch (_: Exception) { }
                 }
-
-                // Always remove local credentials, even if the server is unreachable.
                 DeviceTokenStore.clear(this@MainActivity)
                 WidgetRefreshScheduler.cancel(this@MainActivity)
-                WidgetCacheStore.clear(this@MainActivity)
+                com.ecpc2027.widget.widget.WidgetCacheStore.clear(this@MainActivity)
                 EcpcWidgetUpdater.updateAll(this@MainActivity)
-
-                loginButton.visibility = android.view.View.VISIBLE
-                refreshButton.visibility = android.view.View.GONE
-                logoutButton.visibility = android.view.View.GONE
-                status.text = if (revocationConfirmed) {
-                    "تم تسجيل الخروج وإلغاء ربط الجهاز."
-                } else {
-                    "تم تسجيل الخروج من الجهاز، لكن تعذّر تأكيد إلغاء التوكن على الخادم."
-                }
+                status.text = "تم إلغاء ربط الحساب من هذا الجهاز."
+                loginButton.visibility = View.VISIBLE
+                logoutButton.visibility = View.GONE
+                doneButton.visibility = View.GONE
             } catch (error: Exception) {
-                status.text = error.message ?: "تعذّر حذف بيانات الربط من الجهاز."
+                status.text = error.message ?: "تعذّر إلغاء الربط."
             } finally {
                 logoutButton.isEnabled = true
             }
