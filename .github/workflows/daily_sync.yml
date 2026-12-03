@@ -8,7 +8,15 @@ on:
   workflow_dispatch:
     inputs:
       send_reminders:
-        description: 'إرسال الملخصات اليومية للمتدربين وتقرير المدرب الآن؟'
+        description: 'إرسال تنبيهات المتدربين الآن؟'
+        required: true
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+      send_coach_report:
+        description: 'إرسال تقرير الكوتش الآن؟'
         required: true
         default: 'false'
         type: choice
@@ -48,7 +56,8 @@ jobs:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          SEND_REMINDERS: ${{ github.event_name == 'schedule' && 'true' || inputs.send_reminders }}
+          SEND_REMINDERS: ${{ github.event_name == 'schedule' && vars.SEND_REMINDERS == 'true' || inputs.send_reminders == 'true' }}
+          SEND_COACH_REPORT: ${{ github.event_name == 'schedule' && 'true' || inputs.send_coach_report == 'true' }}
           GITHUB_EVENT_NAME: ${{ github.event_name }}
         run: python automation.py
 
