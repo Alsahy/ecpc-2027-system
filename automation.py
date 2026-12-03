@@ -20,6 +20,7 @@ EXCUSES_DB_ID = os.getenv("EXCUSES_DB_ID", "4269f76abfb3813cb149c6c895d4a714").s
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "").strip()
 SEND_REMINDERS = os.getenv("SEND_REMINDERS", "false").strip().lower() == "true"
+SEND_COACH_REPORT = os.getenv("SEND_COACH_REPORT", "false").strip().lower() == "true"
 EVENT_NAME = os.getenv("GITHUB_EVENT_NAME", "manual").strip()
 
 SITE_BASE_URL = "https://ecpc-2027-system.vercel.app"
@@ -230,10 +231,27 @@ def send_telegram_message(chat_id: str, message: str) -> bool:
             timeout=20,
         )
         if response.status_code != 200:
+            try:
+                error_data = response.json()
+                description = error_data.get("description", "No description")
+            except ValueError:
+                description = response.text[:300] or "Empty response"
+            print(
+                f"Telegram API rejected a message: "
+                f"http_status={response.status_code}, description={description}"
+            )
             return False
-        return response.json().get("ok") is True
-    except (requests.RequestException, ValueError):
-        print("Telegram delivery failed.")
+
+        result = response.json()
+        if result.get("ok") is not True:
+            print(
+                "Telegram API returned ok=false: "
+                f"description={result.get('description', 'No description')}"
+            )
+            return False
+        return True
+    except (requests.RequestException, ValueError) as error:
+        print(f"Telegram delivery failed: {type(error).__name__}.")
         return False
 
 
@@ -392,10 +410,11 @@ def main():
     yesterday_iso = (now - timedelta(days=1)).strftime("%Y-%m-%d")
     time_str = now.strftime("%H:%M")
 
-    # Two UTC cron entries cover Cairo winter/summer time. Scheduled messages
-    # are sent only during the 21:00 Cairo hour; manual dispatch is explicit.
+    # Two UTC cron entries cover Cairo winter/summer time.
+    # Scheduled delivery is allowed only during the 21:00 Cairo hour.
     scheduled_delivery_window = EVENT_NAME != "schedule" or now.hour == 21
-    delivery_enabled = SEND_REMINDERS and scheduled_delivery_window
+    trainee_delivery_enabled = SEND_REMINDERS and scheduled_delivery_window
+    coach_report_enabled = SEND_COACH_REPORT and scheduled_delivery_window
 
     state = load_state()
     prune_state(state, today_iso)
@@ -511,151 +530,155 @@ def main():
         elif today_iso <= deadline <= tomorrow_iso:
             due_lines.append(f"- {team_name} (مهمة مشتركة): {task['name']} (الديدلاين: {deadline})")
 
-    if not delivery_enabled:
+    if not trainee_delivery_enabled and not coach_report_enabled:
         print(
             f"Data sync completed without sending. event={EVENT_NAME}, "
-            f"cairo_time={time_str}, scheduled_window={scheduled_delivery_window}"
+            f"cairo_time={time_str}, "
+            f"trainee_delivery_enabled={trainee_delivery_enabled}, "
+            f"coach_report_enabled={coach_report_enabled}"
         )
         return
 
-    # 6. Discover events for a single daily digest per trainee.
-    events_by_member = {}
-    hashes_by_member = {}
-    current_assignments = {}
-    current_overdue = {}
-    overdue_transition_members = {}
+    digests_sent = 0
+    if trainee_delivery_enabled:
+        # 6. Discover events for a single daily digest per trainee.
+        events_by_member = {}
+        hashes_by_member = {}
+        current_assignments = {}
+        current_overdue = {}
+        overdue_transition_members = {}
 
-    for task_id, record in task_records.items():
-        task = record["task"]
-        recipients = record["recipients"]
-        task_hash = stable_hash(task_id)
-        current_recipient_hashes = sorted(stable_hash(mid) for mid in recipients)
-        current_assignments[task_hash] = current_recipient_hashes
+        for task_id, record in task_records.items():
+            task = record["task"]
+            recipients = record["recipients"]
+            task_hash = stable_hash(task_id)
+            current_recipient_hashes = sorted(stable_hash(mid) for mid in recipients)
+            current_assignments[task_hash] = current_recipient_hashes
 
-        previous_recipients = set(state["task_assignments"].get(task_hash, []))
-        for mid in recipients:
-            recipient_hash = stable_hash(mid)
-            is_new_assignment = (
-                recipient_hash not in previous_recipients
-                if state["initialized"]
-                else task["created_date"] == today_iso
-            )
-            if is_new_assignment:
-                event_hash = make_event_key("new_task", task_id, mid, today_iso)
-                if event_hash not in state["sent_events"]:
-                    add_event(events_by_member, hashes_by_member, mid,
-                              "new_tasks", task, event_hash)
-
-            deadline = task["deadline"]
-            overdue_state_key = stable_hash(f"{task_id}|{mid}")
-            is_overdue = bool(not task["check"] and deadline and deadline < today_iso)
-            was_overdue = bool(state["task_overdue"].get(overdue_state_key, False))
-            current_overdue[overdue_state_key] = is_overdue
-
-            if is_overdue and not was_overdue:
-                # On the first activation, only alert tasks that became overdue
-                # yesterday; older overdue tasks are treated as baseline.
-                if state["initialized"] or deadline == yesterday_iso:
-                    event_hash = make_event_key("overdue", task_id, mid, today_iso)
+            previous_recipients = set(state["task_assignments"].get(task_hash, []))
+            for mid in recipients:
+                recipient_hash = stable_hash(mid)
+                is_new_assignment = (
+                    recipient_hash not in previous_recipients
+                    if state["initialized"]
+                    else task["created_date"] == today_iso
+                )
+                if is_new_assignment:
+                    event_hash = make_event_key("new_task", task_id, mid, today_iso)
                     if event_hash not in state["sent_events"]:
                         add_event(events_by_member, hashes_by_member, mid,
-                                  "overdue", task, event_hash)
-                        overdue_transition_members[overdue_state_key] = mid
+                                  "new_tasks", task, event_hash)
 
-            if task["check"]:
-                continue
+                deadline = task["deadline"]
+                overdue_state_key = stable_hash(f"{task_id}|{mid}")
+                is_overdue = bool(not task["check"] and deadline and deadline < today_iso)
+                was_overdue = bool(state["task_overdue"].get(overdue_state_key, False))
+                current_overdue[overdue_state_key] = is_overdue
 
-            if deadline == tomorrow_iso:
-                event_hash = make_event_key("due_tomorrow", task_id, mid, deadline)
+                if is_overdue and not was_overdue:
+                    # On the first activation, only alert tasks that became overdue
+                    # yesterday; older overdue tasks are treated as baseline.
+                    if state["initialized"] or deadline == yesterday_iso:
+                        event_hash = make_event_key("overdue", task_id, mid, today_iso)
+                        if event_hash not in state["sent_events"]:
+                            add_event(events_by_member, hashes_by_member, mid,
+                                      "overdue", task, event_hash)
+                            overdue_transition_members[overdue_state_key] = mid
+
+                if task["check"]:
+                    continue
+
+                if deadline == tomorrow_iso:
+                    event_hash = make_event_key("due_tomorrow", task_id, mid, deadline)
+                    if event_hash not in state["sent_events"]:
+                        add_event(events_by_member, hashes_by_member, mid,
+                                  "due_tomorrow", task, event_hash)
+
+        # 7. Add the 9pm Codeforces event only when verification is definitive.
+        for member in members:
+            mid = member["id"]
+            if solved_status.get(mid) is False:
+                event_hash = make_event_key("unsolved", today_iso, mid, today_iso)
                 if event_hash not in state["sent_events"]:
                     add_event(events_by_member, hashes_by_member, mid,
-                              "due_tomorrow", task, event_hash)
+                              "unsolved_today", None, event_hash)
 
-    # 7. Add the 9pm Codeforces event only when verification is definitive.
-    for member in members:
-        mid = member["id"]
-        if solved_status.get(mid) is False:
-            event_hash = make_event_key("unsolved", today_iso, mid, today_iso)
-            if event_hash not in state["sent_events"]:
-                add_event(events_by_member, hashes_by_member, mid,
-                          "unsolved_today", None, event_hash)
+        # 8. One combined Telegram digest per trainee; excuses suppress the entire digest.
+        digests_sent = 0
+        processed_event_hashes = {}
+        failed_digest_members = set()
+        for member in members:
+            mid = member["id"]
+            events = events_by_member.get(mid)
+            if not events:
+                continue
 
-    # 8. One combined Telegram digest per trainee; excuses suppress the entire digest.
-    digests_sent = 0
-    processed_event_hashes = {}
-    failed_digest_members = set()
-    for member in members:
-        mid = member["id"]
-        events = events_by_member.get(mid)
-        if not events:
-            continue
+            excuse = (
+                excuses_by_member.get(mid)
+                or excuses_by_identity.get(member["handle"].lower())
+                or excuses_by_identity.get(member["name"].lower())
+            )
+            event_hashes = hashes_by_member.get(mid, set())
 
-        excuse = (
-            excuses_by_member.get(mid)
-            or excuses_by_identity.get(member["handle"].lower())
-            or excuses_by_identity.get(member["name"].lower())
-        )
-        event_hashes = hashes_by_member.get(mid, set())
+            if excuse:
+                for event_hash in event_hashes:
+                    processed_event_hashes[event_hash] = {
+                        "date": today_iso,
+                        "status": "suppressed_excuse",
+                    }
+                continue
 
-        if excuse:
-            for event_hash in event_hashes:
-                processed_event_hashes[event_hash] = {
-                    "date": today_iso,
-                    "status": "suppressed_excuse",
-                }
-            continue
+            if not member["telegram_id"]:
+                for event_hash in event_hashes:
+                    processed_event_hashes[event_hash] = {
+                        "date": today_iso,
+                        "status": "skipped_no_telegram",
+                    }
+                continue
 
-        if not member["telegram_id"]:
-            for event_hash in event_hashes:
-                processed_event_hashes[event_hash] = {
-                    "date": today_iso,
-                    "status": "skipped_no_telegram",
-                }
-            continue
+            message = build_trainee_digest(member, events)
+            if send_telegram_message(member["telegram_id"], message):
+                digests_sent += 1
+                for event_hash in event_hashes:
+                    processed_event_hashes[event_hash] = {
+                        "date": today_iso,
+                        "status": "sent",
+                    }
+            else:
+                failed_digest_members.add(mid)
+                print(f"Digest delivery failed for member_hash={stable_hash(mid)}.")
 
-        message = build_trainee_digest(member, events)
-        if send_telegram_message(member["telegram_id"], message):
-            digests_sent += 1
-            for event_hash in event_hashes:
-                processed_event_hashes[event_hash] = {
-                    "date": today_iso,
-                    "status": "sent",
-                }
-        else:
-            failed_digest_members.add(mid)
-            print(f"Digest delivery failed for member_hash={stable_hash(mid)}.")
+        state["sent_events"].update(processed_event_hashes)
 
-    state["sent_events"].update(processed_event_hashes)
+        # Rebuild the assignment snapshot from live tasks; deleted tasks disappear.
+        # Keep newly-added recipients out when their digest failed, so the next
+        # scheduled run can rediscover and retry their new-assignment event.
+        state["task_assignments"] = {}
+        for task_id, record in task_records.items():
+            task_hash = stable_hash(task_id)
+            previous = set(state["task_assignments"].get(task_hash, []))
+            current = set(current_assignments.get(task_hash, []))
+            failed_new_recipients = {
+                stable_hash(mid)
+                for mid in record["recipients"]
+                if mid in failed_digest_members and stable_hash(mid) not in previous
+            }
+            state["task_assignments"][task_hash] = sorted(current - failed_new_recipients)
 
-    # Rebuild the assignment snapshot from live tasks; deleted tasks disappear.
-    # Keep newly-added recipients out when their digest failed, so the next
-    # scheduled run can rediscover and retry their new-assignment event.
-    state["task_assignments"] = {}
-    for task_id, record in task_records.items():
-        task_hash = stable_hash(task_id)
-        previous = set(state["task_assignments"].get(task_hash, []))
-        current = set(current_assignments.get(task_hash, []))
-        failed_new_recipients = {
-            stable_hash(mid)
-            for mid in record["recipients"]
-            if mid in failed_digest_members and stable_hash(mid) not in previous
-        }
-        state["task_assignments"][task_hash] = sorted(current - failed_new_recipients)
-
-    next_overdue_state = {}
-    for state_key, is_overdue in current_overdue.items():
-        member_id = overdue_transition_members.get(state_key)
-        was_overdue = bool(state["task_overdue"].get(state_key, False))
-        if is_overdue and member_id in failed_digest_members and not was_overdue:
-            next_overdue_state[state_key] = False
-        else:
-            next_overdue_state[state_key] = is_overdue
-    state["task_overdue"] = next_overdue_state
-    state["initialized"] = True
+        next_overdue_state = {}
+        for state_key, is_overdue in current_overdue.items():
+            member_id = overdue_transition_members.get(state_key)
+            was_overdue = bool(state["task_overdue"].get(state_key, False))
+            if is_overdue and member_id in failed_digest_members and not was_overdue:
+                next_overdue_state[state_key] = False
+            else:
+                next_overdue_state[state_key] = is_overdue
+        state["task_overdue"] = next_overdue_state
+        state["initialized"] = True
 
     # 9. One coach report per Cairo date.
     coach_report_sent = False
-    if today_iso not in state["coach_report_dates"]:
+    if coach_report_enabled and today_iso not in state["coach_report_dates"]:
         report = build_coach_report(
             today_iso, time_str, solved_lines, excused_lines,
             unsolved_lines, unknown_lines, due_lines, overdue_lines,
