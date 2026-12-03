@@ -9,7 +9,6 @@ from google.auth.transport.requests import Request
 from google.oauth2 import id_token
 
 from api._lib.auth import find_member_by_email, redis_command
-from api._lib.coach_access import get_coach_team_ids
 
 DEVICE_TOKEN_TTL = 30 * 24 * 60 * 60
 
@@ -31,6 +30,11 @@ def _device_token_key(token):
     return f"device:{digest}"
 
 
+def _is_primary_coach(email):
+    coach_email = os.environ.get("COACH_EMAIL", "").strip().lower()
+    return bool(coach_email and email == coach_email)
+
+
 def issue_device_token(credential):
     try:
         google_user = id_token.verify_oauth2_token(
@@ -49,14 +53,11 @@ def issue_device_token(credential):
     if not email or google_user.get("email_verified") is not True:
         raise InvalidGoogleCredential()
 
-    # Coach devices are authorized only by explicit team assignments.
-    coach_team_assignments = get_coach_team_ids(email)
-    if coach_team_assignments:
+    if _is_primary_coach(email):
         user = {
             "role": "coach",
             "email": email,
-            "name": (google_user.get("name") or "").strip(),
-            "team_assignments": coach_team_assignments
+            "name": (google_user.get("name") or "").strip()
         }
     else:
         member = find_member_by_email(email)
@@ -117,23 +118,15 @@ def get_device_user(handler):
     email = email_value.strip().lower()
 
     if record.get("role") == "coach":
-        current_team_assignments = get_coach_team_ids(email)
-        token_team_assignments = record.get("team_assignments")
-        if (
-            not current_team_assignments
-            or not isinstance(token_team_assignments, list)
-            or set(token_team_assignments) != set(current_team_assignments)
-        ):
+        if not _is_primary_coach(email):
             return None
-
         return {
             "role": "coach",
             "email": email,
-            "name": record.get("name") or "Coach",
-            "team_assignments": current_team_assignments
+            "name": record.get("name") or "Coach"
         }
 
-    if record.get("role") != "trainee":
+    if record.get("role") != "trainee" or _is_primary_coach(email):
         return None
 
     member = find_member_by_email(email)
