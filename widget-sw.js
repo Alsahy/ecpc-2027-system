@@ -1,4 +1,4 @@
-const CACHE_NAME = "ecpc-widget-shell-v2";
+const CACHE_NAME = "ecpc-widget-shell-v3";
 const SHELL = ["/widget.html", "/widget.webmanifest", "/widget-icon.svg"];
 
 self.addEventListener("install", event => {
