@@ -11,11 +11,10 @@ import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.lifecycle.lifecycleScope
-import androidx.glance.appwidget.updateAll
 import com.ecpc2027.widget.auth.DeviceTokenStore
 import com.ecpc2027.widget.data.DeviceApi
-import com.ecpc2027.widget.widget.EcpcHomeWidget
 import com.ecpc2027.widget.widget.WidgetCacheStore
+import com.ecpc2027.widget.widget.EcpcWidgetUpdater
 import com.ecpc2027.widget.widget.WidgetRefreshScheduler
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
@@ -167,7 +166,7 @@ class MainActivity : ComponentActivity() {
                 DeviceTokenStore.clear(this@MainActivity)
                 WidgetRefreshScheduler.cancel(this@MainActivity)
                 WidgetCacheStore.clear(this@MainActivity)
-                EcpcHomeWidget().updateAll(this@MainActivity)
+                EcpcWidgetUpdater.updateAll(this@MainActivity)
 
                 loginButton.visibility = android.view.View.VISIBLE
                 refreshButton.visibility = android.view.View.GONE
