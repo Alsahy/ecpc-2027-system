@@ -3,96 +3,63 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="14dp"
-    android:background="#080F1D">
+    android:padding="12dp"
+    android:background="#101827">
 
     <TextView
-        android:id="@+id/widget_title"
+        android:id="@+id/widget_heading"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="ECPC 2027"
-        android:textColor="#00DCF0"
-        android:textSize="15sp"
-        android:textStyle="bold" />
-
-    <TextView
-        android:id="@+id/widget_message"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:textColor="#FFFFFF"
-        android:textSize="13sp"
-        android:visibility="gone" />
-
-    <TextView
-        android:id="@+id/widget_name"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="7dp"
-        android:textColor="#FFFFFF"
-        android:textSize="16sp"
+        android:text="المهام"
+        android:textColor="#F3F4F6"
+        android:textSize="14sp"
         android:textStyle="bold"
-        android:visibility="gone" />
+        android:paddingStart="2dp"
+        android:paddingBottom="8dp" />
 
     <TextView
-        android:id="@+id/widget_team"
+        android:id="@+id/widget_empty"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textColor="#B8C4D6"
+        android:text="جارٍ تحميل المهام..."
+        android:textColor="#AAB5C5"
         android:textSize="12sp"
+        android:gravity="center"
+        android:padding="16dp"
         android:visibility="gone" />
 
-    <TextView
-        android:id="@+id/widget_summary"
+    <LinearLayout
+        android:id="@+id/widget_task_list"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="7dp"
-        android:textColor="#FFFFFF"
-        android:textSize="12sp"
-        android:visibility="gone" />
+        android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/widget_task_1"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:textColor="#FFFFFF"
-        android:textSize="12sp"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:visibility="gone" />
+        <LinearLayout
+            android:id="@+id/widget_task_card_1"
+            style="@style/WidgetTaskCard">
+            <TextView android:id="@+id/widget_task_title_1" style="@style/WidgetTaskTitle" />
+            <TextView android:id="@+id/widget_task_time_1" style="@style/WidgetTaskTime" />
+        </LinearLayout>
 
-    <TextView
-        android:id="@+id/widget_task_2"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="3dp"
-        android:textColor="#FFFFFF"
-        android:textSize="12sp"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:visibility="gone" />
+        <LinearLayout
+            android:id="@+id/widget_task_card_2"
+            style="@style/WidgetTaskCard">
+            <TextView android:id="@+id/widget_task_title_2" style="@style/WidgetTaskTitle" />
+            <TextView android:id="@+id/widget_task_time_2" style="@style/WidgetTaskTime" />
+        </LinearLayout>
 
-    <TextView
-        android:id="@+id/widget_task_3"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="3dp"
-        android:textColor="#FFFFFF"
-        android:textSize="12sp"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:visibility="gone" />
+        <LinearLayout
+            android:id="@+id/widget_task_card_3"
+            style="@style/WidgetTaskCard">
+            <TextView android:id="@+id/widget_task_title_3" style="@style/WidgetTaskTitle" />
+            <TextView android:id="@+id/widget_task_time_3" style="@style/WidgetTaskTime" />
+        </LinearLayout>
 
-    <TextView
-        android:id="@+id/widget_task_4"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="3dp"
-        android:textColor="#FFFFFF"
-        android:textSize="12sp"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:visibility="gone" />
-
+        <LinearLayout
+            android:id="@+id/widget_task_card_4"
+            style="@style/WidgetTaskCard">
+            <TextView android:id="@+id/widget_task_title_4" style="@style/WidgetTaskTitle" />
+            <TextView android:id="@+id/widget_task_time_4" style="@style/WidgetTaskTime" />
+        </LinearLayout>
+    </LinearLayout>
 </LinearLayout>
