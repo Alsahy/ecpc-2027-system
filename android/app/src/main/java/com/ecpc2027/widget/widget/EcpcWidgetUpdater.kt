@@ -148,7 +148,6 @@ object EcpcWidgetUpdater {
     ) {
         val dark = WidgetThemeStore.isDark(context)
         val background = if (dark) 0xFF101827.toInt() else 0xFFF3F5F8.toInt()
-        val card = if (dark) 0xFF192538.toInt() else 0xFFFFFFFF.toInt()
         val border = if (dark) 0xFF26364C.toInt() else 0xFFE0E5EC.toInt()
         val primary = if (dark) 0xFFF3F4F6.toInt() else 0xFF182230.toInt()
         val secondary = if (dark) 0xFFD6A83B.toInt() else 0xFF946A12.toInt()
