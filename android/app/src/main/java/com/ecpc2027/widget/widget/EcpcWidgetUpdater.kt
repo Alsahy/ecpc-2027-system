@@ -9,6 +9,7 @@ import android.view.View
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import com.ecpc2027.widget.R
 
 object EcpcWidgetUpdater {
     suspend fun updateAll(context: Context) {
@@ -36,7 +37,8 @@ object EcpcWidgetUpdater {
 
     private fun buildRemoteViews(context: Context, snapshot: JSONObject?): RemoteViews {
         val views = RemoteViews(context.packageName, com.ecpc2027.widget.R.layout.ecpc_widget_layout)
-        val connected = snapshot?.optBoolean("ok") == true
+        val data = snapshot ?: JSONObject()
+        val connected = data.optBoolean("ok")
 
         views.setTextViewText(R.id.widget_title, "ECPC 2027")
 
@@ -55,8 +57,8 @@ object EcpcWidgetUpdater {
         views.setViewVisibility(R.id.widget_message, View.GONE)
         setVisible(views, true)
 
-        val user = snapshot.optJSONObject("user")
-        val summary = snapshot.optJSONObject("summary")
+        val user = data.optJSONObject("user")
+        val summary = data.optJSONObject("summary")
         views.setTextViewText(
             R.id.widget_name,
             user?.optString("name").orEmpty().ifBlank { "متدرب ECPC" }
@@ -80,7 +82,7 @@ object EcpcWidgetUpdater {
             "مفتوحة: $open   |   متأخرة: $overdue   |   اليوم: $dueToday"
         )
 
-        val tasks = snapshot.optJSONArray("tasks")
+        val tasks = data.optJSONArray("tasks")
         val taskIds = intArrayOf(
             R.id.widget_task_1,
             R.id.widget_task_2,
