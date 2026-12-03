@@ -1,5 +1,19 @@
 {
   "framework": null,
   "buildCommand": "mkdir -p public && cp *.html public/ && cp widget.webmanifest widget-sw.js widget-icon.svg public/",
-  "outputDirectory": "public"
+  "outputDirectory": "public",
+  "rewrites": [
+    {
+      "source": "/api/auth/device",
+      "destination": "/api/device?action=issue"
+    },
+    {
+      "source": "/api/auth/device_revoke",
+      "destination": "/api/device?action=revoke"
+    },
+    {
+      "source": "/api/data/widget_device",
+      "destination": "/api/device?action=data"
+    }
+  ]
 }
