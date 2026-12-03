@@ -6,4 +6,5 @@
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="0"
     android:widgetCategory="home_screen"
+    android:configure="com.ecpc2027.widget.MainActivity"
     android:description="@string/widget_description" />
