@@ -53,34 +53,36 @@ class handler(BaseHTTPRequestHandler):
                     {"ok": False, "error": "Coach access required"}
                 )
 
-            assignments = user.get("team_assignments") or []
-            if not assignments:
-                return json_response(
-                    self, 403,
-                    {"ok": False, "error": "No teams are assigned to this coach"}
-                )
-
-            all_team_pages = query_database(os.environ["TEAMS_DB_ID"])
-            all_teams = [team_record(page) for page in all_team_pages]
-            teams = []
-            for assignment in assignments:
-                matches = [
-                    team for team in all_teams
-                    if team["id"] == assignment
-                    or (team.get("name") or "").strip().casefold() == assignment
-                ]
-                if len(matches) != 1:
-                    return json_response(
-                        self, 403,
-                        {"ok": False, "error": "A coach team assignment is missing or ambiguous"}
-                    )
-                if matches[0]["id"] not in {team["id"] for team in teams}:
-                    teams.append(matches[0])
-            visible_team_ids = {team["id"] for team in teams}
+            # There is one coach account today: COACH_EMAIL. It can view
+            # every team in the configured Teams database.
+            team_pages = query_database(os.environ["TEAMS_DB_ID"])
+            teams = [team_record(page) for page in team_pages]
+            visible_team_ids = {
+                team["id"] for team in teams if team.get("id")
+            }
             if not visible_team_ids:
                 return json_response(
-                    self, 403,
-                    {"ok": False, "error": "Assigned teams could not be found"}
+                    self, 200,
+                    {
+                        "ok": True,
+                        "generated_on": datetime.now(CAIRO_TZ).date().isoformat(),
+                        "coach": {
+                            "name": user.get("name") or "Coach",
+                            "email": user.get("email")
+                        },
+                        "teams": [],
+                        "summary": {
+                            "total_trainees": 0,
+                            "solved_today": 0,
+                            "not_solved_today": 0,
+                            "needs_attention": 0,
+                            "overdue_tasks": 0,
+                            "due_today_tasks": 0,
+                            "pending_team_tasks": 0,
+                            "open_personal_tasks": 0
+                        },
+                        "attention": []
+                    }
                 )
 
             members_filter = relation_filter("Team", sorted(visible_team_ids))
@@ -138,9 +140,7 @@ class handler(BaseHTTPRequestHandler):
                 deadline = parse_deadline(task.get("deadline"))
                 is_open = not task.get("check")
                 is_overdue = bool(is_open and deadline and deadline < today)
-                is_due_today = bool(
-                    is_open and deadline and deadline == today
-                )
+                is_due_today = bool(is_open and deadline and deadline == today)
 
                 is_shared = (
                     len(related_team_ids) == 1
