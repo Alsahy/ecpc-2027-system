@@ -35,7 +35,8 @@ For local builds, provide the same Web Client ID through a local Gradle property
 - GitHub Actions workflow for debug APK builds (`.github/workflows/android-build.yml`).
 
 ## Still pending
-- Successful CI build verification and a real device installation test.
+- CI debug APK build verified successfully in GitHub Actions (PR #1).
+- Real device installation, Google OAuth sign-in, and widget refresh tests remain pending.
 - Google Android OAuth client registration using the final signing certificate fingerprints.
 - Release signing and internal APK distribution.
 - Final UI polish and verification across different Android launchers and screen sizes.
