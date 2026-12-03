@@ -25,6 +25,26 @@ android {
         buildConfigField("String", "API_BASE_URL", "\"https://ecpc-2027-system.vercel.app\"")
     }
 
+    signingConfigs {
+        if (System.getenv("ANDROID_KEYSTORE_FILE") != null) {
+            create("release") {
+                storeFile = file(System.getenv("ANDROID_KEYSTORE_FILE")!!)
+                storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD") ?: ""
+                keyAlias = System.getenv("ANDROID_KEY_ALIAS") ?: ""
+                keyPassword = System.getenv("ANDROID_KEY_PASSWORD") ?: ""
+            }
+        }
+    }
+
+    buildTypes {
+        getByName("release") {
+            isMinifyEnabled = false
+            if (System.getenv("ANDROID_KEYSTORE_FILE") != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
+        }
+    }
+
     buildFeatures {
         compose = true
         buildConfig = true
