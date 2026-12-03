@@ -28,7 +28,7 @@
                     android:layout_height="wrap_content" android:text="0" android:textSize="21sp"
                     android:textStyle="bold" android:textColor="#F3F4F6"/>
                 <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:text="نشطون اليوم" android:textSize="10sp" android:textColor="#AAB5C5"/>
+                    android:text="حلّوا اليوم" android:textSize="10sp" android:textColor="#AAB5C5"/>
             </LinearLayout>
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
                 android:layout_weight="1" android:orientation="vertical">
