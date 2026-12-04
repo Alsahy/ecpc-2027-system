@@ -249,6 +249,8 @@ def send_telegram_message(chat_id: str, message: str) -> bool:
                 f"description={result.get('description', 'No description')}"
             )
             return False
+        message_id = result.get("result", {}).get("message_id")
+        print(f"Telegram accepted message: message_id={message_id}")
         return True
     except (requests.RequestException, ValueError) as error:
         print(f"Telegram delivery failed: {type(error).__name__}.")
@@ -540,6 +542,7 @@ def main():
         return
 
     digests_sent = 0
+    processed_event_hashes = {}
     if trainee_delivery_enabled:
         # 6. Discover events for a single daily digest per trainee.
         events_by_member = {}
@@ -604,8 +607,6 @@ def main():
                               "unsolved_today", None, event_hash)
 
         # 8. One combined Telegram digest per trainee; excuses suppress the entire digest.
-        digests_sent = 0
-        processed_event_hashes = {}
         failed_digest_members = set()
         for member in members:
             mid = member["id"]
@@ -678,7 +679,10 @@ def main():
 
     # 9. One coach report per Cairo date.
     coach_report_sent = False
-    if coach_report_enabled and today_iso not in state["coach_report_dates"]:
+    coach_report_skipped_duplicate = (
+        coach_report_enabled and today_iso in state["coach_report_dates"]
+    )
+    if coach_report_enabled and not coach_report_skipped_duplicate:
         report = build_coach_report(
             today_iso, time_str, solved_lines, excused_lines,
             unsolved_lines, unknown_lines, due_lines, overdue_lines,
@@ -694,6 +698,7 @@ def main():
         "Daily notification digest completed: "
         f"trainee_digests_sent={digests_sent}, "
         f"coach_report_sent={coach_report_sent}, "
+        f"coach_report_skipped_duplicate={coach_report_skipped_duplicate}, "
         f"events_recorded={len(processed_event_hashes)}, "
         f"cairo_date={today_iso}, cairo_time={time_str}"
     )
