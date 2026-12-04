@@ -242,7 +242,8 @@
     }
   },
   "coach_report_dates": [
-    "2026-12-03"
+    "2026-12-03",
+    "2026-12-04"
   ],
   "task_overdue": {
     "8e7b7021010ad54f65953bcf481e0964c7a44ba41de535230c18d41d5c8b62ec": false,
