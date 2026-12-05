@@ -7,7 +7,7 @@
   <title>ECPC 2027 | لوحة المتدرب</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg-navy: #070d19;
@@ -31,7 +31,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      font-family: 'Noto Sans Arabic', system-ui, -apple-system, sans-serif;
       background-color: var(--bg-navy);
       color: var(--text-main);
       min-height: 100vh;
@@ -318,6 +318,27 @@
     html[data-theme="light"] .error-box h2{color:#b91c1c}
     html[data-theme="light"] .task-card.is-done .task-name{color:#64748b}
     html[data-theme="light"] .theme-toggle{background:#fff;color:#1a2238;border-color:#cbd5e1}
+
+    /* Readability and warm-gold visual hierarchy */
+    body { font-family: 'Noto Sans Arabic', system-ui, -apple-system, sans-serif; }
+    .trainee-name, .section-title, .task-name { color: #FFD45A; }
+    .meta-badge { background: rgba(255, 212, 90, .12); color: #FFD45A; border-color: rgba(255, 212, 90, .34); }
+    .badge-category { background: #26354d; color: #d5deeb; border: 1px solid #3a4b65; }
+    .priority-urgent { background: #4a2029; color: #ffb4bd; border-color: #71313d; }
+    .priority-important { background: #594716; color: #ffe08a; border-color: #806522; }
+    .priority-maybe { background: #173653; color: #9bd7ff; border-color: #285b83; }
+    .task-name { font-size: 1.08rem; line-height: 1.75; }
+    .badge, .meta-badge { font-size: .86rem; }
+    .section-title { font-size: 1.16rem; }
+    html[data-theme="light"] .trainee-name,
+    html[data-theme="light"] .section-title,
+    html[data-theme="light"] .task-name { color: #8A6500; }
+    html[data-theme="light"] .meta-badge { background: #fff7d6; color: #8A6500; border-color: #ead58b; }
+    html[data-theme="light"] .badge-category { background: #f1f5f9; color: #475569; border-color: #e2e8f0; }
+    html[data-theme="light"] .priority-urgent { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+    html[data-theme="light"] .priority-important { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+    html[data-theme="light"] .priority-maybe { background: #e0f2fe; color: #075985; border-color: #bae6fd; }
+
   </style>
   <script>
     (() => {
