@@ -749,7 +749,8 @@ def main():
 
         queued_ids = set()
         if pending_items:
-            digests_queued = submit_pending_digests(today_iso, pending_items)
+            submit_pending_digests(today_iso, pending_items)
+            digests_queued = len(pending_items)
             queued_ids = {item["id"] for item in pending_items}
             for item in pending_items:
                 for event_hash in hashes_by_member.get(item["member_id"], set()):
