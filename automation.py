@@ -779,7 +779,7 @@ def main():
         report = build_coach_report(
             today_iso, time_str, solved_lines, excused_lines,
             unsolved_lines, unknown_lines, due_lines, overdue_lines,
-            digests_sent,
+            digests_queued,
         )
         coach_report_sent = send_telegram_message(TELEGRAM_CHAT_ID, report)
         if coach_report_sent:
