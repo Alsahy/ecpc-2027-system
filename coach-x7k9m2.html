@@ -723,7 +723,7 @@ html[data-theme="light"] .text-muted,html[data-theme="light"] .muted{color:#6875
       </div>
       <div id="excuses-summary" class="excuses-summary">جاري تحميل الأعذار...</div>
       <div id="excuses-list" class="excuses-list"><span class="empty-tasks">جاري تحميل الأعذار...</span></div>
-    </section>>
+    </section>
   </div>
 
   <script>
@@ -799,7 +799,7 @@ html[data-theme="light"] .text-muted,html[data-theme="light"] .muted{color:#6875
 
     function buildWhatsAppMemberLink(member, overdueTasks) {
       const handle = String(member.handle || "").trim();
-      const widgetUrl = `${SITE_BASE_URL}/?handle=${encodeURIComponent(handle)}`;
+      const widgetUrl = `${SITE_BASE_URL}/login.html`;
       const lines = [`أهلاً يا ${member.name} 👋`];
 
       if (!member.solved_today) {
