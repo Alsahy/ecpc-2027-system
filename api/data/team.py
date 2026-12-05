@@ -498,7 +498,21 @@ class handler(BaseHTTPRequestHandler):
                 redis_command(["SADD", index_key, digest_id])
                 redis_command(["EXPIRE", index_key, ttl])
                 stored += 1
-            return json_response(self, 200, {"ok": True, "stored": stored, "received": len(items)})
+            pending_total = 0
+            for digest_id in (redis_command(["SMEMBERS", index_key]) or []):
+                raw = redis_command(["GET", digest_item_key(str(digest_id))])
+                if not isinstance(raw, str):
+                    continue
+                try:
+                    current = json.loads(raw)
+                except json.JSONDecodeError:
+                    continue
+                if current.get("date") == date_iso and current.get("status") == "pending":
+                    pending_total += 1
+            return json_response(self, 200, {
+                "ok": True, "stored": stored, "received": len(items),
+                "pending_total": pending_total
+            })
         except (ValueError, json.JSONDecodeError):
             return json_response(self, 400, {"error": "Invalid digest payload"})
         except Exception:
