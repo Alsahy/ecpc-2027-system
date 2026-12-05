@@ -505,7 +505,10 @@ def main():
     # Queue digests during the evening window; GitHub schedule retries across
     # the 21:00-23:59 Cairo hours to tolerate scheduler delays and DST changes.
     scheduled_evening_window = EVENT_NAME != "schedule" or now.hour >= 21
-    digest_generation_enabled = scheduled_evening_window
+    digest_generation_enabled = (
+        (EVENT_NAME == "schedule" and now.hour >= 21)
+        or (EVENT_NAME == "workflow_dispatch" and SEND_REMINDERS)
+    )
     coach_report_enabled = SEND_COACH_REPORT and scheduled_evening_window
 
     state = load_state()
