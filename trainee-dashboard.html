@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3">
   <meta name="theme-color" content="#1A2238">
   <title>ECPC 2027 | Trainee Dashboard</title>
 
@@ -64,6 +64,8 @@
       font-weight: 800;
       font-size: 19px;
     }
+
+    .brand-logo { width: 40px; height: 40px; display: block; flex: 0 0 auto; border-radius: 10px; box-shadow: 0 3px 12px #0003; }
 
     .brand-mark {
       width: 38px;
@@ -449,6 +451,27 @@
     .task-form-message { color: var(--red); font-size: 12px; min-height: 18px; margin-top: 8px; }
     .hidden { display: none !important; }
 
+    #dashboard { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 22px; align-items: start; direction: rtl; }
+    .dashboard-nav { position: sticky; top: 18px; display: grid; gap: 8px; padding: 12px; border: 1px solid var(--border); border-radius: 16px; background: var(--white); box-shadow: 0 8px 24px #15213a0a; }
+    .dashboard-nav-item { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 48px; padding: 10px 13px; border: 1px solid transparent; border-radius: 11px; background: transparent; color: var(--muted); text-align: right; font-weight: 700; transition: background .18s ease, color .18s ease, border-color .18s ease, transform .18s ease; }
+    .dashboard-nav-item span:first-child { display: grid; place-items: center; width: 29px; height: 29px; border-radius: 9px; background: #eef1f6; color: var(--navy); font-size: 17px; }
+    .dashboard-nav-item:hover { background: #f6f7fa; color: var(--navy); transform: translateX(-2px); }
+    .dashboard-nav-item.active { background: var(--navy); color: #fff; border-color: var(--navy); box-shadow: 0 6px 16px #1a223826; }
+    .dashboard-nav-item.active span:first-child { background: var(--yellow); color: var(--navy); }
+    .dashboard-content { min-width: 0; }
+    .dashboard-view-panel[hidden] { display: none !important; }
+    html[data-theme="dark"] .dashboard-nav { background: #111c2e; border-color: #29384f; }
+    html[data-theme="dark"] .dashboard-nav-item { color: #a8b3c7; }
+    html[data-theme="dark"] .dashboard-nav-item span:first-child { background: #26354d; color: #e5eaf2; }
+    html[data-theme="dark"] .dashboard-nav-item:hover { background: #1b2a40; color: #fff; }
+    html[data-theme="dark"] .dashboard-nav-item.active { background: #26334e; border-color: #52617a; color: #fff; }
+    @media (max-width: 900px) {
+      #dashboard { grid-template-columns: 1fr; gap: 14px; }
+      .dashboard-nav { position: sticky; top: 0; z-index: 20; display: flex; overflow-x: auto; gap: 7px; padding: 8px; scrollbar-width: thin; }
+      .dashboard-nav-item { flex: 0 0 auto; width: auto; min-height: 42px; padding: 7px 12px; white-space: nowrap; }
+      .dashboard-nav-item span:first-child { width: 25px; height: 25px; }
+    }
+
     .footer {
       text-align: center;
       color: var(--muted);
@@ -483,6 +506,7 @@
       .brand {
         font-size: 15px;
       }
+      .brand-logo { width: 34px; height: 34px; }
 
       .top-actions button {
         padding: 7px 10px;
@@ -567,7 +591,7 @@ html[data-theme="dark"] #daily-excuse-message[data-state="error"] { color:#fca5a
 
   <header class="topbar">
     <div class="brand">
-      <div class="brand-mark">E</div>
+      <img class="brand-logo" src="/favicon.svg?v=3" alt="ECPC logo">
       <span>ECPC 2027</span>
     </div>
 
@@ -594,16 +618,23 @@ html[data-theme="dark"] #daily-excuse-message[data-state="error"] { color:#fca5a
     </div>
 
     <div id="dashboard" class="hidden">
-
+      <nav class="dashboard-nav" aria-label="أقسام لوحة المتدرب" role="tablist">
+        <button class="dashboard-nav-item active" type="button" role="tab" aria-selected="true" data-dashboard-view="activity"><span aria-hidden="true">⌂</span><span>نظرة عامة</span></button>
+        <button class="dashboard-nav-item" type="button" role="tab" aria-selected="false" data-dashboard-view="tasks"><span aria-hidden="true">✓</span><span>مهامي</span></button>
+        <button class="dashboard-nav-item" type="button" role="tab" aria-selected="false" data-dashboard-view="team-tasks"><span aria-hidden="true">👥</span><span>مهام الفريق</span></button>
+        <button class="dashboard-nav-item" type="button" role="tab" aria-selected="false" data-dashboard-view="archive"><span aria-hidden="true">▤</span><span>الأرشيف</span></button>
+        <button class="dashboard-nav-item" type="button" role="tab" aria-selected="false" data-dashboard-view="excuse"><span aria-hidden="true">✎</span><span>تسجيل عذر</span></button>
+      </nav>
+      <div class="dashboard-content">
       <section class="welcome">
         <div>
           <h1>أهلًا، <span id="welcome-name">متدرب</span> 👋</h1>
           <p>تابع تقدمك ومهامك الشخصية.</p>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;position:relative;z-index:1"><a class="team-link" href="/widget.html" target="_blank" rel="noopener">عرض Widget ↗</a><a class="team-link" href="/team-dashboard.html">متابعة الفريق ←</a></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;position:relative;z-index:1"><a class="team-link" href="/widget.html" target="_blank" rel="noopener">عرض Widget ↗</a><a class="team-link" href="/team.html">متابعة الفريق ←</a></div>
       </section>
 
-      <section class="section">
+      <section class="section dashboard-view-panel" data-dashboard-panel="activity">
         <div class="section-heading">
           <h2>نشاطك على Codeforces</h2>
         </div>
@@ -621,7 +652,17 @@ html[data-theme="dark"] #daily-excuse-message[data-state="error"] { color:#fca5a
         </div>
       </section>
 
-      <section class="section">
+      <section class="section dashboard-view-panel" data-dashboard-panel="team-tasks" hidden>
+        <div class="section-heading">
+          <div>
+            <h2>مهام الفريق المشتركة</h2>
+            <span class="muted">مهام يتابع الفريق إنجازها بحالة مشتركة واحدة</span>
+          </div>
+        </div>
+        <div id="shared-tasks" class="task-list"></div>
+      </section>
+
+      <section class="section dashboard-view-panel" data-dashboard-panel="tasks" hidden>
         <div class="section-heading">
           <div>
             <h2>مهامي</h2>
@@ -641,7 +682,7 @@ html[data-theme="dark"] #daily-excuse-message[data-state="error"] { color:#fca5a
         </div>
       </section>
 
-      <section class="section">
+      <section class="section dashboard-view-panel" data-dashboard-panel="archive" hidden>
         <div class="section-heading">
           <h2>أرشيف المهام</h2>
           <span class="muted">راجع المهام المكتملة أو أعدها للمهام الحالية</span>
@@ -655,7 +696,7 @@ html[data-theme="dark"] #daily-excuse-message[data-state="error"] { color:#fca5a
         </div>
       </section>
 
-      <section class="section excuse-section">
+      <section class="section excuse-section dashboard-view-panel" data-dashboard-panel="excuse" hidden>
         <div class="section-heading">
           <h2>تسجيل عذر اليوم</h2>
           <span class="muted">لو لم تتمكن من الحل اليوم، يمكنك تسجيل عذرك.</span>
@@ -666,6 +707,8 @@ html[data-theme="dark"] #daily-excuse-message[data-state="error"] { color:#fca5a
         <button id="open-daily-excuse" class="daily-excuse-open" type="button">📝 تسجيل العذر</button>
         <p id="daily-excuse-message" role="status" aria-live="polite"></p>
       </section>
+
+      </div>
 
       <div id="daily-excuse-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="daily-excuse-title">
         <form id="daily-excuse-form" class="task-modal daily-excuse-modal">
@@ -1023,6 +1066,7 @@ function render() {
   $("header-name").textContent = self.name || "";
 
   renderActivity(self);
+  renderSharedTasks();
   renderTaskList();
   renderArchive();
 
@@ -1064,6 +1108,20 @@ async function loadDashboard() {
     }
   }
 }
+
+document.querySelectorAll("[data-dashboard-view]").forEach(button => {
+  button.addEventListener("click", () => {
+    const view = button.dataset.dashboardView;
+    document.querySelectorAll("[data-dashboard-view]").forEach(item => {
+      const active = item === button;
+      item.classList.toggle("active", active);
+      item.setAttribute("aria-selected", String(active));
+    });
+    document.querySelectorAll("[data-dashboard-panel]").forEach(panel => {
+      panel.hidden = panel.dataset.dashboardPanel !== view;
+    });
+  });
+});
 
 $("task-tabs").addEventListener("click", event => {
   const button = event.target.closest("[data-filter]");
