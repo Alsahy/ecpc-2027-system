@@ -47,6 +47,8 @@ jobs:
           python-version: '3.11'
       - name: Validate automation syntax
         run: python -m py_compile automation.py
+      - name: Test notification flag configuration
+        run: bash tests/test_notification_flags.sh
 
   sync-and-notify:
     if: github.event_name != 'pull_request'
@@ -68,13 +70,19 @@ jobs:
       - name: Validate automation syntax
         run: python -m py_compile automation.py
 
+      - name: Configure notification flags
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          SCHEDULE_REMINDERS: ${{ vars.SEND_REMINDERS }}
+          DISPATCH_REMINDERS: ${{ inputs.send_reminders }}
+          DISPATCH_COACH_REPORT: ${{ inputs.send_coach_report }}
+        run: bash scripts/configure_notification_flags.sh
+
       - name: Run daily sync and notification digests
         env:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          SEND_REMINDERS: ${{ github.event_name == 'schedule' && vars.SEND_REMINDERS == 'true' || inputs.send_reminders == 'true' }}
-          SEND_COACH_REPORT: ${{ github.event_name == 'schedule' && 'true' || inputs.send_coach_report == 'true' }}
           GITHUB_EVENT_NAME: ${{ github.event_name }}
         run: python automation.py
 
