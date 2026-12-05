@@ -1,6 +1,7 @@
 
 import logging
 import hashlib
+import hmac
 import re
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -313,6 +314,53 @@ def activity_refresh_key(prefix, member_id):
     return f"activity-refresh:{prefix}:{digest}"
 
 
+
+DIGEST_INDEX_PREFIX = "coach-digests:index:"
+DIGEST_ITEM_PREFIX = "coach-digests:item:"
+
+
+def digest_item_key(digest_id):
+    return DIGEST_ITEM_PREFIX + hashlib.sha256(digest_id.encode("utf-8")).hexdigest()
+
+
+def digest_index_key(date_iso):
+    return DIGEST_INDEX_PREFIX + date_iso
+
+
+def cairo_seconds_until_expiry():
+    now = datetime.now(ZoneInfo("Africa/Cairo"))
+    tomorrow = (now.date()).fromordinal(now.date().toordinal() + 1)
+    end = datetime.combine(tomorrow, datetime.min.time(), tzinfo=ZoneInfo("Africa/Cairo"))
+    return max(60, int((end - now).total_seconds()))
+
+
+def read_json_body(handler, max_length=65536):
+    length = int(handler.headers.get("Content-Length", "0"))
+    if length <= 0 or length > max_length:
+        raise ValueError("Invalid request body")
+    payload = json.loads(handler.rfile.read(length))
+    if not isinstance(payload, dict):
+        raise ValueError("Invalid JSON object")
+    return payload
+
+
+def telegram_send(chat_id, message):
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    if not token or not chat_id:
+        raise RuntimeError("Telegram is not configured")
+    response = requests.post(
+        f"https://api.telegram.org/bot{token}/sendMessage",
+        json={"chat_id": str(chat_id), "text": str(message)[:3900],
+              "disable_web_page_preview": True},
+        timeout=15,
+    )
+    response.raise_for_status()
+    result = response.json()
+    if not isinstance(result, dict) or result.get("ok") is not True:
+        raise RuntimeError("Telegram rejected the message")
+    return result.get("result", {}).get("message_id")
+
+
 class handler(BaseHTTPRequestHandler):
 
     def _telegram_health(self):
@@ -400,7 +448,143 @@ class handler(BaseHTTPRequestHandler):
                 {"ok": False, "error": "Telegram connection check unavailable"}
             )
 
+    def _ingest_coach_digests(self):
+        expected = os.environ.get("DIGEST_INGEST_TOKEN", "").strip()
+        supplied = self.headers.get("Authorization", "")
+        if not expected or not hmac.compare_digest(supplied, "Bearer " + expected):
+            return json_response(self, 401, {"error": "Invalid ingestion credentials"})
+        try:
+            payload = read_json_body(self, 65536)
+            date_iso = str(payload.get("date", "")).strip()
+            items = payload.get("items")
+            if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date_iso):
+                return json_response(self, 400, {"error": "Invalid digest date"})
+            today = datetime.now(ZoneInfo("Africa/Cairo")).date().isoformat()
+            if date_iso != today:
+                return json_response(self, 410, {"error": "Digest batch date has expired"})
+            if not isinstance(items, list) or len(items) > 100:
+                return json_response(self, 400, {"error": "Invalid digest items"})
+            ttl = cairo_seconds_until_expiry()
+            stored = 0
+            index_key = digest_index_key(date_iso)
+            for item in items:
+                if not isinstance(item, dict):
+                    continue
+                digest_id = str(item.get("id", "")).strip()
+                member_id = str(item.get("member_id", "")).strip()
+                chat_id = str(item.get("chat_id", "")).strip()
+                message = str(item.get("message", "")).strip()
+                if not re.fullmatch(r"[a-f0-9]{64}", digest_id):
+                    continue
+                if (
+                    not re.fullmatch(r"[0-9a-fA-F-]{36}", member_id)
+                    or not re.fullmatch(r"-?\d{1,24}", chat_id)
+                    or not message or len(message) > 3900
+                ):
+                    continue
+                record = {
+                    "id": digest_id, "date": date_iso, "member_id": member_id,
+                    "member_name": str(item.get("member_name", ""))[:120],
+                    "team_name": str(item.get("team_name", ""))[:120],
+                    "chat_id": chat_id, "message": message,
+                    "events": item.get("events", []) if isinstance(item.get("events"), list) else [],
+                    "status": "pending", "created_at": datetime.now(ZoneInfo("Africa/Cairo")).isoformat()
+                }
+                key = digest_item_key(digest_id)
+                existing = redis_command(["GET", key])
+                if existing:
+                    continue
+                redis_command(["SET", key, json.dumps(record, ensure_ascii=False), "EX", ttl, "NX"])
+                redis_command(["SADD", index_key, digest_id])
+                redis_command(["EXPIRE", index_key, ttl])
+                stored += 1
+            pending_total = 0
+            for digest_id in (redis_command(["SMEMBERS", index_key]) or []):
+                raw = redis_command(["GET", digest_item_key(str(digest_id))])
+                if not isinstance(raw, str):
+                    continue
+                try:
+                    current = json.loads(raw)
+                except json.JSONDecodeError:
+                    continue
+                if current.get("date") == date_iso and current.get("status") == "pending":
+                    pending_total += 1
+            return json_response(self, 200, {
+                "ok": True, "stored": stored, "received": len(items),
+                "pending_total": pending_total
+            })
+        except (ValueError, json.JSONDecodeError):
+            return json_response(self, 400, {"error": "Invalid digest payload"})
+        except Exception:
+            logger.exception("COACH_DIGEST_INGEST_ERROR")
+            return json_response(self, 500, {"error": "Could not store coach digests"})
+
+    def _review_coach_digest(self, action):
+        user = get_current_user(self)
+        if not user:
+            return json_response(self, 401, {"error": "Authentication required"})
+        if user.get("role") != "coach":
+            return json_response(self, 403, {"error": "Coach access required"})
+        try:
+            payload = read_json_body(self, 4096)
+            digest_id = str(payload.get("digest_id", "")).strip()
+            if not re.fullmatch(r"[a-f0-9]{64}", digest_id):
+                return json_response(self, 400, {"error": "Invalid digest id"})
+            key = digest_item_key(digest_id)
+            lock_key = "coach-digests:lock:" + hashlib.sha256(digest_id.encode()).hexdigest()
+            if redis_command(["SET", lock_key, "1", "NX", "EX", 30]) is None:
+                return json_response(self, 409, {"error": "Digest is already being processed"})
+            try:
+                raw = redis_command(["GET", key])
+                if not isinstance(raw, str):
+                    return json_response(self, 404, {"error": "Digest not found or expired"})
+                item = json.loads(raw)
+                today = datetime.now(ZoneInfo("Africa/Cairo")).date().isoformat()
+                if item.get("date") != today:
+                    return json_response(self, 410, {"error": "Digest has expired"})
+                if item.get("status") != "pending":
+                    return json_response(self, 409, {"error": "Digest is no longer pending"})
+                if action == "skip":
+                    item["status"] = "skipped"
+                    item["reviewed_at"] = datetime.now(ZoneInfo("Africa/Cairo")).isoformat()
+                    redis_command(["SET", key, json.dumps(item, ensure_ascii=False), "KEEPTTL"])
+                    return json_response(self, 200, {"ok": True, "status": "skipped"})
+
+                item["status"] = "sending"
+                item["approved_at"] = datetime.now(ZoneInfo("Africa/Cairo")).isoformat()
+                redis_command(["SET", key, json.dumps(item, ensure_ascii=False), "KEEPTTL"])
+                try:
+                    message_id = telegram_send(item.get("chat_id"), item.get("message", ""))
+                except (requests.RequestException, ValueError):
+                    # Telegram may have accepted the request before the network failed or response parsing failed.
+                    item["status"] = "unknown"
+                    redis_command(["SET", key, json.dumps(item, ensure_ascii=False), "KEEPTTL"])
+                    return json_response(self, 502, {"error": "Telegram delivery result is uncertain; this digest will not be resent automatically"})
+                except Exception:
+                    item["status"] = "failed"
+                    redis_command(["SET", key, json.dumps(item, ensure_ascii=False), "KEEPTTL"])
+                    return json_response(self, 502, {"error": "Telegram rejected the message"})
+                item["status"] = "sent"
+                item["telegram_message_id"] = message_id
+                item["sent_at"] = datetime.now(ZoneInfo("Africa/Cairo")).isoformat()
+                redis_command(["SET", key, json.dumps(item, ensure_ascii=False), "KEEPTTL"])
+                return json_response(self, 200, {"ok": True, "status": "sent"})
+            finally:
+                redis_command(["DEL", lock_key])
+        except (ValueError, json.JSONDecodeError):
+            return json_response(self, 400, {"error": "Invalid review request"})
+        except Exception:
+            logger.exception("COACH_DIGEST_REVIEW_ERROR")
+            return json_response(self, 500, {"error": "Could not process coach digest"})
+
     def do_POST(self):
+        query = parse_qs(urlsplit(self.path).query)
+        if query.get("action") == ["ingest_digests"]:
+            return self._ingest_coach_digests()
+        if query.get("action") in (["approve_digest"], ["skip_digest"]):
+            return self._review_coach_digest(
+                "approve" if query.get("action") == ["approve_digest"] else "skip"
+            )
         try:
             user = get_current_user(self)
             if not user:
@@ -483,10 +667,39 @@ class handler(BaseHTTPRequestHandler):
             logger.exception("ACTIVITY_REFRESH_UNEXPECTED_ERROR")
             return json_response(self, 500, {"error": "Activity refresh service unavailable"})
 
+    def _coach_digests(self):
+        try:
+            user = get_current_user(self)
+            if not user:
+                return json_response(self, 401, {"error": "Authentication required"})
+            if user.get("role") != "coach":
+                return json_response(self, 403, {"error": "Coach access required"})
+            today = datetime.now(ZoneInfo("Africa/Cairo")).date().isoformat()
+            ids = redis_command(["SMEMBERS", digest_index_key(today)]) or []
+            items = []
+            for digest_id in ids:
+                raw = redis_command(["GET", digest_item_key(str(digest_id))])
+                if not isinstance(raw, str):
+                    continue
+                try:
+                    item = json.loads(raw)
+                except json.JSONDecodeError:
+                    continue
+                if item.get("date") == today and item.get("status") in ("pending", "sending", "sent", "skipped", "failed", "unknown"):
+                    item.pop("chat_id", None)
+                    items.append(item)
+            items.sort(key=lambda item: (item.get("team_name", ""), item.get("member_name", "")))
+            return json_response(self, 200, {"ok": True, "date": today, "items": items})
+        except Exception:
+            logger.exception("COACH_DIGEST_LIST_ERROR")
+            return json_response(self, 500, {"error": "Could not load coach digests"})
+
     def do_GET(self):
         query = parse_qs(urlsplit(self.path).query)
         if query.get("action") == ["telegram_health"]:
             return self._telegram_health()
+        if query.get("action") == ["coach_digests"]:
+            return self._coach_digests()
 
         try:
             user = get_current_user(self)
