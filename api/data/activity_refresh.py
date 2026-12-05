@@ -91,6 +91,9 @@ class handler(BaseHTTPRequestHandler):
             if not handle:
                 return json_response(self, 422, {"error": "This member has no Codeforces handle"})
 
+            if redis_command(["GET", rate_limit_key(member_id)]):
+                return json_response(self, 429, {"error": "This member was refreshed recently; please wait before trying again"})
+
             lock_key = f"activity-refresh:lock:{hashlib.sha256(member_id.encode('utf-8')).hexdigest()}"
             if redis_command(["SET", lock_key, "1", "NX", "EX", 45]) is None:
                 return json_response(self, 409, {"error": "This member is already being refreshed"})
