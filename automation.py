@@ -354,9 +354,8 @@ def build_trainee_digest(member: dict, events: dict) -> str:
             "حافظ على الاستمرارية وراجع صفحة تقدمك.",
         ])
 
-    handle = member.get("handle", "")
-    profile_url = f"{SITE_BASE_URL}/?handle={urllib.parse.quote(handle)}"
-    lines.extend(["", f"🔗 صفحتك: {profile_url}"])
+    profile_url = f"{SITE_BASE_URL}/login.html"
+    lines.extend(["", f"🔗 افتح لوحة ECPC وسجّل الدخول: {profile_url}"])
     return "\n".join(lines)[:3900]
 
 
@@ -369,7 +368,7 @@ def build_coach_report(
     unknown_lines: list[str],
     due_lines: list[str],
     overdue_lines: list[str],
-    trainee_digests_sent: int,
+    trainee_digests_queued: int,
 ) -> str:
     parts = [
         f"تقرير ECPC 2027 اليومي — {today_iso}",
@@ -393,7 +392,8 @@ def build_coach_report(
         f"🔴 مهام متأخرة ({len(overdue_lines)}):",
         "\n".join(overdue_lines) if overdue_lines else "لا يوجد.",
         "",
-        f"📩 ملخصات المتدربين المرسلة: {trainee_digests_sent}",
+        f"📬 ملخصات المتدربين بانتظار مراجعتك: {trainee_digests_queued}",
+        f"🔎 مراجعة الرسائل وإرسالها فرديًا: {SITE_BASE_URL}/login.html",
     ]
     return "\n".join(parts)[:3900]
 
@@ -471,6 +471,26 @@ def add_event(events_by_member: dict, hashes_by_member: dict, member_id: str,
         events_by_member[member_id]["unsolved_today"] = True
 
 
+# ================= Coach-reviewed digest handoff =================
+def submit_pending_digests(date_iso: str, items: list[dict]) -> int:
+    ingest_token = os.getenv("DIGEST_INGEST_TOKEN", "").strip()
+    if not ingest_token:
+        raise RuntimeError("DIGEST_INGEST_TOKEN is required to queue coach-reviewed digests.")
+    if not items and not ingest_token:
+        return 0
+    response = requests.post(
+        f"{SITE_BASE_URL}/api/data/team?action=ingest_digests",
+        headers={"Authorization": f"Bearer {ingest_token}"},
+        json={"date": date_iso, "items": items},
+        timeout=25,
+    )
+    response.raise_for_status()
+    result = response.json()
+    if not isinstance(result, dict) or result.get("ok") is not True:
+        raise RuntimeError("Vercel rejected the pending digest batch.")
+    return int(result.get("pending_total", result.get("stored", 0)))
+
+
 # ================= التنفيذ الرئيسي =================
 def main():
     if not NOTION_TOKEN:
@@ -482,11 +502,14 @@ def main():
     yesterday_iso = (now - timedelta(days=1)).strftime("%Y-%m-%d")
     time_str = now.strftime("%H:%M")
 
-    # Two UTC cron entries cover Cairo winter/summer time.
-    # Scheduled delivery is allowed only during the 21:00 Cairo hour.
-    scheduled_delivery_window = EVENT_NAME != "schedule" or now.hour == 21
-    trainee_delivery_enabled = SEND_REMINDERS and scheduled_delivery_window
-    coach_report_enabled = SEND_COACH_REPORT and scheduled_delivery_window
+    # Queue digests during the evening window; GitHub schedule retries across
+    # the 21:00-23:59 Cairo hours to tolerate scheduler delays and DST changes.
+    scheduled_evening_window = EVENT_NAME != "schedule" or now.hour >= 21
+    digest_generation_enabled = (
+        (EVENT_NAME == "schedule" and now.hour >= 21)
+        or (EVENT_NAME == "workflow_dispatch" and SEND_REMINDERS)
+    )
+    coach_report_enabled = SEND_COACH_REPORT and scheduled_evening_window
 
     state = load_state()
     prune_state(state, today_iso)
@@ -610,18 +633,16 @@ def main():
         elif today_iso <= deadline <= tomorrow_iso:
             due_lines.append(f"- {team_name} (مهمة مشتركة): {task['name']} (الديدلاين: {deadline})")
 
-    if not trainee_delivery_enabled and not coach_report_enabled:
+    if not digest_generation_enabled and not coach_report_enabled:
         print(
-            f"Data sync completed without sending. event={EVENT_NAME}, "
-            f"cairo_time={time_str}, "
-            f"trainee_delivery_enabled={trainee_delivery_enabled}, "
-            f"coach_report_enabled={coach_report_enabled}"
+            f"Data sync completed without notification work. event={EVENT_NAME}, "
+            f"cairo_time={time_str}, coach_report_enabled={coach_report_enabled}"
         )
         return
 
-    digests_sent = 0
+    digests_queued = 0
     processed_event_hashes = {}
-    if trainee_delivery_enabled:
+    if digest_generation_enabled:
         # 6. Discover events for a single daily digest per trainee.
         events_by_member = {}
         hashes_by_member = {}
@@ -684,8 +705,8 @@ def main():
                     add_event(events_by_member, hashes_by_member, mid,
                               "unsolved_today", None, event_hash)
 
-        # 8. One combined Telegram digest per trainee; excuses suppress the entire digest.
-        failed_digest_members = set()
+        # 8. Queue one combined digest per trainee for coach review.
+        pending_items = []
         for member in members:
             mid = member["id"]
             events = events_by_member.get(mid)
@@ -702,57 +723,50 @@ def main():
             if excuse:
                 for event_hash in event_hashes:
                     processed_event_hashes[event_hash] = {
-                        "date": today_iso,
-                        "status": "suppressed_excuse",
+                        "date": today_iso, "status": "suppressed_excuse",
                     }
                 continue
 
             if not member["telegram_id"]:
                 for event_hash in event_hashes:
                     processed_event_hashes[event_hash] = {
-                        "date": today_iso,
-                        "status": "skipped_no_telegram",
+                        "date": today_iso, "status": "skipped_no_telegram",
                     }
                 continue
 
             message = build_trainee_digest(member, events)
-            if send_telegram_message(member["telegram_id"], message):
-                digests_sent += 1
-                for event_hash in event_hashes:
+            event_list = sorted(event_hashes)
+            digest_id = stable_hash("|".join([today_iso, mid, *event_list]))
+            pending_items.append({
+                "id": digest_id,
+                "member_id": mid,
+                "member_name": member["name"],
+                "team_name": member["team"],
+                "chat_id": member["telegram_id"],
+                "message": message,
+                "events": [
+                    {"type": key, "count": len(value) if isinstance(value, list) else int(bool(value))}
+                    for key, value in events.items()
+                ],
+            })
+
+        if pending_items:
+            for item in pending_items:
+                for event_hash in hashes_by_member.get(item["member_id"], set()):
                     processed_event_hashes[event_hash] = {
-                        "date": today_iso,
-                        "status": "sent",
+                        "date": today_iso, "status": "pending_review",
+                        "digest_id": item["id"],
                     }
-            else:
-                failed_digest_members.add(mid)
-                print(f"Digest delivery failed for member_hash={stable_hash(mid)}.")
+        digests_queued = submit_pending_digests(today_iso, pending_items)
 
         state["sent_events"].update(processed_event_hashes)
 
-        # Rebuild the assignment snapshot from live tasks; deleted tasks disappear.
-        # Keep newly-added recipients out when their digest failed, so the next
-        # scheduled run can rediscover and retry their new-assignment event.
-        state["task_assignments"] = {}
-        for task_id, record in task_records.items():
-            task_hash = stable_hash(task_id)
-            previous = set(state["task_assignments"].get(task_hash, []))
-            current = set(current_assignments.get(task_hash, []))
-            failed_new_recipients = {
-                stable_hash(mid)
-                for mid in record["recipients"]
-                if mid in failed_digest_members and stable_hash(mid) not in previous
-            }
-            state["task_assignments"][task_hash] = sorted(current - failed_new_recipients)
-
-        next_overdue_state = {}
-        for state_key, is_overdue in current_overdue.items():
-            member_id = overdue_transition_members.get(state_key)
-            was_overdue = bool(state["task_overdue"].get(state_key, False))
-            if is_overdue and member_id in failed_digest_members and not was_overdue:
-                next_overdue_state[state_key] = False
-            else:
-                next_overdue_state[state_key] = is_overdue
-        state["task_overdue"] = next_overdue_state
+        # Preserve the previous recipient snapshot before rebuilding it.
+        state["task_assignments"] = {
+            stable_hash(task_id): sorted(set(current_assignments.get(stable_hash(task_id), [])))
+            for task_id in task_records
+        }
+        state["task_overdue"] = current_overdue
         state["initialized"] = True
 
     # 9. One coach report per Cairo date.
@@ -764,7 +778,7 @@ def main():
         report = build_coach_report(
             today_iso, time_str, solved_lines, excused_lines,
             unsolved_lines, unknown_lines, due_lines, overdue_lines,
-            digests_sent,
+            digests_queued,
         )
         coach_report_sent = send_telegram_message(TELEGRAM_CHAT_ID, report)
         if coach_report_sent:
@@ -774,7 +788,7 @@ def main():
 
     print(
         "Daily notification digest completed: "
-        f"trainee_digests_sent={digests_sent}, "
+        f"trainee_digests_queued={digests_queued}, "
         f"coach_report_sent={coach_report_sent}, "
         f"coach_report_skipped_duplicate={coach_report_skipped_duplicate}, "
         f"events_recorded={len(processed_event_hashes)}, "

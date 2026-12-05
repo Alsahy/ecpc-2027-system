@@ -514,6 +514,22 @@
       margin-top: 10px;
     }
 
+    .digest-review-panel { background:var(--card-navy); border:1px solid var(--card-border); border-radius:14px; padding:16px; margin:0 0 22px; }
+    .digest-review-head { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
+    .digest-review-head h2 { font-size:1.08rem; font-weight:800; }
+    .digest-review-note,.digest-review-status { color:var(--text-muted); font-size:.82rem; }
+    .digest-review-list { display:grid; gap:12px; }
+    .digest-review-card { border:1px solid var(--card-border); border-radius:11px; padding:13px; background:var(--subcard-navy); }
+    .digest-review-card header { display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:8px; }
+    .digest-review-card pre { white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; font-size:.86rem; line-height:1.7; color:var(--text-main); padding:10px; border-radius:8px; background:#050b16; direction:rtl; }
+    .digest-review-actions { display:flex; gap:8px; margin-top:10px; }
+    .digest-review-actions button { border:1px solid var(--card-border); border-radius:8px; padding:7px 13px; font:inherit; font-size:.82rem; font-weight:700; cursor:pointer; }
+    .digest-approve { background:var(--success-bg); color:var(--success); border-color:var(--success)!important; }
+    .digest-skip { background:var(--danger-bg); color:var(--danger); border-color:var(--danger)!important; }
+    .digest-review-actions button:disabled { opacity:.5; cursor:not-allowed; }
+    html[data-theme="light"] .digest-review-panel,html[data-theme="light"] .digest-review-card { background:#fff; border-color:#dce3ed; }
+    html[data-theme="light"] .digest-review-card pre { background:#f1f5f9; color:#20283a; }
+
     .excuse-chip {
       border: 1px solid var(--card-border);
       border-radius: 9px;
@@ -668,6 +684,19 @@ html[data-theme="light"] .text-muted,html[data-theme="light"] .muted{color:#6875
       </div>
     </div>
 
+
+    <section class="digest-review-panel" aria-labelledby="digest-review-title">
+      <div class="digest-review-head">
+        <div>
+          <h2 id="digest-review-title">مراجعة رسائل المتدربين</h2>
+          <p class="digest-review-note">كل رسالة تحتاج موافقة مستقلة. الرسائل غير المراجعة تنتهي صلاحيتها بنهاية اليوم.</p>
+        </div>
+        <button type="button" class="filter-btn" id="refresh-digests-btn">↻ تحديث القائمة</button>
+      </div>
+      <div id="digest-review-status" class="digest-review-status" role="status" aria-live="polite">جاري تحميل الرسائل...</div>
+      <div id="digest-review-list" class="digest-review-list"></div>
+    </section>
+
     <main id="gallery" class="teams-gallery">
       <div class="state-box">جاري تحميل بيانات الفرق...</div>
     </main>
@@ -694,7 +723,7 @@ html[data-theme="light"] .text-muted,html[data-theme="light"] .muted{color:#6875
       </div>
       <div id="excuses-summary" class="excuses-summary">جاري تحميل الأعذار...</div>
       <div id="excuses-list" class="excuses-list"><span class="empty-tasks">جاري تحميل الأعذار...</span></div>
-    </section>>
+    </section>
   </div>
 
   <script>
@@ -705,7 +734,10 @@ html[data-theme="light"] .text-muted,html[data-theme="light"] .muted{color:#6875
       update: "/api/tasks/update",
       logout: "/api/auth/logout",
       excuses: "/api/data/excuses",
-      refreshActivity: "/api/data/team"
+      refreshActivity: "/api/data/team",
+      coachDigests: "/api/data/team?action=coach_digests",
+      approveDigest: "/api/data/team?action=approve_digest",
+      skipDigest: "/api/data/team?action=skip_digest"
     };
     const SITE_BASE_URL = "https://ecpc-2027-system.vercel.app";
     let allMembers = [];
@@ -767,7 +799,7 @@ html[data-theme="light"] .text-muted,html[data-theme="light"] .muted{color:#6875
 
     function buildWhatsAppMemberLink(member, overdueTasks) {
       const handle = String(member.handle || "").trim();
-      const widgetUrl = `${SITE_BASE_URL}/?handle=${encodeURIComponent(handle)}`;
+      const widgetUrl = `${SITE_BASE_URL}/login.html`;
       const lines = [`أهلاً يا ${member.name} 👋`];
 
       if (!member.solved_today) {
@@ -1003,6 +1035,55 @@ html[data-theme="light"] .text-muted,html[data-theme="light"] .muted{color:#6875
       $("excuses-summary").textContent = "تعذر تحميل البيانات.";
     }
 
+
+    let coachDigests = [];
+
+    function renderCoachDigests() {
+      const list = $("digest-review-list");
+      if (!coachDigests.length) {
+        list.innerHTML = '<div class="state-box">لا توجد رسائل بانتظار المراجعة حاليًا.</div>';
+        return;
+      }
+      list.innerHTML = coachDigests.map((item) => {
+        const labels = {pending:"بانتظار المراجعة",sending:"جارٍ الإرسال",sent:"تم الإرسال",skipped:"تم التخطي",failed:"فشل مؤكد",unknown:"نتيجة الإرسال غير مؤكدة"};
+        const actions = item.status === "pending"
+          ? '<div class="digest-review-actions"><button class="digest-approve" type="button" onclick="reviewCoachDigest(\'' + escapeHTML(item.id) + '\',\'approve\',this)">موافقة وإرسال</button><button class="digest-skip" type="button" onclick="reviewCoachDigest(\'' + escapeHTML(item.id) + '\',\'skip\',this)">تخطي</button></div>'
+          : "";
+        const events = Array.isArray(item.events) ? item.events.map((event) => escapeHTML(event.type) + ": " + Number(event.count || 0)).join(" · ") : "";
+        return '<article class="digest-review-card"><header><strong>' + escapeHTML(item.member_name) + ' — ' + escapeHTML(item.team_name) + '</strong><span class="digest-review-note">' + escapeHTML(labels[item.status] || item.status) + '</span></header><p class="digest-review-note">' + events + '</p><pre>' + escapeHTML(item.message) + '</pre>' + actions + '</article>';
+      }).join("");
+    }
+
+    async function loadCoachDigests() {
+      const status = $("digest-review-status");
+      status.textContent = "جاري تحميل الرسائل...";
+      try {
+        const data = await apiRequest(API.coachDigests);
+        coachDigests = data.items || [];
+        renderCoachDigests();
+        status.textContent = "تاريخ المراجعة: " + data.date + " · رسائل معروضة: " + coachDigests.length;
+      } catch (error) {
+        status.textContent = error.message || "تعذر تحميل رسائل المراجعة.";
+      }
+    }
+
+    async function reviewCoachDigest(digestId, action, button) {
+      const card = button.closest(".digest-review-card");
+      const buttons = card ? card.querySelectorAll("button") : [button];
+      buttons.forEach((item) => { item.disabled = true; });
+      try {
+        await apiRequest(action === "approve" ? API.approveDigest : API.skipDigest, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ digest_id: digestId })
+        });
+        await loadCoachDigests();
+      } catch (error) {
+        buttons.forEach((item) => { item.disabled = false; });
+        alert(error.message || "تعذر تنفيذ المراجعة.");
+      }
+    }
+
     async function initCoachDashboard() {
       try {
         const session = await apiRequest(API.session);
@@ -1038,7 +1119,7 @@ html[data-theme="light"] .text-muted,html[data-theme="light"] .muted{color:#6875
         $("excuse-member-filter").addEventListener("change", () => loadExcuses().catch(showExcusesError));
         renderSummary(getCairoTodayISO());
         renderGallery();
-        await loadExcuses().catch(showExcusesError);
+        await Promise.all([loadExcuses().catch(showExcusesError), loadCoachDigests()]);
       } catch (error) {
         $("gallery").innerHTML = `<div class="state-box">${escapeHTML(error.message || "تعذر تحميل بيانات لوحة الكوتش.")}</div>`;
       }
@@ -1065,6 +1146,7 @@ html[data-theme="light"] .text-muted,html[data-theme="light"] .muted{color:#6875
       }finally{button.disabled=false;}
     }
     $("refresh-activity-btn").addEventListener("click",refreshAllActivity);
+    $("refresh-digests-btn").addEventListener("click", loadCoachDigests);
 
     $("logout-btn").addEventListener("click", async () => {
       const button = $("logout-btn");
@@ -1078,6 +1160,7 @@ html[data-theme="light"] .text-muted,html[data-theme="light"] .muted{color:#6875
       }
     });
 
+    window.reviewCoachDigest = reviewCoachDigest;
     window.setFilter = setFilter;
     window.toggleTask = toggleTask;
     initCoachDashboard();
