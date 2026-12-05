@@ -45,10 +45,15 @@ jobs:
         uses: actions/setup-python@v6
         with:
           python-version: '3.11'
+      - name: Install validation dependencies
+        run: pip install requests tzdata
       - name: Validate automation syntax
         run: python -m py_compile automation.py
       - name: Test notification flag configuration
         run: bash tests/test_notification_flags.sh
+
+      - name: Test Codeforces activity synchronization
+        run: python -m unittest discover -s tests -p 'test_*.py' -v
 
   sync-and-notify:
     if: github.event_name != 'pull_request'

@@ -173,46 +173,116 @@ def prune_state(state: dict, today_iso: str) -> None:
     state["coach_report_dates"] = retained_reports
 
 
-# ================= Codeforces =================
-def check_solved_today_cf(handle: str, today_iso: str) -> bool | None:
-    """True/False only when the API result is sufficiently complete; None means unknown."""
+# ================= Codeforces activity =================
+def calculate_streak(accepted_dates: set[str], today_iso: str) -> int:
+    """Keep yesterday's streak alive during today; expire it after a full missed day."""
+    today = datetime.strptime(today_iso, "%Y-%m-%d").date()
+    anchor = today if today_iso in accepted_dates else today - timedelta(days=1)
+    streak = 0
+    while anchor.isoformat() in accepted_dates:
+        streak += 1
+        anchor -= timedelta(days=1)
+    return streak
+
+
+def fetch_codeforces_activity(handle: str, today_iso: str) -> tuple[bool | None, int | None]:
+    """Return (solved_today, streak); None values mean Codeforces data is unknown."""
     if not handle:
-        return None
+        return None, None
 
-    url = (
-        "https://codeforces.com/api/user.status"
-        f"?handle={urllib.parse.quote(handle)}&from=1&count=1000"
-    )
+    endpoint = "https://codeforces.com/api/user.status"
+    offset = 1
+    page_size = 1000
+    accepted_dates: set[str] = set()
+    today = datetime.strptime(today_iso, "%Y-%m-%d").date()
+
     try:
-        response = requests.get(url, timeout=20)
+        while True:
+            response = requests.get(
+                endpoint,
+                params={"handle": handle, "from": offset, "count": page_size},
+                timeout=25,
+            )
+            response.raise_for_status()
+            data = response.json()
+            if data.get("status") != "OK":
+                return None, None
+
+            submissions = data.get("result", [])
+            if not isinstance(submissions, list):
+                return None, None
+            if not submissions:
+                break
+
+            passed_streak_boundary = False
+            for submission in submissions:
+                created = submission.get("creationTimeSeconds")
+                if not created:
+                    continue
+
+                submission_day = datetime.fromtimestamp(int(created), CAIRO_TZ).date()
+                if submission.get("verdict") == "OK":
+                    accepted_dates.add(submission_day.isoformat())
+
+                if today.isoformat() in accepted_dates:
+                    anchor = today - timedelta(days=1)
+                elif submission_day < today:
+                    anchor = today - timedelta(days=1)
+                else:
+                    anchor = today
+
+                while anchor.isoformat() in accepted_dates:
+                    anchor -= timedelta(days=1)
+
+                if submission_day < anchor:
+                    passed_streak_boundary = True
+                    break
+
+            if passed_streak_boundary or len(submissions) < page_size:
+                break
+
+            offset += len(submissions)
+            time.sleep(0.5)
+
+        return today_iso in accepted_dates, calculate_streak(accepted_dates, today_iso)
+
+    except (requests.RequestException, ValueError, KeyError, TypeError, OverflowError):
+        print(f"Codeforces activity unavailable for handle={handle!r}.")
+        return None, None
+
+
+def update_member_activity(
+    page_id: str,
+    solved_today: bool,
+    streak: int,
+    previous_solved_today: bool,
+    previous_streak: int,
+) -> bool:
+    """Persist verified activity to Notion; avoid unnecessary page writes."""
+    if solved_today == previous_solved_today and streak == previous_streak:
+        return True
+
+    url = f"https://api.notion.com/v1/pages/{page_id}"
+    payload = {
+        "properties": {
+            "Solved Today?": {"checkbox": solved_today},
+            "Streak": {"number": streak},
+        }
+    }
+    try:
+        response = requests.patch(url, headers=NOTION_HEADERS, json=payload, timeout=25)
         response.raise_for_status()
-        data = response.json()
-        if data.get("status") != "OK":
-            return None
-
-        submissions = data.get("result", [])
-        for submission in submissions:
-            created = submission.get("creationTimeSeconds")
-            if not created:
-                continue
-            submission_day = datetime.fromtimestamp(created, CAIRO_TZ).strftime("%Y-%m-%d")
-            if submission_day < today_iso:
-                return False
-            if submission_day == today_iso and submission.get("verdict") == "OK":
-                return True
-
-        # If the page is full and all entries are from today, there may be older
-        # submissions from today beyond the fetched page.
-        if len(submissions) >= 1000:
-            oldest = submissions[-1].get("creationTimeSeconds")
-            if oldest:
-                oldest_day = datetime.fromtimestamp(oldest, CAIRO_TZ).strftime("%Y-%m-%d")
-                if oldest_day >= today_iso:
-                    return None
+        print(
+            f"Notion activity updated: member_hash={stable_hash(page_id)}, "
+            f"solved_today={solved_today}, streak={streak}"
+        )
+        return True
+    except requests.RequestException as error:
+        print(
+            f"Notion activity update failed: member_hash={stable_hash(page_id)}, "
+            f"error={type(error).__name__}"
+        )
         return False
-    except (requests.RequestException, ValueError, KeyError, TypeError):
-        print(f"Codeforces verification unavailable for handle={handle!r}.")
-        return None
 
 
 # ================= Telegram =================
@@ -470,6 +540,7 @@ def main():
             "handle": get_text(props.get("Handle")),
             "telegram_id": get_text(props.get("Telegram ID")),
             "streak": get_number(props.get("Streak")),
+            "solved_today": get_checkbox(props.get("Solved Today?")),
             "team_ids": team_ids,
             "team": team_info.get("name") or "بدون فريق",
             "plan": get_text(props.get("Plan")) or team_info.get("plan") or "غير محدد",
@@ -493,10 +564,17 @@ def main():
 
     for member in members:
         mid = member["id"]
-        solved = check_solved_today_cf(member["handle"], today_iso)
+        solved, verified_streak = fetch_codeforces_activity(member["handle"], today_iso)
         solved_status[mid] = solved
+        if solved is not None and verified_streak is not None:
+            update_member_activity(
+                mid, solved, verified_streak,
+                member["solved_today"], member["streak"],
+            )
+            member["solved_today"] = solved
+            member["streak"] = verified_streak
         if member["handle"]:
-            time.sleep(0.35)
+            time.sleep(0.5)
 
         excuse = (
             excuses_by_member.get(mid)
