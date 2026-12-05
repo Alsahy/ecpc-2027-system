@@ -517,33 +517,27 @@ class handler(BaseHTTPRequestHandler):
             if not re.fullmatch(r"[a-f0-9]{64}", digest_id):
                 return json_response(self, 400, {"error": "Invalid digest id"})
             key = digest_item_key(digest_id)
-            raw = redis_command(["GET", key])
-            if not isinstance(raw, str):
-                return json_response(self, 404, {"error": "Digest not found or expired"})
-            item = json.loads(raw)
-            today = datetime.now(ZoneInfo("Africa/Cairo")).date().isoformat()
-            if item.get("date") != today:
-                return json_response(self, 410, {"error": "Digest has expired"})
-            if action == "skip":
-                if item.get("status") != "pending":
-                    return json_response(self, 409, {"error": "Digest is no longer pending"})
-                item["status"] = "skipped"
-                redis_command(["SET", key, json.dumps(item, ensure_ascii=False), "KEEPTTL"])
-                return json_response(self, 200, {"ok": True, "status": "skipped"})
-            if item.get("status") != "pending":
-                return json_response(self, 409, {"error": "Digest is no longer pending"})
             lock_key = "coach-digests:lock:" + hashlib.sha256(digest_id.encode()).hexdigest()
             if redis_command(["SET", lock_key, "1", "NX", "EX", 30]) is None:
                 return json_response(self, 409, {"error": "Digest is already being processed"})
             try:
-                # Re-read under the per-digest lock to prevent stale approvals.
                 raw = redis_command(["GET", key])
                 if not isinstance(raw, str):
                     return json_response(self, 404, {"error": "Digest not found or expired"})
                 item = json.loads(raw)
-                if item.get("status") != "pending" or item.get("date") != today:
+                today = datetime.now(ZoneInfo("Africa/Cairo")).date().isoformat()
+                if item.get("date") != today:
+                    return json_response(self, 410, {"error": "Digest has expired"})
+                if item.get("status") != "pending":
                     return json_response(self, 409, {"error": "Digest is no longer pending"})
+                if action == "skip":
+                    item["status"] = "skipped"
+                    item["reviewed_at"] = datetime.now(ZoneInfo("Africa/Cairo")).isoformat()
+                    redis_command(["SET", key, json.dumps(item, ensure_ascii=False), "KEEPTTL"])
+                    return json_response(self, 200, {"ok": True, "status": "skipped"})
+
                 item["status"] = "sending"
+                item["approved_at"] = datetime.now(ZoneInfo("Africa/Cairo")).isoformat()
                 redis_command(["SET", key, json.dumps(item, ensure_ascii=False), "KEEPTTL"])
                 try:
                     message_id = telegram_send(item.get("chat_id"), item.get("message", ""))
