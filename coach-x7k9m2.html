@@ -639,6 +639,8 @@ html[data-theme="light"] .text-muted,html[data-theme="light"] .muted{color:#6875
         <p class="brand-sub" id="last-updated-bar">جاري تحميل البيانات...</p>
       </div>
       <div class="summary-pills" id="summary-pills"></div>
+      <button type="button" class="filter-btn" id="refresh-activity-btn" title="تحديث نشاط جميع الأعضاء">↻ تحديث النشاط</button>
+      <span id="refresh-activity-status" class="brand-sub" role="status" aria-live="polite"></span>
       <button type="button" class="filter-btn" id="logout-btn">تسجيل الخروج</button>
     </header>
 
@@ -702,7 +704,8 @@ html[data-theme="light"] .text-muted,html[data-theme="light"] .muted{color:#6875
       team: "/api/data/team",
       update: "/api/tasks/update",
       logout: "/api/auth/logout",
-      excuses: "/api/data/excuses"
+      excuses: "/api/data/excuses",
+      refreshActivity: "/api/data/team"
     };
     const SITE_BASE_URL = "https://ecpc-2027-system.vercel.app";
     let allMembers = [];
@@ -1040,6 +1043,28 @@ html[data-theme="light"] .text-muted,html[data-theme="light"] .muted{color:#6875
         $("gallery").innerHTML = `<div class="state-box">${escapeHTML(error.message || "تعذر تحميل بيانات لوحة الكوتش.")}</div>`;
       }
     }
+
+    async function refreshAllActivity() {
+      const button=$("refresh-activity-btn"),status=$("refresh-activity-status");
+      if(button.disabled||!allMembers.length)return;
+      button.disabled=true;
+      let completed=0,changed=0,failed=0;
+      try{
+        for(let i=0;i<allMembers.length;i++){
+          status.textContent=`تحديث نشاط الأعضاء ${i+1} من ${allMembers.length}...`;
+          try{
+            const result=await apiRequest(API.refreshActivity,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({member_id:allMembers[i].id})});
+            completed++;if(result.changed)changed++;
+            const member=allMembers.find(item=>item.id===result.member_id);
+            if(member){member.solved_today=result.solved_today;member.streak=result.streak;}
+          }catch(_){failed++;}
+          if(i<allMembers.length-1)await new Promise(resolve=>setTimeout(resolve,1000));
+        }
+        renderSummary(getCairoTodayISO());renderGallery();
+        status.textContent=`اكتمل التحديث: ${completed} عضو، ${changed} تغيير، ${failed} تعذر تحديثهم.`;
+      }finally{button.disabled=false;}
+    }
+    $("refresh-activity-btn").addEventListener("click",refreshAllActivity);
 
     $("logout-btn").addEventListener("click", async () => {
       const button = $("logout-btn");

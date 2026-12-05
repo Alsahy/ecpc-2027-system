@@ -80,7 +80,7 @@ html[data-theme="light"] .team-link a { color:#1d4ed8; }
   <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch color theme" title="Switch color theme">◐ <span>Theme</span></button>
 <header class="topbar">
   <div class="brand"><div class="brand-mark">E</div><span>ECPC 2027 · متابعة الفريق</span></div>
-  <div class="actions"><a href="/trainee-dashboard.html">لوحة مهامي</a><button id="logout-btn" type="button">تسجيل الخروج</button></div>
+  <div class="actions"><a href="/trainee-dashboard.html">لوحة مهامي</a><button id="refresh-activity-btn" type="button" title="تحديث نشاط أعضاء فريقك">↻ تحديث النشاط</button><span id="refresh-activity-status" class="muted" role="status" aria-live="polite"></span><button id="logout-btn" type="button">تسجيل الخروج</button></div>
 </header>
 <main>
   <div id="loading" class="message"><strong>جاري تحميل بيانات الفريق...</strong></div>
@@ -115,6 +115,8 @@ html[data-theme="light"] .team-link a { color:#1d4ed8; }
 const $=id=>document.getElementById(id);
 let currentTeamId=null;
 let currentTeamLinks=[];
+let currentMembers=[];
+let currentTeamTasks=[];
 async function request(url,options={}){
   const response=await fetch(url,{credentials:"same-origin",cache:"no-store",...options});
   const data=await response.json().catch(()=>({}));
@@ -133,6 +135,8 @@ function taskMarkup(task,shared=false){
 function render(data){
   const team=data.teams?.[0],members=data.members||[];
   currentTeamId=team?.id||null;
+  currentMembers=members;
+  currentTeamTasks=data.team_tasks||[];
   if(!team||!members.length)throw new Error("لم يتم العثور على بيانات الفريق المرتبط بحسابك.");
   $("team-name").textContent=team.name||"فريقك";
   $("team-plan").textContent="Plan: "+(team.plan||"—");
@@ -196,6 +200,27 @@ async function load(){
     catch(error){$("team-links").innerHTML='<div class="empty">'+esc(error.message||"تعذر تحميل روابط الفريق.")+'</div>';}
   }catch(error){$("loading").classList.add("hidden");$("error").classList.remove("hidden");$("error-title").textContent="تعذر تحميل بيانات الفريق";$("error-text").textContent=error.message;}
 }
+async function refreshTeamActivity() {
+  const button=$("refresh-activity-btn"),status=$("refresh-activity-status");
+  if(button.disabled||!currentMembers.length)return;
+  button.disabled=true;
+  let completed=0,changed=0,failed=0;
+  try {
+    for(let i=0;i<currentMembers.length;i++){
+      status.textContent=`تحديث النشاط ${i+1} من ${currentMembers.length}...`;
+      try{
+        const result=await request("/api/data/team",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({member_id:currentMembers[i].id})});
+        completed++;if(result.changed)changed++;
+        const member=currentMembers.find(item=>item.id===result.member_id);
+        if(member){member.solved_today=result.solved_today;member.streak=result.streak;}
+      }catch(_){failed++;}
+      if(i<currentMembers.length-1)await new Promise(resolve=>setTimeout(resolve,1000));
+    }
+    render({teams:[{id:currentTeamId,name:$("team-name").textContent,plan:$("team-plan").textContent.replace("Plan: ","")}],members:currentMembers,team_tasks:currentTeamTasks});
+    status.textContent=`اكتمل التحديث: ${completed} عضو، ${changed} تغيير، ${failed} تعذر تحديثهم.`;
+  }finally{button.disabled=false;}
+}
+$("refresh-activity-btn").addEventListener("click",refreshTeamActivity);
 $("retry-btn").addEventListener("click",load);
 $("team-link-form").addEventListener("submit",addTeamLink);
 document.addEventListener("click",async event=>{

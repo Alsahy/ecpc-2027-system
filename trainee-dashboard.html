@@ -561,6 +561,8 @@ html[data-theme="dark"] #daily-excuse-message[data-state="error"] { color:#fca5a
 
     <div class="top-actions">
       <span id="header-name" class="muted" style="color:#d7dce6"></span>
+      <button id="refresh-activity-btn" type="button" title="تحديث نشاط أعضاء فريقك">↻ تحديث النشاط</button>
+      <span id="refresh-activity-status" class="muted" role="status" aria-live="polite" style="color:#d7dce6"></span>
       <button id="logout-btn" type="button">تسجيل الخروج</button>
     </div>
   </header>
@@ -709,7 +711,8 @@ const API = {
   logout: "/api/auth/logout",
   createTask: "/api/tasks/create",
   updateTask: "/api/tasks/update",
-  excuses: "/api/data/excuses"
+  excuses: "/api/data/excuses",
+  refreshActivity: "/api/data/team"
 };
 
 let currentData = null;
@@ -1193,6 +1196,29 @@ $("daily-excuse-form").addEventListener("submit", async event => {
     button.textContent = "إرسال العذر";
   }
 });
+
+async function refreshTeamActivity() {
+  const button = $("refresh-activity-btn"), status = $("refresh-activity-status");
+  const members = currentData?.members || [];
+  if (!members.length || button.disabled) return;
+  button.disabled = true;
+  let completed = 0, changed = 0, failed = 0;
+  try {
+    for (let i = 0; i < members.length; i++) {
+      status.textContent = `تحديث النشاط ${i + 1} من ${members.length}...`;
+      try {
+        const result = await getJSON(API.refreshActivity, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ member_id: members[i].id }) });
+        completed++; if (result.changed) changed++;
+        const member = currentData.members.find(item => item.id === result.member_id);
+        if (member) { member.solved_today = result.solved_today; member.streak = result.streak; }
+      } catch (_) { failed++; }
+      if (i < members.length - 1) await new Promise(resolve => setTimeout(resolve, 1000));
+    }
+    render();
+    status.textContent = `اكتمل التحديث: ${completed} عضو، ${changed} تغيير، ${failed} تعذر تحديثهم.`;
+  } finally { button.disabled = false; }
+}
+$("refresh-activity-btn").addEventListener("click", refreshTeamActivity);
 
 $("retry-btn").addEventListener("click", loadDashboard);
 
