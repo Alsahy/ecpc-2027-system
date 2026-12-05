@@ -1,12 +1,17 @@
 
 import logging
+import hashlib
+import re
+from datetime import datetime
+from zoneinfo import ZoneInfo
 import os
 import json
 from http.server import BaseHTTPRequestHandler
 
 import requests
 
-from api._lib.auth import get_current_user
+from api._lib.auth import get_current_user, redis_command
+from automation import fetch_codeforces_activity, get_number, get_text, update_member_activity
 
 
 NOTION_VERSION = "2022-06-28"
@@ -260,7 +265,108 @@ def json_response(handler, status, data):
     handler.wfile.write(body)
 
 
+def fetch_member_page(member_id):
+    response = requests.get(
+        f"{NOTION_API}/pages/{member_id}",
+        headers=notion_headers(),
+        timeout=15,
+    )
+    response.raise_for_status()
+    page = response.json()
+    if page.get("object") != "page" or page.get("id") != member_id:
+        raise ValueError("Invalid member page")
+    return page
+
+
+def activity_refresh_key(prefix, member_id):
+    digest = hashlib.sha256(member_id.encode("utf-8")).hexdigest()
+    return f"activity-refresh:{prefix}:{digest}"
+
+
 class handler(BaseHTTPRequestHandler):
+
+    def do_POST(self):
+        try:
+            user = get_current_user(self)
+            if not user:
+                return json_response(self, 401, {"error": "Authentication required"})
+
+            if user.get("role") not in ("coach", "trainee"):
+                return json_response(self, 403, {"error": "Access denied"})
+
+            length = int(self.headers.get("Content-Length", "0"))
+            if length <= 0 or length > 4096:
+                return json_response(self, 400, {"error": "Invalid request body"})
+
+            try:
+                payload = json.loads(self.rfile.read(length))
+            except (json.JSONDecodeError, UnicodeDecodeError):
+                return json_response(self, 400, {"error": "Invalid JSON"})
+            if not isinstance(payload, dict):
+                return json_response(self, 400, {"error": "Invalid JSON object"})
+
+            member_id = str(payload.get("member_id", "")).strip()
+            if not re.fullmatch(
+                r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}",
+                member_id,
+            ):
+                return json_response(self, 400, {"error": "Invalid member id"})
+
+            page = fetch_member_page(member_id)
+            props = page.get("properties", {})
+            teams = relation_ids(props, "Team")
+            if len(teams) != 1:
+                return json_response(self, 403, {"error": "Member team is not uniquely defined"})
+            if user["role"] == "trainee" and teams[0] != user["team_id"]:
+                return json_response(self, 403, {"error": "You can refresh members of your team only"})
+
+            handle = get_text(props.get("Handle")) or get_text(props.get("Codeforces"))
+            if not handle:
+                return json_response(self, 422, {"error": "This member has no Codeforces handle"})
+
+            cooldown_key = activity_refresh_key("cooldown", member_id)
+            if redis_command(["GET", cooldown_key]):
+                return json_response(self, 429, {"error": "This member was refreshed recently; please wait before trying again"})
+
+            lock_key = activity_refresh_key("lock", member_id)
+            if redis_command(["SET", lock_key, "1", "NX", "EX", 45]) is None:
+                return json_response(self, 409, {"error": "This member is already being refreshed"})
+
+            try:
+                today_iso = datetime.now(ZoneInfo("Africa/Cairo")).date().isoformat()
+                solved_today, streak = fetch_codeforces_activity(handle, today_iso)
+                if solved_today is None or streak is None:
+                    return json_response(self, 502, {"error": "Codeforces activity is temporarily unavailable; saved values were not changed"})
+
+                previous_solved = bool(props.get("Solved Today?", {}).get("checkbox", False))
+                previous_streak = get_number(props.get("Streak"))
+                updated = update_member_activity(
+                    member_id, solved_today, streak, previous_solved, previous_streak
+                )
+                if not updated:
+                    return json_response(self, 502, {"error": "Could not save activity to Notion"})
+
+                redis_command(["SET", cooldown_key, "1", "EX", 60])
+                return json_response(self, 200, {
+                    "ok": True,
+                    "member_id": member_id,
+                    "solved_today": solved_today,
+                    "streak": streak,
+                    "changed": solved_today != previous_solved or streak != previous_streak,
+                })
+            finally:
+                redis_command(["DEL", lock_key])
+
+        except requests.HTTPError as error:
+            status = error.response.status_code if error.response is not None else 502
+            logger.warning("ACTIVITY_REFRESH_UPSTREAM_HTTP_ERROR status=%s", status)
+            return json_response(self, 502, {"error": "Could not retrieve member activity"})
+        except (requests.RequestException, KeyError, ValueError, RuntimeError):
+            logger.exception("ACTIVITY_REFRESH_ERROR")
+            return json_response(self, 500, {"error": "Activity refresh service unavailable"})
+        except Exception:
+            logger.exception("ACTIVITY_REFRESH_UNEXPECTED_ERROR")
+            return json_response(self, 500, {"error": "Activity refresh service unavailable"})
 
     def do_GET(self):
         try:
