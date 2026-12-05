@@ -5,9 +5,9 @@ on:
     branches:
       - main
   schedule:
-    # 18:00 UTC = 9pm Cairo during DST; 19:00 UTC = 9pm Cairo during winter.
-    # automation.py sends scheduled messages only during the 21:00-21:59 Cairo hour.
-    - cron: '0 18,19 * * *'
+    # Retry through the Cairo evening window to tolerate GitHub scheduler delays
+    # and the UTC+2/UTC+3 seasonal offset. automation.py deduplicates by Cairo date.
+    - cron: '0 18,19,20 * * *'
   workflow_dispatch:
     inputs:
       send_reminders:
@@ -92,6 +92,7 @@ jobs:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          DIGEST_INGEST_TOKEN: ${{ secrets.DIGEST_INGEST_TOKEN }}
           GITHUB_EVENT_NAME: ${{ github.event_name }}
         run: python automation.py
 
