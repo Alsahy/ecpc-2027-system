@@ -457,7 +457,7 @@ class handler(BaseHTTPRequestHandler):
             payload = read_json_body(self, 65536)
             date_iso = str(payload.get("date", "")).strip()
             items = payload.get("items")
-            if not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", date_iso):
+            if not re.fullmatch(r"\d{4}-\\d{2}-\\d{2}", date_iso):
                 return json_response(self, 400, {"error": "Invalid digest date"})
             today = datetime.now(ZoneInfo("Africa/Cairo")).date().isoformat()
             if date_iso != today:
