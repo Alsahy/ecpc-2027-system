@@ -50,6 +50,9 @@ jobs:
       - name: Test notification flag configuration
         run: bash tests/test_notification_flags.sh
 
+      - name: Test Codeforces activity synchronization
+        run: python -m unittest discover -s tests -p 'test_*.py' -v
+
   sync-and-notify:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
