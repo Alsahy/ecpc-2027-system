@@ -114,7 +114,7 @@ html[data-theme="light"] .team-link a { color:#1d4ed8; }
 "use strict";
 const $=id=>document.getElementById(id);
 let currentTeamId=null;
-let currentTeamLinks=[];\nlet currentMembers=[];
+let currentTeamLinks=[];\nlet currentMembers=[];\nlet currentTeamTasks=[];
 async function request(url,options={}){
   const response=await fetch(url,{credentials:"same-origin",cache:"no-store",...options});
   const data=await response.json().catch(()=>({}));
@@ -132,7 +132,7 @@ function taskMarkup(task,shared=false){
 }
 function render(data){
   const team=data.teams?.[0],members=data.members||[];
-  currentTeamId=team?.id||null;\n  currentMembers=members;
+  currentTeamId=team?.id||null;\n  currentMembers=members;\n  currentTeamTasks=data.team_tasks||[];
   if(!team||!members.length)throw new Error("لم يتم العثور على بيانات الفريق المرتبط بحسابك.");
   $("team-name").textContent=team.name||"فريقك";
   $("team-plan").textContent="Plan: "+(team.plan||"—");
@@ -212,7 +212,7 @@ async function refreshTeamActivity() {
       }catch(_){failed++;}
       if(i<currentMembers.length-1)await new Promise(resolve=>setTimeout(resolve,1000));
     }
-    render({teams:[{id:currentTeamId,name:$("team-name").textContent,plan:$("team-plan").textContent.replace("Plan: ","")}],members:currentMembers,team_tasks:[]});
+    render({teams:[{id:currentTeamId,name:$("team-name").textContent,plan:$("team-plan").textContent.replace("Plan: ","")}],members:currentMembers,team_tasks:currentTeamTasks});
     status.textContent=`اكتمل التحديث: ${completed} عضو، ${changed} تغيير، ${failed} تعذر تحديثهم.`;
   }finally{button.disabled=false;}
 }
