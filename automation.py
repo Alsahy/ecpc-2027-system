@@ -476,7 +476,7 @@ def submit_pending_digests(date_iso: str, items: list[dict]) -> int:
     ingest_token = os.getenv("DIGEST_INGEST_TOKEN", "").strip()
     if not ingest_token:
         raise RuntimeError("DIGEST_INGEST_TOKEN is required to queue coach-reviewed digests.")
-    if not items:
+    if not items and not ingest_token:
         return 0
     response = requests.post(
         f"{SITE_BASE_URL}/api/data/team?action=ingest_digests",
@@ -488,7 +488,7 @@ def submit_pending_digests(date_iso: str, items: list[dict]) -> int:
     result = response.json()
     if not isinstance(result, dict) or result.get("ok") is not True:
         raise RuntimeError("Vercel rejected the pending digest batch.")
-    return int(result.get("stored", 0))
+    return int(result.get("pending_total", result.get("stored", 0)))
 
 
 # ================= التنفيذ الرئيسي =================
@@ -751,14 +751,13 @@ def main():
             })
 
         if pending_items:
-            submit_pending_digests(today_iso, pending_items)
-            digests_queued = len(pending_items)
             for item in pending_items:
                 for event_hash in hashes_by_member.get(item["member_id"], set()):
                     processed_event_hashes[event_hash] = {
                         "date": today_iso, "status": "pending_review",
                         "digest_id": item["id"],
                     }
+        digests_queued = submit_pending_digests(today_iso, pending_items)
 
         state["sent_events"].update(processed_event_hashes)
 
