@@ -275,6 +275,14 @@ def fetch_member_page(member_id):
     page = response.json()
     if page.get("object") != "page" or page.get("id") != member_id:
         raise ValueError("Invalid member page")
+
+    parent = page.get("parent") or {}
+    if (
+        parent.get("type") != "database_id"
+        or parent.get("database_id") != os.environ["MEMBERS_DB_ID"]
+    ):
+        raise ValueError("Requested page is not a member record")
+
     return page
 
 
