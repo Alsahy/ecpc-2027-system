@@ -315,7 +315,6 @@ def activity_refresh_key(prefix, member_id):
 
 
 
-DIGEST_TTL_SECONDS = 36 * 60 * 60
 DIGEST_INDEX_PREFIX = "coach-digests:index:"
 DIGEST_ITEM_PREFIX = "coach-digests:item:"
 
@@ -460,6 +459,9 @@ class handler(BaseHTTPRequestHandler):
             items = payload.get("items")
             if not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", date_iso):
                 return json_response(self, 400, {"error": "Invalid digest date"})
+            today = datetime.now(ZoneInfo("Africa/Cairo")).date().isoformat()
+            if date_iso != today:
+                return json_response(self, 410, {"error": "Digest batch date has expired"})
             if not isinstance(items, list) or len(items) > 100:
                 return json_response(self, 400, {"error": "Invalid digest items"})
             ttl = cairo_seconds_until_expiry()
@@ -474,7 +476,11 @@ class handler(BaseHTTPRequestHandler):
                 message = str(item.get("message", "")).strip()
                 if not re.fullmatch(r"[a-f0-9]{64}", digest_id):
                     continue
-                if not member_id or not chat_id or not message or len(message) > 3900:
+                if (
+                    not re.fullmatch(r"[0-9a-fA-F-]{36}", member_id)
+                    or not re.fullmatch(r"-?\\d{1,24}", chat_id)
+                    or not message or len(message) > 3900
+                ):
                     continue
                 record = {
                     "id": digest_id, "date": date_iso, "member_id": member_id,
