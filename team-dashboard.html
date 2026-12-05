@@ -209,7 +209,7 @@ async function refreshTeamActivity() {
     for(let i=0;i<currentMembers.length;i++){
       status.textContent=`تحديث النشاط ${i+1} من ${currentMembers.length}...`;
       try{
-        const result=await request("/api/data/activity_refresh",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({member_id:currentMembers[i].id})});
+        const result=await request("/api/data/team",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({member_id:currentMembers[i].id})});
         completed++;if(result.changed)changed++;
         const member=currentMembers.find(item=>item.id===result.member_id);
         if(member){member.solved_today=result.solved_today;member.streak=result.streak;}
