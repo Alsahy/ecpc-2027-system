@@ -368,7 +368,7 @@ def build_coach_report(
     unknown_lines: list[str],
     due_lines: list[str],
     overdue_lines: list[str],
-    trainee_digests_sent: int,
+    trainee_digests_queued: int,
 ) -> str:
     parts = [
         f"تقرير ECPC 2027 اليومي — {today_iso}",
@@ -392,7 +392,7 @@ def build_coach_report(
         f"🔴 مهام متأخرة ({len(overdue_lines)}):",
         "\n".join(overdue_lines) if overdue_lines else "لا يوجد.",
         "",
-        f"📬 ملخصات المتدربين بانتظار مراجعتك: {trainee_digests_sent}",
+        f"📬 ملخصات المتدربين بانتظار مراجعتك: {trainee_digests_queued}",
         f"🔎 مراجعة الرسائل وإرسالها فرديًا: {SITE_BASE_URL}/login.html",
     ]
     return "\n".join(parts)[:3900]
@@ -750,11 +750,9 @@ def main():
                 ],
             })
 
-        queued_ids = set()
         if pending_items:
             submit_pending_digests(today_iso, pending_items)
             digests_queued = len(pending_items)
-            queued_ids = {item["id"] for item in pending_items}
             for item in pending_items:
                 for event_hash in hashes_by_member.get(item["member_id"], set()):
                     processed_event_hashes[event_hash] = {
@@ -765,7 +763,6 @@ def main():
         state["sent_events"].update(processed_event_hashes)
 
         # Preserve the previous recipient snapshot before rebuilding it.
-        previous_assignments = state.get("task_assignments", {})
         state["task_assignments"] = {
             stable_hash(task_id): sorted(set(current_assignments.get(stable_hash(task_id), [])))
             for task_id in task_records
