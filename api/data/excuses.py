@@ -19,6 +19,9 @@ MAX_BODY_SIZE = 8000
 CAIRO_TZ = ZoneInfo("Africa/Cairo")
 logger = logging.getLogger(__name__)
 
+# Keep the API fallback aligned with automation.py and db_ids.json.
+EXCUSES_DB_ID = os.getenv("EXCUSES_DB_ID", "4269f76abfb3813cb149c6c895d4a714").strip()
+
 
 def send_json(handler, status, payload):
     body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
@@ -40,7 +43,7 @@ def notion_headers():
 
 def database_schema():
     response = requests.get(
-        f"{NOTION_API}/databases/{os.environ['EXCUSES_DB_ID']}",
+        f"{NOTION_API}/databases/{EXCUSES_DB_ID}",
         headers=notion_headers(),
         timeout=15,
     )
@@ -182,7 +185,7 @@ class handler(BaseHTTPRequestHandler):
                 filters.append({"property": "Member", "relation": {"contains": member_id}})
 
             pages = notion_query(
-                os.environ["EXCUSES_DB_ID"],
+                EXCUSES_DB_ID,
                 {"filter": {"and": filters}, "page_size": 100},
             )
             excuses = []
@@ -232,7 +235,7 @@ class handler(BaseHTTPRequestHandler):
                 f"{NOTION_API}/pages",
                 headers=notion_headers(),
                 json={
-                    "parent": {"database_id": os.environ["EXCUSES_DB_ID"]},
+                    "parent": {"database_id": EXCUSES_DB_ID},
                     "properties": {
                         title_name: {"title": [{"text": {"content": reason}}]},
                         "Date": {"date": {"start": excuse_date}},
