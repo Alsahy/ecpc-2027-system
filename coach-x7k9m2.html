@@ -783,8 +783,7 @@ html[data-theme="light"] .text-muted,html[data-theme="light"] .muted{color:#6875
       lines.push(`🔗 لوحتك: ${widgetUrl}`);
 
       const phone = String(member.whatsapp || "").replace(/\D/g, "");
-      const message = encodeURIComponent(lines.join("
-"));
+      const message = encodeURIComponent(lines.join("\n"));
       return phone ? `https://wa.me/${phone}?text=${message}` : `https://wa.me/?text=${message}`;
     }
 
@@ -796,8 +795,7 @@ html[data-theme="light"] .text-muted,html[data-theme="light"] .muted{color:#6875
         const overdueText = overdue ? ` | 🔴 متأخرات: ${overdue}` : "";
         lines.push(`${status} ${member.name} (🔥 ${Number(member.streak || 0)})${overdueText}`);
       });
-      return `https://wa.me/?text=${encodeURIComponent(lines.join("
-"))}`;
+      return `https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`;
     }
 
     function getMemberPendingTasks(member, todayCairo) {
