@@ -277,9 +277,30 @@ def fetch_member_page(member_id):
         raise ValueError("Invalid member page")
 
     parent = page.get("parent") or {}
+    configured_members_db_id = os.environ.get("MEMBERS_DB_ID", "")
+    parent_database_id = parent.get("database_id", "")
+    normalized_parent_database_id = str(parent_database_id).replace("-", "").lower()
+    normalized_configured_database_id = str(configured_members_db_id).replace("-", "").lower()
+    parent_database_matches = (
+        bool(normalized_parent_database_id)
+        and normalized_parent_database_id == normalized_configured_database_id
+    )
+
+    # Log only structural metadata; never log page IDs or environment values.
+    logger.warning(
+        "MEMBER_PAGE_PARENT_CHECK type=%s database_id_present=%s "
+        "configured_database_id_present=%s normalized_database_match=%s "
+        "data_source_id_present=%s",
+        parent.get("type", "missing"),
+        bool(parent_database_id),
+        bool(configured_members_db_id),
+        parent_database_matches,
+        bool(parent.get("data_source_id")),
+    )
+
     if (
         parent.get("type") != "database_id"
-        or parent.get("database_id") != os.environ["MEMBERS_DB_ID"]
+        or not parent_database_matches
     ):
         raise ValueError("Requested page is not a member record")
 
