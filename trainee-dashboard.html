@@ -1208,6 +1208,7 @@ $("daily-excuse-form").addEventListener("submit", async event => {
     button.textContent = "إرسال العذر";
   }
 });
+
 async function refreshTeamActivity() {
   const button = $("refresh-activity-btn"), status = $("refresh-activity-status");
   const members = currentData?.members || [];
