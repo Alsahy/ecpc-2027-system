@@ -639,7 +639,9 @@ html[data-theme="light"] .text-muted,html[data-theme="light"] .muted{color:#6875
         <p class="brand-sub" id="last-updated-bar">جاري تحميل البيانات...</p>
       </div>
       <div class="summary-pills" id="summary-pills"></div>
-      <button type="button" class="filter-btn" id="refresh-activity-btn" title="تحديث نشاط جميع الأعضاء">↻ تحديث النشاط</button>\n      <span id="refresh-activity-status" class="brand-sub" role="status" aria-live="polite"></span>\n      <button type="button" class="filter-btn" id="logout-btn">تسجيل الخروج</button>
+      <button type="button" class="filter-btn" id="refresh-activity-btn" title="تحديث نشاط جميع الأعضاء">↻ تحديث النشاط</button>
+      <span id="refresh-activity-status" class="brand-sub" role="status" aria-live="polite"></span>
+      <button type="button" class="filter-btn" id="logout-btn">تسجيل الخروج</button>
     </header>
 
     <div class="controls-bar">
@@ -702,7 +704,8 @@ html[data-theme="light"] .text-muted,html[data-theme="light"] .muted{color:#6875
       team: "/api/data/team",
       update: "/api/tasks/update",
       logout: "/api/auth/logout",
-      excuses: "/api/data/excuses",\n      refreshActivity: "/api/data/activity_refresh"
+      excuses: "/api/data/excuses",
+      refreshActivity: "/api/data/activity_refresh"
     };
     const SITE_BASE_URL = "https://ecpc-2027-system.vercel.app";
     let allMembers = [];
@@ -780,7 +783,8 @@ html[data-theme="light"] .text-muted,html[data-theme="light"] .muted{color:#6875
       lines.push(`🔗 لوحتك: ${widgetUrl}`);
 
       const phone = String(member.whatsapp || "").replace(/\D/g, "");
-      const message = encodeURIComponent(lines.join("\n"));
+      const message = encodeURIComponent(lines.join("
+"));
       return phone ? `https://wa.me/${phone}?text=${message}` : `https://wa.me/?text=${message}`;
     }
 
@@ -792,7 +796,8 @@ html[data-theme="light"] .text-muted,html[data-theme="light"] .muted{color:#6875
         const overdueText = overdue ? ` | 🔴 متأخرات: ${overdue}` : "";
         lines.push(`${status} ${member.name} (🔥 ${Number(member.streak || 0)})${overdueText}`);
       });
-      return `https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`;
+      return `https://wa.me/?text=${encodeURIComponent(lines.join("
+"))}`;
     }
 
     function getMemberPendingTasks(member, todayCairo) {
