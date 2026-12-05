@@ -541,8 +541,8 @@ class handler(BaseHTTPRequestHandler):
                 redis_command(["SET", key, json.dumps(item, ensure_ascii=False), "KEEPTTL"])
                 try:
                     message_id = telegram_send(item.get("chat_id"), item.get("message", ""))
-                except requests.RequestException:
-                    # Telegram may have accepted the request before the network failed.
+                except (requests.RequestException, ValueError):
+                    # Telegram may have accepted the request before the network failed or response parsing failed.
                     item["status"] = "unknown"
                     redis_command(["SET", key, json.dumps(item, ensure_ascii=False), "KEEPTTL"])
                     return json_response(self, 502, {"error": "Telegram delivery result is uncertain; this digest will not be resent automatically"})
