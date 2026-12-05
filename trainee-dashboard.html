@@ -10,7 +10,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <style>
     :root {
@@ -36,7 +36,7 @@
       margin: 0;
       background: var(--bg);
       color: var(--text);
-      font-family: 'Cairo', sans-serif;
+      font-family: 'Noto Sans Arabic', sans-serif;
     }
 
     button, input {
@@ -258,7 +258,9 @@
     }
 
     .task-title {
+      font-size: 17px;
       font-weight: 700;
+      line-height: 1.75;
       color: var(--navy);
       overflow-wrap: anywhere;
     }
@@ -277,7 +279,8 @@
       border-radius: 20px;
       background: #f0f2f6;
       color: #626b7c;
-      font-size: 11px;
+      font-size: 12px;
+      line-height: 1.55;
     }
 
     .chip.overdue {
@@ -299,7 +302,7 @@
       display: inline-block;
       margin-top: 9px;
       color: var(--blue);
-      font-size: 12px;
+      font-size: 13px;
       text-decoration: none;
     }
 
@@ -514,10 +517,18 @@ html[data-theme="dark"] p,html[data-theme="dark"] .muted,html[data-theme="dark"]
 html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#0b1526!important;border-color:#334155!important;color:#e5eaf2!important}
 html[data-theme="dark"] .task-cancel{background:#29384f;color:#e5eaf2}
 html[data-theme="dark"] .task{border-color:#29384f}
+html[data-theme="dark"] .task-title{color:#ffd45a}
+html[data-theme="dark"] .task-link{color:#60a5fa}
+html[data-theme="dark"] .chip{background:#26354d;color:#d5deeb;border:1px solid #3a4b65}
+html[data-theme="dark"] .chip.priority{background:#594716;color:#ffe08a;border-color:#806522}
+html[data-theme="dark"] .chip.overdue{background:#4a2029;color:#ffb4bd;border-color:#71313d}
+html[data-theme="dark"] .chip.done{background:#173d32;color:#9ae6c5;border-color:#27634e}
 
 html[data-theme="light"] body { background:#f3f5f9; color:#20283a; }
 html[data-theme="light"] .message,html[data-theme="light"] .stat-card,html[data-theme="light"] .panel,html[data-theme="light"] .task,html[data-theme="light"] .task-card,html[data-theme="light"] .member-card,html[data-theme="light"] .task-modal,html[data-theme="light"] .modal-content,html[data-theme="light"] .task-form { background:#fff; color:#20283a; border-color:#e1e6ef; }
-html[data-theme="light"] .section-heading h2,html[data-theme="light"] .name,html[data-theme="light"] .task-title,html[data-theme="light"] .label,html[data-theme="light"] .number,html[data-theme="light"] h2,html[data-theme="light"] h3 { color:#1e293b; }
+html[data-theme="light"] .section-heading h2,html[data-theme="light"] .name,html[data-theme="light"] .label,html[data-theme="light"] .number,html[data-theme="light"] h2,html[data-theme="light"] h3 { color:#1e293b; }
+html[data-theme="light"] .task-title{color:#8a6500}
+html[data-theme="light"] .task-link{color:#1d4ed8}
 html[data-theme="light"] p,html[data-theme="light"] .muted,html[data-theme="light"] .hint,html[data-theme="light"] .description { color:#64748b; }
 html[data-theme="light"] .chip { background:#f1f5f9; color:#475569; border-color:#e2e8f0; }
 html[data-theme="light"] .chip.priority { background:#e0f2fe; color:#075985; }
