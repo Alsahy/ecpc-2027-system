@@ -3,6 +3,7 @@ import logging
 import hashlib
 import hmac
 import re
+import secrets
 from datetime import datetime
 from zoneinfo import ZoneInfo
 import os
@@ -327,6 +328,49 @@ def digest_index_key(date_iso):
     return DIGEST_INDEX_PREFIX + date_iso
 
 
+DIGEST_LOCK_TTL_SECONDS = 60
+DIGEST_STORE_SCRIPT = (
+    "local created = redis.call('SET', KEYS[1], ARGV[1], 'EX', ARGV[2], 'NX'); "
+    "if created then "
+    "redis.call('SADD', KEYS[2], ARGV[3]); "
+    "redis.call('EXPIRE', KEYS[2], ARGV[2]); "
+    "return 1; "
+    "end; "
+    "return 0"
+)
+DIGEST_RELEASE_LOCK_SCRIPT = (
+    "if redis.call('GET', KEYS[1]) == ARGV[1] then "
+    "return redis.call('DEL', KEYS[1]); "
+    "end; "
+    "return 0"
+)
+
+
+def store_digest_if_absent(item_key, index_key, record_json, ttl, digest_id):
+    """Atomically store a new digest and add it to the daily index."""
+    result = redis_command([
+        "EVAL", DIGEST_STORE_SCRIPT, "2",
+        item_key, index_key, record_json, str(ttl), digest_id,
+    ])
+    return result == 1 or result == "1"
+
+
+def acquire_digest_lock(lock_key):
+    """Acquire a per-digest lock with an unguessable ownership token."""
+    token = secrets.token_urlsafe(32)
+    result = redis_command([
+        "SET", lock_key, token, "NX", "EX", DIGEST_LOCK_TTL_SECONDS,
+    ])
+    return token if result == "OK" else None
+
+
+def release_digest_lock(lock_key, token):
+    """Delete the lock only if this request still owns it."""
+    return redis_command([
+        "EVAL", DIGEST_RELEASE_LOCK_SCRIPT, "1", lock_key, token,
+    ])
+
+
 def cairo_seconds_until_expiry():
     now = datetime.now(ZoneInfo("Africa/Cairo"))
     tomorrow = (now.date()).fromordinal(now.date().toordinal() + 1)
@@ -491,13 +535,13 @@ class handler(BaseHTTPRequestHandler):
                     "status": "pending", "created_at": datetime.now(ZoneInfo("Africa/Cairo")).isoformat()
                 }
                 key = digest_item_key(digest_id)
-                existing = redis_command(["GET", key])
-                if existing:
-                    continue
-                redis_command(["SET", key, json.dumps(record, ensure_ascii=False), "EX", ttl, "NX"])
-                redis_command(["SADD", index_key, digest_id])
-                redis_command(["EXPIRE", index_key, ttl])
-                stored += 1
+                created = store_digest_if_absent(
+                    key, index_key,
+                    json.dumps(record, ensure_ascii=False),
+                    ttl, digest_id,
+                )
+                if created:
+                    stored += 1
             pending_total = 0
             for digest_id in (redis_command(["SMEMBERS", index_key]) or []):
                 raw = redis_command(["GET", digest_item_key(str(digest_id))])
@@ -532,7 +576,8 @@ class handler(BaseHTTPRequestHandler):
                 return json_response(self, 400, {"error": "Invalid digest id"})
             key = digest_item_key(digest_id)
             lock_key = "coach-digests:lock:" + hashlib.sha256(digest_id.encode()).hexdigest()
-            if redis_command(["SET", lock_key, "1", "NX", "EX", 30]) is None:
+            lock_token = acquire_digest_lock(lock_key)
+            if lock_token is None:
                 return json_response(self, 409, {"error": "Digest is already being processed"})
             try:
                 raw = redis_command(["GET", key])
@@ -570,7 +615,12 @@ class handler(BaseHTTPRequestHandler):
                 redis_command(["SET", key, json.dumps(item, ensure_ascii=False), "KEEPTTL"])
                 return json_response(self, 200, {"ok": True, "status": "sent"})
             finally:
-                redis_command(["DEL", lock_key])
+                try:
+                    release_digest_lock(lock_key, lock_token)
+                except Exception:
+                    # A failed unlock must not mask a completed Telegram result.
+                    # The lock has a short TTL and can safely expire on its own.
+                    logger.warning("COACH_DIGEST_LOCK_RELEASE_FAILED")
         except (ValueError, json.JSONDecodeError):
             return json_response(self, 400, {"error": "Invalid review request"})
         except Exception:
