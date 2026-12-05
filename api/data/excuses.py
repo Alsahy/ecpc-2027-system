@@ -20,7 +20,7 @@ CAIRO_TZ = ZoneInfo("Africa/Cairo")
 logger = logging.getLogger(__name__)
 
 # Keep the API fallback aligned with automation.py and db_ids.json.
-EXCUSES_DB_ID = os.getenv("EXCUSES_DB_ID", "4269f76abfb3813cb149c6c895d4a714").strip()
+EXCUSES_DB_ID = os.getenv("EXCUSES_DB_ID", "").strip() or "4269f76abfb3813cb149c6c895d4a714"
 
 
 def send_json(handler, status, payload):
