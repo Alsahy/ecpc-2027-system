@@ -47,6 +47,8 @@ jobs:
           python-version: '3.11'
       - name: Validate automation syntax
         run: python -m py_compile automation.py
+      - name: Test notification flag configuration
+        run: bash tests/test_notification_flags.sh
 
   sync-and-notify:
     if: github.event_name != 'pull_request'
@@ -74,22 +76,7 @@ jobs:
           SCHEDULE_REMINDERS: ${{ vars.SEND_REMINDERS }}
           DISPATCH_REMINDERS: ${{ inputs.send_reminders }}
           DISPATCH_COACH_REPORT: ${{ inputs.send_coach_report }}
-        shell: bash
-        run: |
-          reminders=false
-          coach_report=false
-
-          if [[ "$EVENT_NAME" == "schedule" ]]; then
-            [[ "$SCHEDULE_REMINDERS" == "true" ]] && reminders=true
-            coach_report=true
-          elif [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
-            [[ "$DISPATCH_REMINDERS" == "true" ]] && reminders=true
-            [[ "$DISPATCH_COACH_REPORT" == "true" ]] && coach_report=true
-          fi
-
-          echo "SEND_REMINDERS=$reminders" >> "$GITHUB_ENV"
-          echo "SEND_COACH_REPORT=$coach_report" >> "$GITHUB_ENV"
-          echo "Notification configuration: event=$EVENT_NAME, reminders=$reminders, coach_report=$coach_report"
+        run: bash scripts/configure_notification_flags.sh
 
       - name: Run daily sync and notification digests
         env:
