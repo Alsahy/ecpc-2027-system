@@ -49,6 +49,8 @@ jobs:
         run: pip install requests tzdata
       - name: Validate automation syntax
         run: python -m py_compile automation.py
+      - name: Validate API Python syntax
+        run: python -m compileall -q api
       - name: Test notification flag configuration
         run: bash tests/test_notification_flags.sh
 
