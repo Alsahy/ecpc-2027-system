@@ -114,7 +114,9 @@ html[data-theme="light"] .team-link a { color:#1d4ed8; }
 "use strict";
 const $=id=>document.getElementById(id);
 let currentTeamId=null;
-let currentTeamLinks=[];\nlet currentMembers=[];\nlet currentTeamTasks=[];
+let currentTeamLinks=[];
+let currentMembers=[];
+let currentTeamTasks=[];
 async function request(url,options={}){
   const response=await fetch(url,{credentials:"same-origin",cache:"no-store",...options});
   const data=await response.json().catch(()=>({}));
@@ -132,7 +134,9 @@ function taskMarkup(task,shared=false){
 }
 function render(data){
   const team=data.teams?.[0],members=data.members||[];
-  currentTeamId=team?.id||null;\n  currentMembers=members;\n  currentTeamTasks=data.team_tasks||[];
+  currentTeamId=team?.id||null;
+  currentMembers=members;
+  currentTeamTasks=data.team_tasks||[];
   if(!team||!members.length)throw new Error("لم يتم العثور على بيانات الفريق المرتبط بحسابك.");
   $("team-name").textContent=team.name||"فريقك";
   $("team-plan").textContent="Plan: "+(team.plan||"—");
