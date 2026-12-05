@@ -671,7 +671,7 @@ class handler(BaseHTTPRequestHandler):
                     item = json.loads(raw)
                 except json.JSONDecodeError:
                     continue
-                if item.get("date") == today and item.get("status") in ("pending", "sending", "failed", "unknown"):
+                if item.get("date") == today and item.get("status") in ("pending", "sending", "sent", "skipped", "failed", "unknown"):
                     item.pop("chat_id", None)
                     items.append(item)
             items.sort(key=lambda item: (item.get("team_name", ""), item.get("member_name", "")))
