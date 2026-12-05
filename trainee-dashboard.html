@@ -621,6 +621,7 @@ html[data-theme="dark"] #daily-excuse-message[data-state="error"] { color:#fca5a
       <nav class="dashboard-nav" aria-label="أقسام لوحة المتدرب" role="tablist">
         <button class="dashboard-nav-item active" type="button" role="tab" aria-selected="true" data-dashboard-view="activity"><span aria-hidden="true">⌂</span><span>نظرة عامة</span></button>
         <button class="dashboard-nav-item" type="button" role="tab" aria-selected="false" data-dashboard-view="tasks"><span aria-hidden="true">✓</span><span>مهامي</span></button>
+        <button class="dashboard-nav-item" type="button" role="tab" aria-selected="false" data-dashboard-view="team-tasks"><span aria-hidden="true">👥</span><span>مهام الفريق</span></button>
         <button class="dashboard-nav-item" type="button" role="tab" aria-selected="false" data-dashboard-view="archive"><span aria-hidden="true">▤</span><span>الأرشيف</span></button>
         <button class="dashboard-nav-item" type="button" role="tab" aria-selected="false" data-dashboard-view="excuse"><span aria-hidden="true">✎</span><span>تسجيل عذر</span></button>
       </nav>
@@ -649,6 +650,16 @@ html[data-theme="dark"] #daily-excuse-message[data-state="error"] { color:#fca5a
             <div class="hint">أيام متتالية</div>
           </div>
         </div>
+      </section>
+
+      <section class="section dashboard-view-panel" data-dashboard-panel="team-tasks" hidden>
+        <div class="section-heading">
+          <div>
+            <h2>مهام الفريق المشتركة</h2>
+            <span class="muted">مهام يتابع الفريق إنجازها بحالة مشتركة واحدة</span>
+          </div>
+        </div>
+        <div id="shared-tasks" class="task-list"></div>
       </section>
 
       <section class="section dashboard-view-panel" data-dashboard-panel="tasks" hidden>
@@ -1055,6 +1066,7 @@ function render() {
   $("header-name").textContent = self.name || "";
 
   renderActivity(self);
+  renderSharedTasks();
   renderTaskList();
   renderArchive();
 
