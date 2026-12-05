@@ -1,6 +1,7 @@
 
 import logging
 import hashlib
+import hmac
 import re
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -498,9 +499,78 @@ class handler(BaseHTTPRequestHandler):
             logger.exception("COACH_DIGEST_INGEST_ERROR")
             return json_response(self, 500, {"error": "Could not store coach digests"})
 
+    def _review_coach_digest(self, action):
+        user = get_current_user(self)
+        if not user:
+            return json_response(self, 401, {"error": "Authentication required"})
+        if user.get("role") != "coach":
+            return json_response(self, 403, {"error": "Coach access required"})
+        try:
+            payload = read_json_body(self, 4096)
+            digest_id = str(payload.get("digest_id", "")).strip()
+            if not re.fullmatch(r"[a-f0-9]{64}", digest_id):
+                return json_response(self, 400, {"error": "Invalid digest id"})
+            key = digest_item_key(digest_id)
+            raw = redis_command(["GET", key])
+            if not isinstance(raw, str):
+                return json_response(self, 404, {"error": "Digest not found or expired"})
+            item = json.loads(raw)
+            today = datetime.now(ZoneInfo("Africa/Cairo")).date().isoformat()
+            if item.get("date") != today:
+                return json_response(self, 410, {"error": "Digest has expired"})
+            if action == "skip":
+                if item.get("status") != "pending":
+                    return json_response(self, 409, {"error": "Digest is no longer pending"})
+                item["status"] = "skipped"
+                redis_command(["SET", key, json.dumps(item, ensure_ascii=False), "KEEPTTL"])
+                return json_response(self, 200, {"ok": True, "status": "skipped"})
+            if item.get("status") != "pending":
+                return json_response(self, 409, {"error": "Digest is no longer pending"})
+            lock_key = "coach-digests:lock:" + hashlib.sha256(digest_id.encode()).hexdigest()
+            if redis_command(["SET", lock_key, "1", "NX", "EX", 30]) is None:
+                return json_response(self, 409, {"error": "Digest is already being processed"})
+            try:
+                # Re-read under the per-digest lock to prevent stale approvals.
+                raw = redis_command(["GET", key])
+                if not isinstance(raw, str):
+                    return json_response(self, 404, {"error": "Digest not found or expired"})
+                item = json.loads(raw)
+                if item.get("status") != "pending" or item.get("date") != today:
+                    return json_response(self, 409, {"error": "Digest is no longer pending"})
+                item["status"] = "sending"
+                redis_command(["SET", key, json.dumps(item, ensure_ascii=False), "KEEPTTL"])
+                try:
+                    message_id = telegram_send(item.get("chat_id"), item.get("message", ""))
+                except requests.RequestException:
+                    # Telegram may have accepted the request before the network failed.
+                    item["status"] = "unknown"
+                    redis_command(["SET", key, json.dumps(item, ensure_ascii=False), "KEEPTTL"])
+                    return json_response(self, 502, {"error": "Telegram delivery result is uncertain; this digest will not be resent automatically"})
+                except Exception:
+                    item["status"] = "failed"
+                    redis_command(["SET", key, json.dumps(item, ensure_ascii=False), "KEEPTTL"])
+                    return json_response(self, 502, {"error": "Telegram rejected the message"})
+                item["status"] = "sent"
+                item["telegram_message_id"] = message_id
+                item["sent_at"] = datetime.now(ZoneInfo("Africa/Cairo")).isoformat()
+                redis_command(["SET", key, json.dumps(item, ensure_ascii=False), "KEEPTTL"])
+                return json_response(self, 200, {"ok": True, "status": "sent"})
+            finally:
+                redis_command(["DEL", lock_key])
+        except (ValueError, json.JSONDecodeError):
+            return json_response(self, 400, {"error": "Invalid review request"})
+        except Exception:
+            logger.exception("COACH_DIGEST_REVIEW_ERROR")
+            return json_response(self, 500, {"error": "Could not process coach digest"})
+
     def do_POST(self):
-        if parse_qs(urlsplit(self.path).query).get("action") == ["ingest_digests"]:
+        query = parse_qs(urlsplit(self.path).query)
+        if query.get("action") == ["ingest_digests"]:
             return self._ingest_coach_digests()
+        if query.get("action") in (["approve_digest"], ["skip_digest"]):
+            return self._review_coach_digest(
+                "approve" if query.get("action") == ["approve_digest"] else "skip"
+            )
         try:
             user = get_current_user(self)
             if not user:
