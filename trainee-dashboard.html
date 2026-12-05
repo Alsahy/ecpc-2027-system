@@ -561,7 +561,9 @@ html[data-theme="dark"] #daily-excuse-message[data-state="error"] { color:#fca5a
 
     <div class="top-actions">
       <span id="header-name" class="muted" style="color:#d7dce6"></span>
-      <button id="refresh-activity-btn" type="button" title="تحديث نشاط أعضاء فريقك">↻ تحديث النشاط</button>\n      <span id="refresh-activity-status" class="muted" role="status" aria-live="polite" style="color:#d7dce6"></span>\n      <button id="logout-btn" type="button">تسجيل الخروج</button>
+      <button id="refresh-activity-btn" type="button" title="تحديث نشاط أعضاء فريقك">↻ تحديث النشاط</button>
+      <span id="refresh-activity-status" class="muted" role="status" aria-live="polite" style="color:#d7dce6"></span>
+      <button id="logout-btn" type="button">تسجيل الخروج</button>
     </div>
   </header>
 
@@ -709,7 +711,8 @@ const API = {
   logout: "/api/auth/logout",
   createTask: "/api/tasks/create",
   updateTask: "/api/tasks/update",
-  excuses: "/api/data/excuses",\n  refreshActivity: "/api/data/activity_refresh"
+  excuses: "/api/data/excuses",
+  refreshActivity: "/api/data/activity_refresh"
 };
 
 let currentData = null;
