@@ -451,6 +451,7 @@
     let currentTeamId = "";
     let currentTeamLinks = [];
     let currentMemberId = "";
+    let canSendNudges = DESIGN_PREVIEW;
 
     const DEMO_TEAMS = [
       { id:"demo-ba7r", name:"Ba7r", plan:"Standard" },
@@ -701,7 +702,7 @@
               <h2 class="member-name">${escapeHTML(member.name)}</h2>
               ${handle ? `<a href="${cfUrl}" target="_blank" rel="noopener noreferrer" class="cf-handle">@${escapeHTML(handle)}</a>` : ""}
             </div>
-            ${member.id && member.id !== currentMemberId ? `<button type="button" class="nudge-btn" data-nudge-member="${escapeHTML(member.id)}" ${DESIGN_PREVIEW ? "disabled title='زر تجريبي للمعاينة'" : ""}>🤜 نكزه</button>` : ""}
+            ${member.id && member.id !== currentMemberId && (canSendNudges || DESIGN_PREVIEW) ? `<button type="button" class="nudge-btn" data-nudge-member="${escapeHTML(member.id)}" ${DESIGN_PREVIEW ? "disabled title='زر تجريبي للمعاينة'" : ""}>🤜 نكزه</button>` : ""}
           </div>
           <div class="member-kpis">
             <div class="kpi-box"><span class="kpi-label">حل اليوم</span><span class="kpi-val">${member.solved_today ? "✅" : "❌"}</span></div>
@@ -851,6 +852,7 @@
         const teams = Array.isArray(payload.teams) ? payload.teams : [];
         const members = Array.isArray(payload.members) ? payload.members : [];
         currentMemberId = payload.current_member_id || "";
+        canSendNudges = payload.role === "trainee";
 
         if (!requestedTeam) {
           renderTeamSelector(teams);
