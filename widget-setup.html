@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1A2238">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3">
+  <title>ECPC 2027 | إعداد الـWidget</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    (() => {
+      let saved = null;
+      try { saved = localStorage.getItem("ecpc-theme"); } catch (_) {}
+      document.documentElement.dataset.theme = saved === "light" || saved === "dark"
+        ? saved
+        : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    })();
+  </script>
+  <style>
+    :root {
+      --bg-navy:#0b1220; --card-navy:#111c2e; --subcard-navy:#0b1526;
+      --card-border:#29384f; --gold:#FFC300; --gold-glow:#ffd95a;
+      --text-main:#e5eaf2; --text-muted:#a8b3c7;
+      --success:#10b981; --success-bg:rgba(16,185,129,.14);
+    }
+    html { color-scheme:dark; }
+    html[data-theme="light"] {
+      color-scheme:light; --bg-navy:#f3f5f9; --card-navy:#fff;
+      --subcard-navy:#f7f8fb; --card-border:#e1e6ef;
+      --gold:#d6a300; --gold-glow:#8a6500;
+      --text-main:#20283a; --text-muted:#64748b;
+    }
+    * { box-sizing:border-box; }
+    body {
+      margin:0; min-height:100vh; padding:0 0 36px;
+      background:var(--bg-navy); color:var(--text-main);
+      font-family:'Noto Sans Arabic',system-ui,-apple-system,sans-serif;
+      line-height:1.65; transition:background-color .2s ease,color .2s ease;
+    }
+    button,a { font:inherit; }
+    button { cursor:pointer; }
+    .site-header {
+      background:#1A2238; color:#fff; border-bottom:1px solid #ffffff18;
+      box-shadow:0 8px 24px #0002; margin-bottom:26px;
+    }
+    .site-header-inner {
+      width:min(94%,1280px); min-height:76px; margin:0 auto;
+      display:flex; align-items:center; justify-content:space-between; gap:16px;
+    }
+    .site-brand { display:flex; align-items:center; gap:12px; min-width:0; }
+    .site-brand img { width:42px; height:42px; border-radius:11px; box-shadow:0 4px 14px #0004; flex:0 0 auto; }
+    .site-brand-copy { min-width:0; }
+    .site-brand-title { color:#fff; font-size:1rem; font-weight:800; line-height:1.35; }
+    .site-brand-subtitle { color:#c6ccda; font-size:.76rem; margin-top:2px; }
+    .header-actions { display:flex; align-items:center; justify-content:flex-end; gap:9px; flex-wrap:wrap; }
+    .theme-toggle,.back-link {
+      display:inline-flex; align-items:center; justify-content:center; gap:7px;
+      min-height:40px; padding:7px 12px; border:1px solid #ffffff45;
+      border-radius:10px; background:#ffffff12; color:#fff;
+      text-decoration:none; font-size:.8rem; font-weight:700; white-space:nowrap;
+      transition:background .15s ease,border-color .15s ease,transform .15s ease;
+    }
+    .theme-toggle:hover,.back-link:hover { background:#ffffff22; border-color:#FFC300; }
+    .page-wrap { max-width:1100px; width:min(94%,1100px); margin:0 auto; }
+    .welcome {
+      background:linear-gradient(155deg,#1A2238 0%,#111c2e 100%);
+      border:1px solid var(--card-border); border-top:3px solid #FFC300;
+      border-radius:16px; padding:24px; margin-bottom:20px;
+      display:flex; justify-content:space-between; align-items:center;
+      flex-wrap:wrap; gap:18px; box-shadow:0 10px 28px rgba(0,0,0,.18);
+      color:#fff;
+    }
+    .welcome-copy { min-width:0; }
+    .eyebrow { color:#ffd95a; font-size:.72rem; font-weight:800; letter-spacing:.08em; }
+    .welcome h1 { margin:7px 0 6px; font-size:clamp(1.35rem,3vw,1.8rem); line-height:1.4; }
+    .welcome p { margin:0; color:#c6ccda; font-size:.88rem; line-height:1.9; max-width:690px; }
+    .account {
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      min-width:220px; padding:12px 15px; border:1px solid #ffffff25;
+      border-radius:12px; background:#ffffff0d;
+    }
+    .account-label { color:#c6ccda; font-size:.7rem; }
+    .account-name { color:#fff; font-size:.9rem; font-weight:800; margin-top:2px; overflow-wrap:anywhere; }
+    .role {
+      flex:0 0 auto; padding:5px 10px; border-radius:999px;
+      background:rgba(255,195,0,.14); border:1px solid rgba(255,195,0,.3);
+      color:#ffd95a; font-size:.72rem; font-weight:800;
+    }
+    .section-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:24px 2px 13px; }
+    .section-heading h2 { margin:0; color:var(--text-main); font-size:1.05rem; font-weight:800; }
+    .section-heading p { margin:3px 0 0; color:var(--text-muted); font-size:.78rem; }
+    .device-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+    .device-card {
+      display:flex; flex-direction:column; min-width:0; min-height:238px;
+      padding:18px; border:1px solid var(--card-border); border-radius:15px;
+      background:var(--card-navy); color:var(--text-main);
+      box-shadow:0 8px 24px #00000012;
+      transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease;
+    }
+    .device-card:hover { transform:translateY(-2px); border-color:#8a7440; }
+    .device-card.current-device { border-color:#d6a300; box-shadow:0 0 0 1px #ffc30024,0 8px 24px #00000012; }
+    html[data-theme="dark"] .device-card.current-device { border-color:#8a7440; }
+    .device-card.disabled { opacity:.78; }
+    .device-head { display:flex; align-items:center; gap:12px; margin-bottom:13px; }
+    .device-icon {
+      display:grid; place-items:center; width:46px; height:46px; flex:0 0 auto;
+      border-radius:12px; background:rgba(255,195,0,.13); color:var(--gold-glow);
+    }
+    html[data-theme="light"] .device-icon { background:#fff7dc; color:#805f00; }
+    .device-icon svg { width:25px; height:25px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+    .device-card h3 { margin:0; color:var(--text-main); font-size:1rem; font-weight:800; }
+    .device-card p { margin:0 0 18px; color:var(--text-muted); font-size:.8rem; line-height:1.9; }
+    .device-foot { display:flex; align-items:center; justify-content:space-between; gap:9px; flex-wrap:wrap; margin-top:auto; }
+    .status { color:var(--text-muted); font-size:.7rem; font-weight:700; }
+    .status.ready { color:#10b981; }
+    .status.soon { color:var(--gold-glow); }
+    .device-action {
+      display:inline-flex; align-items:center; justify-content:center; gap:6px;
+      min-height:38px; padding:7px 12px; border:1px solid #FFC300;
+      border-radius:10px; background:#FFC300; color:#1A2238;
+      text-decoration:none; font-size:.78rem; font-weight:800;
+      transition:background .15s ease,transform .15s ease;
+    }
+    .device-action:hover:not(.disabled) { background:#ffd54a; transform:translateY(-1px); }
+    .device-action.disabled {
+      background:var(--subcard-navy); border-color:var(--card-border);
+      color:var(--text-muted); cursor:not-allowed; pointer-events:none;
+    }
+    .notice {
+      margin-top:18px; padding:13px 16px; border:1px solid var(--card-border);
+      border-radius:13px; background:var(--card-navy); color:var(--text-muted);
+      font-size:.8rem; line-height:1.9;
+    }
+    .notice strong { color:var(--text-main); }
+    .notice.error { border-color:#b54755; color:var(--text-main); }
+    .page-footer {
+      display:flex; justify-content:space-between; align-items:center; gap:12px;
+      margin-top:25px; padding-top:15px; border-top:1px solid var(--card-border);
+      color:var(--text-muted); font-size:.72rem;
+    }
+    .page-footer a { color:var(--gold-glow); text-decoration:none; font-weight:800; }
+    .page-footer a:hover { text-decoration:underline; }
+    @media(max-width:760px) {
+      .device-grid { grid-template-columns:1fr; }
+      .device-card { min-height:0; }
+      .welcome { padding:19px; }
+      .account { width:100%; }
+    }
+    @media(max-width:480px) {
+      .site-header-inner { min-height:68px; }
+      .site-brand img { width:37px; height:37px; }
+      .back-link { font-size:.72rem; padding:6px 9px; }
+      .welcome { gap:14px; }
+      .page-footer { align-items:flex-start; flex-direction:column; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <div class="site-brand">
+        <img src="/favicon.svg" alt="ECPC">
+        <div class="site-brand-copy">
+          <div class="site-brand-title">ECPC 2027</div>
+          <div class="site-brand-subtitle">إعداد الـWidget</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="تغيير المظهر">☀ / ☾ المظهر</button>
+        <a class="back-link" href="/trainee-dashboard.html" id="backLink">العودة للوحة التحكم ←</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <section class="welcome">
+      <div class="welcome-copy">
+        <div class="eyebrow">YOUR WORKSPACE, EVERYWHERE</div>
+        <h1>خلّي ECPC قريب منك</h1>
+        <p>اختار الجهاز اللي هتستخدم عليه الـWidget. هنحدد نوع حسابك تلقائيًا ونجهز لك التجربة المناسبة، من غير ما تختار دورك بنفسك.</p>
+      </div>
+      <div class="account" aria-live="polite">
+        <div>
+          <div class="account-label">الحساب الحالي</div>
+          <div class="account-name" id="accountName">جارٍ التحقق من تسجيل الدخول...</div>
+        </div>
+        <span class="role" id="accountRole">...</span>
+      </div>
+    </section>
+
+    <section aria-labelledby="devicesHeading">
+      <div class="section-heading">
+        <div>
+          <h2 id="devicesHeading">اختار جهازك</h2>
+          <p>الاختيار بيتحدد حسب الجهاز، وصلاحياتك حسب حساب ECPC.</p>
+        </div>
+      </div>
+
+      <div class="device-grid">
+        <article class="device-card" id="androidCard">
+          <div class="device-head">
+            <div class="device-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M10 18.5h4"/></svg></div>
+            <h3>Android</h3>
+          </div>
+          <p>استخدم تجربة الـWidget الحالية على هاتفك، مع فتح ملخص المهام والتقدم.</p>
+          <div class="device-foot">
+            <span class="status ready" id="androidStatus">متاح حاليًا</span>
+            <a class="device-action" id="androidLink" href="/widget.html">فتح الـWidget ↗</a>
+          </div>
+        </article>
+
+        <article class="device-card" id="windowsCard">
+          <div class="device-head">
+            <div class="device-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="9" height="8" rx="1"/><rect x="13" y="3" width="9" height="8" rx="1"/><rect x="2" y="13" width="9" height="8" rx="1"/><rect x="13" y="13" width="9" height="8" rx="1"/></svg></div>
+            <h3>Windows</h3>
+          </div>
+          <p>تطبيق Desktop عائم، قابل للسحب وتغيير الحجم، مع روابط تفاعلية وثيمات قابلة للتخصيص.</p>
+          <div class="device-foot">
+            <span class="status soon" id="windowsStatus">قيد التجهيز · الأولوية الحالية</span>
+            <span class="device-action disabled">قريبًا</span>
+          </div>
+        </article>
+
+        <article class="device-card" id="linuxCard">
+          <div class="device-head">
+            <div class="device-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="14" rx="2"/><path d="M8 21h8M12 17v4M8 8l2 2-2 2M13 12h3"/></svg></div>
+            <h3>Linux</h3>
+          </div>
+          <p>نفس تجربة Desktop على توزيعات Linux، مع حزمة تثبيت مناسبة للنظام.</p>
+          <div class="device-foot">
+            <span class="status soon">بعد إصدار Windows</span>
+            <span class="device-action disabled">قريبًا</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <div class="notice" id="roleNotice" role="status">
+      <strong>معلومة:</strong> اختيار الجهاز لا يغيّر صلاحيات حسابك. بياناتك ودورك بيتم تحديدهم من جلسة ECPC نفسها.
+    </div>
+
+    <footer class="page-footer">
+      <span>ECPC 2027 · Widget Center</span>
+      <a href="/trainee-dashboard.html" id="footerBackLink">العودة للوحة التحكم ←</a>
+    </footer>
+  </main>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const root = document.documentElement;
+
+    $("themeToggle").addEventListener("click", () => {
+      const next = root.dataset.theme === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+      try { localStorage.setItem("ecpc-theme", next); } catch (_) {}
+    });
+
+    const ua = navigator.userAgent || "";
+    const platform = /Android/i.test(ua) ? "android"
+      : /Windows/i.test(ua) ? "windows"
+      : /(Linux|X11)/i.test(ua) ? "linux" : "other";
+
+    if (platform !== "other") {
+      const card = $(platform + "Card");
+      card?.classList.add("current-device");
+      if (platform === "windows") $("windowsStatus").textContent = "جهازك الحالي · التطبيق قيد التجهيز";
+    }
+
+    async function initialize() {
+      try {
+        const response = await fetch("/api/auth/session", { credentials:"same-origin", cache:"no-store" });
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok || !data.authenticated) {
+          $("accountName").textContent = "يلزم تسجيل الدخول";
+          $("accountRole").textContent = "غير مسجل";
+          $("roleNotice").textContent = "سجّل الدخول أولًا. هنرجعك للصفحة دي تلقائيًا بعد تسجيل الدخول.";
+          $("androidLink").href = "/login.html?next=%2Fwidget-setup.html";
+          $("androidLink").textContent = "تسجيل الدخول ↗";
+          $("androidStatus").textContent = "يتطلب تسجيل الدخول";
+          return;
+        }
+
+        const user = data.user || {};
+        if (user.role !== "trainee" && user.role !== "coach") {
+          throw new Error("نوع الحساب غير معروف. تواصل مع مسؤول المنصة.");
+        }
+
+        const isCoach = user.role === "coach";
+        $("accountName").textContent = user.name || user.email || "حساب ECPC";
+        $("accountRole").textContent = isCoach ? "مدرب" : "متدرب";
+        const dashboardUrl = isCoach ? "/coach-x7k9m2.html" : "/trainee-dashboard.html";
+        $("backLink").href = dashboardUrl;
+        $("footerBackLink").href = dashboardUrl;
+
+        if (isCoach) {
+          $("androidCard").classList.add("disabled");
+          $("androidLink").classList.add("disabled");
+          $("androidLink").removeAttribute("href");
+          $("androidLink").textContent = "نسخة المدرب لاحقًا";
+          $("androidStatus").textContent = "نسخة المتدربين أولًا";
+          $("roleNotice").textContent = "أهلًا بالمدرب. تم التعرف على دور حسابك تلقائيًا. نبدأ حاليًا بتجربة المتدربين، وهنجهز Widget المدرب كمرحلة تالية.";
+        }
+      } catch (error) {
+        $("accountName").textContent = "تعذر التحقق من الحساب";
+        $("accountRole").textContent = "خطأ";
+        $("roleNotice").classList.add("error");
+        $("roleNotice").textContent = error.message || "حصل خطأ أثناء التحقق من الحساب.";
+      }
+    }
+
+    initialize();
+  </script>
+</body>
+</html>
