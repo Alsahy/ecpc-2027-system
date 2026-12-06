@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "desktop-widget/**"
+      - "tests/**"
       - "api/device.py"
       - "api/_lib/device_auth.py"
       - "desktop-auth.html"
@@ -65,3 +66,19 @@ jobs:
           path: desktop-widget/target/release/ecpc-desktop-widget
           if-no-files-found: error
           retention-days: 14
+
+  python-validation:
+    name: Validate API and pairing tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: Install test dependencies
+        run: python -m pip install requests tzdata google-auth
+      - name: Validate API Python syntax
+        run: python -m compileall -q api
+      - name: Run API unit tests
+        run: python -m unittest discover -s tests -p "test_*.py" -v
