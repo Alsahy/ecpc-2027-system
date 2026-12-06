@@ -311,6 +311,41 @@
       text-decoration: underline;
     }
 
+    .nudge-btn {
+      border: 1px solid #8a6d1f;
+      border-radius: 8px;
+      padding: 4px 9px;
+      background: #3b321b;
+      color: #ffe08a;
+      font: inherit;
+      font-size: 0.76rem;
+      font-weight: 800;
+      line-height: 1.5;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+    .nudge-btn:hover:not(:disabled) {
+      background: #51431e;
+      transform: translateY(-1px);
+    }
+    .nudge-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+    .nudge-btn.is-sent {
+      background: #12372b;
+      border-color: #276749;
+      color: #6ee7b7;
+    }
+    html[data-theme="light"] .nudge-btn {
+      background: #fff7dc;
+      border-color: #f0d77c;
+      color: #805f00;
+    }
+    html[data-theme="light"] .nudge-btn:hover:not(:disabled) { background: #ffe9a3; }
+    html[data-theme="light"] .nudge-btn.is-sent {
+      background: #e9f7ef;
+      border-color: #b9e4ca;
+      color: #087443;
+    }
+
     .member-kpis {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -942,6 +977,7 @@ html[data-theme="light"] .text-muted,html[data-theme="light"] .muted{color:#6875
               ${handle ? `<a href="${cfUrl}" target="_blank" rel="noopener noreferrer" class="member-link">@${escapeHTML(handle)}</a>` : ""}
               <a href="${widgetUrl}" target="_blank" rel="noopener noreferrer" class="widget-link">• فتح الـ Widget ↗</a>
               <a href="${whatsappUrl}" target="_blank" rel="noopener noreferrer" class="wa-link">• 💬 واتساب ↗</a>
+              <button type="button" class="nudge-btn" data-coach-nudge="${escapeHTML(member.id)}" title="إرسال إشعار تشجيع للمتدرب">👆 نكز</button>
             </div>
           </div></div>
           <div class="member-kpis">
@@ -1036,6 +1072,33 @@ html[data-theme="light"] .text-muted,html[data-theme="light"] .muted{color:#6875
       const sharedHTML = renderSharedTasks(todayCairo);
       $("gallery").innerHTML = (teamsHTML || '<div class="state-box">لا توجد نتائج مطابقة للبحث أو الفلتر الحالي.</div>') + sharedHTML;
     }
+
+    async function sendCoachNudge(button) {
+      const targetMemberId = button.dataset.coachNudge;
+      if (!targetMemberId || button.disabled) return;
+
+      button.disabled = true;
+      button.textContent = "جاري الإرسال...";
+      try {
+        await apiRequest(API.team + "?action=nudge", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ target_member_id: targetMemberId })
+        });
+        button.textContent = "تم النكز ✓";
+        button.classList.add("is-sent");
+        button.title = "وصل للمتدرب إشعار تشجيع";
+      } catch (error) {
+        button.disabled = false;
+        button.textContent = "👆 نكز";
+        alert(error.message || "تعذر إرسال النكز حالياً.");
+      }
+    }
+
+    $("gallery").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-coach-nudge]");
+      if (button) sendCoachNudge(button);
+    });
 
     function renderExcuses(excuses, fromDate, toDate) {
       const names = new Map(allMembers.map((member) => [String(member.id), member.name]));
