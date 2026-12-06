@@ -763,7 +763,7 @@
               <h2 class="member-name">${escapeHTML(member.name)}</h2>
               ${handle ? `<a href="${cfUrl}" target="_blank" rel="noopener noreferrer" class="cf-handle">@${escapeHTML(handle)}</a>` : ""}
             </div>
-            ${member.id && member.id !== currentMemberId && (canSendNudges || DESIGN_PREVIEW) ? `<button type="button" class="nudge-btn" data-nudge-member="${escapeHTML(member.id)}" ${DESIGN_PREVIEW ? "disabled title='زر تجريبي للمعاينة'" : ""}>🤜 نكزه</button>` : ""}
+            ${member.id && member.id !== currentMemberId && (canSendNudges || DESIGN_PREVIEW) ? `<button type="button" class="nudge-btn" data-nudge-member="${escapeHTML(member.id)}" ${DESIGN_PREVIEW ? "disabled title='زر تجريبي للمعاينة'" : ""}>👆 نكز</button>` : ""}
           </div>
           <div class="member-kpis">
             <div class="kpi-box"><span class="kpi-label">حل اليوم</span><span class="kpi-val">${member.solved_today ? "✅" : "❌"}</span></div>
@@ -1040,7 +1040,7 @@
       const targetMemberId = button.dataset.nudgeMember;
       if (!targetMemberId) return;
       button.disabled = true;
-      button.textContent = "جاري النكز...";
+      button.textContent = "جاري الإرسال...";
       try {
         const response = await fetch("/api/data/team?action=nudge", {
           method:"POST", credentials:"same-origin", headers:{"Content-Type":"application/json"},
@@ -1048,12 +1048,12 @@
         });
         const data = await response.json();
         if (!response.ok || !data.ok) throw new Error(data.error || "تعذر إرسال النكز");
-        button.textContent = "اتنكز ✓";
+        button.textContent = "تم النكز ✓";
         button.classList.add("is-sent");
         button.title = "وصل له إشعار تشجيع";
       } catch (error) {
         button.disabled = false;
-        button.textContent = "🤜 نكزه";
+        button.textContent = "👆 نكز";
         alert(error.message || "تعذر إرسال النكز حالياً.");
       }
     });
