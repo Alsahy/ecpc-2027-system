@@ -814,6 +814,7 @@
       const app = document.getElementById("app");
 
       if (DESIGN_PREVIEW) {
+        currentMemberId = "demo-self";
         const selectedTeam = DEMO_TEAMS.find(team => team.name.toLowerCase() === requestedTeam);
         if (!requestedTeam || !selectedTeam) {
           renderTeamSelector(DEMO_TEAMS);
