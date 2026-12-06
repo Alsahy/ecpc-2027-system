@@ -272,6 +272,30 @@ html[data-theme="light"] #logout-button{color:#1a2238;border-color:#b9c4d5}
       };
       const requestedNext = new URLSearchParams(window.location.search).get("next");
       if (requestedNext === "/widget-setup.html") return requestedNext;
+
+      if (requestedNext && requestedNext.startsWith("/desktop-auth.html?")) {
+        try {
+          const target = new URL(requestedNext, window.location.origin);
+          const callback = new URL(target.searchParams.get("redirect_uri") || "");
+          const state = target.searchParams.get("state") || "";
+          const port = Number(callback.port);
+          const validCallback =
+            callback.origin.startsWith("http://127.0.0.1:") &&
+            callback.hostname === "127.0.0.1" &&
+            callback.pathname === "/callback" &&
+            Number.isInteger(port) && port >= 1024 && port <= 65535 &&
+            !callback.username && !callback.password;
+          const validState = /^[A-Za-z0-9_-]{24,128}$/.test(state);
+          if (
+            target.origin === window.location.origin &&
+            target.pathname === "/desktop-auth.html" &&
+            validCallback && validState
+          ) {
+            return target.pathname + target.search;
+          }
+        } catch (_) {}
+      }
+
       return destinations[role];
     }
 

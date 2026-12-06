@@ -46,7 +46,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Install validation dependencies
-        run: pip install requests tzdata
+        run: pip install requests tzdata google-auth
       - name: Validate automation syntax
         run: python -m py_compile automation.py
       - name: Validate API Python syntax

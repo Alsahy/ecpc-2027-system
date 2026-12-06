@@ -11,28 +11,96 @@ from google.oauth2 import id_token
 from api._lib.auth import find_member_by_email, redis_command
 
 DEVICE_TOKEN_TTL = 30 * 24 * 60 * 60
+DEVICE_PAIRING_TTL = 180
 
 
 class InvalidGoogleCredential(Exception):
     """The supplied Google ID token is invalid or expired."""
 
 
-def _device_token_key(token):
+class InvalidDevicePairing(Exception):
+    """The one-time desktop pairing code is invalid or expired."""
+
+
+def _secret():
     secret = os.environ["SESSION_SECRET"].encode("utf-8")
     if len(secret) < 32:
         raise RuntimeError("SESSION_SECRET is too short")
+    return secret
 
+
+def _device_token_key(token):
     digest = hmac.new(
-        secret,
-        token.encode("utf-8"),
-        hashlib.sha256
+        _secret(), token.encode("utf-8"), hashlib.sha256
     ).hexdigest()
     return f"device:{digest}"
+
+
+def _pairing_key(code):
+    digest = hmac.new(
+        _secret(), code.encode("utf-8"), hashlib.sha256
+    ).hexdigest()
+    return f"device-pair:{digest}"
 
 
 def _is_primary_coach(email):
     coach_email = os.environ.get("COACH_EMAIL", "").strip().lower()
     return bool(coach_email and email == coach_email)
+
+
+def _authorized_user(user):
+    if not isinstance(user, dict):
+        raise PermissionError("Account is not authorized")
+
+    email_value = user.get("email")
+    if not isinstance(email_value, str):
+        raise PermissionError("Account is not authorized")
+
+    email = email_value.strip().lower()
+    if not email:
+        raise PermissionError("Account is not authorized")
+
+    if _is_primary_coach(email):
+        if user.get("role") not in (None, "coach"):
+            raise PermissionError("Account role changed")
+        return {
+            "role": "coach",
+            "email": email,
+            "name": (user.get("name") or "").strip() or "Coach"
+        }
+
+    if user.get("role") not in (None, "trainee"):
+        raise PermissionError("Account role changed")
+
+    member = find_member_by_email(email)
+    if not member:
+        raise PermissionError("Account is not authorized")
+
+    if user.get("member_id") and user["member_id"] != member["member_id"]:
+        raise PermissionError("Trainee profile changed")
+
+    return {
+        "role": "trainee",
+        **member
+    }
+
+
+def _issue_token_for_user(user):
+    authorized = _authorized_user(user)
+    token = "ecpcd_" + secrets.token_urlsafe(32)
+    record = {
+        **authorized,
+        "created_at": int(time.time())
+    }
+
+    redis_command([
+        "SET",
+        _device_token_key(token),
+        json.dumps(record),
+        "EX",
+        DEVICE_TOKEN_TTL
+    ])
+    return token, authorized
 
 
 def issue_device_token(credential):
@@ -53,40 +121,51 @@ def issue_device_token(credential):
     if not email or google_user.get("email_verified") is not True:
         raise InvalidGoogleCredential()
 
-    if _is_primary_coach(email):
-        user = {
-            "role": "coach",
-            "email": email,
-            "name": (google_user.get("name") or "").strip() or "Coach"
-        }
-    else:
-        member = find_member_by_email(email)
-        if not member:
-            raise PermissionError("Account is not authorized")
+    return _issue_token_for_user({
+        "role": "coach" if _is_primary_coach(email) else "trainee",
+        "email": email,
+        "name": google_user.get("name") or ""
+    })
 
-        user = {
-            "role": "trainee",
-            "email": email,
-            "member_id": member["member_id"],
-            "team_id": member["team_id"],
-            "name": member.get("name") or "متدرب",
-            "handle": member.get("handle") or ""
-        }
 
-    token = "ecpcd_" + secrets.token_urlsafe(32)
-    record = {
-        **user,
-        "created_at": int(time.time())
-    }
-
-    redis_command([
+def create_device_pairing(user):
+    authorized = _authorized_user(user)
+    code = "ecpcp_" + secrets.token_urlsafe(32)
+    result = redis_command([
         "SET",
-        _device_token_key(token),
-        json.dumps(record),
+        _pairing_key(code),
+        json.dumps(authorized),
         "EX",
-        DEVICE_TOKEN_TTL
+        DEVICE_PAIRING_TTL,
+        "NX"
     ])
-    return token, user
+    if result != "OK":
+        raise RuntimeError("Unable to create desktop pairing")
+    return code
+
+
+def exchange_device_pairing(code):
+    if (
+        not isinstance(code, str)
+        or not code.startswith("ecpcp_")
+        or len(code) < 40
+        or len(code) > 160
+    ):
+        raise InvalidDevicePairing()
+
+    raw = redis_command(["GETDEL", _pairing_key(code)])
+    if not isinstance(raw, str):
+        raise InvalidDevicePairing()
+
+    try:
+        user = json.loads(raw)
+    except (TypeError, json.JSONDecodeError) as exc:
+        raise InvalidDevicePairing() from exc
+
+    try:
+        return _issue_token_for_user(user)
+    except PermissionError as exc:
+        raise InvalidDevicePairing() from exc
 
 
 def get_device_user(handler):

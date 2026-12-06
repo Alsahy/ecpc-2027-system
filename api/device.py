@@ -9,6 +9,9 @@ from zoneinfo import ZoneInfo
 from api._lib.device_auth import (
     DEVICE_TOKEN_TTL,
     InvalidGoogleCredential,
+    InvalidDevicePairing,
+    create_device_pairing,
+    exchange_device_pairing,
     get_device_user,
     issue_device_token,
     revoke_device_token,
@@ -20,6 +23,7 @@ from api.data.team import (
     task_record,
     team_record,
 )
+from api._lib.auth import get_current_user
 
 logger = logging.getLogger(__name__)
 
@@ -98,6 +102,77 @@ class handler(BaseHTTPRequestHandler):
             return json_response(
                 self, 500,
                 {"ok": False, "error": "Device authentication unavailable"}
+            )
+
+    def _read_json_body(self, max_length=12000):
+        raw_length = self.headers.get("Content-Length", "0")
+        try:
+            length = int(raw_length)
+        except (TypeError, ValueError):
+            raise ValueError("Invalid request")
+        if length <= 0 or length > max_length:
+            raise ValueError("Invalid request")
+        body = json.loads(self.rfile.read(length))
+        if not isinstance(body, dict):
+            raise ValueError("Invalid request")
+        return body
+
+    def _start_pairing(self):
+        try:
+            user = get_current_user(self)
+            if not user:
+                return json_response(
+                    self, 401, {"ok": False, "error": "Sign in to ECPC first"}
+                )
+            if user.get("role") != "trainee":
+                return json_response(
+                    self, 403, {"ok": False, "error": "Desktop widget is currently for trainees"}
+                )
+
+            code = create_device_pairing(user)
+            return json_response(self, 200, {
+                "ok": True,
+                "pair_code": code,
+                "expires_in": 180
+            })
+        except PermissionError:
+            return json_response(
+                self, 403, {"ok": False, "error": "Account is not authorized for device access"}
+            )
+        except Exception:
+            logger.exception("DEVICE_PAIR_START_ERROR")
+            return json_response(
+                self, 500, {"ok": False, "error": "Unable to start desktop pairing"}
+            )
+
+    def _exchange_pairing(self):
+        try:
+            body = self._read_json_body()
+            code = body.get("pair_code")
+            token, user = exchange_device_pairing(code)
+            return json_response(self, 200, {
+                "ok": True,
+                "access_token": token,
+                "token_type": "Bearer",
+                "expires_in": DEVICE_TOKEN_TTL,
+                "user": {
+                    "role": user["role"],
+                    "name": user.get("name") or "متدرب",
+                    "handle": user.get("handle") or ""
+                }
+            })
+        except InvalidDevicePairing:
+            return json_response(
+                self, 401, {"ok": False, "error": "Pairing code is invalid or expired"}
+            )
+        except (ValueError, json.JSONDecodeError):
+            return json_response(
+                self, 400, {"ok": False, "error": "Invalid request"}
+            )
+        except Exception:
+            logger.exception("DEVICE_PAIR_EXCHANGE_ERROR")
+            return json_response(
+                self, 500, {"ok": False, "error": "Unable to complete desktop pairing"}
             )
 
     def _revoke_token(self):
@@ -414,6 +489,10 @@ class handler(BaseHTTPRequestHandler):
         action = self._action()
         if action == "issue":
             return self._issue_token()
+        if action == "pair_start":
+            return self._start_pairing()
+        if action == "pair_exchange":
+            return self._exchange_pairing()
         if action == "revoke":
             return self._revoke_token()
         if action == "data":
@@ -430,7 +509,7 @@ class handler(BaseHTTPRequestHandler):
             return self._widget_data()
         if action == "coach_data":
             return self._coach_widget_data()
-        if action in ("issue", "revoke"):
+        if action in ("issue", "revoke", "pair_start", "pair_exchange"):
             return json_response(
                 self, 405, {"ok": False, "error": "Method not allowed"}
             )
