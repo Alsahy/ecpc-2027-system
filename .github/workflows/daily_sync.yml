@@ -115,6 +115,8 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: desktop-widget
+      - name: Validate desktop widget JavaScript
+        run: node --check desktop-widget/web/app.js
       - name: Build ECPC desktop widget
         run: cargo build --manifest-path desktop-widget/Cargo.toml --release
       - name: Upload Windows executable
