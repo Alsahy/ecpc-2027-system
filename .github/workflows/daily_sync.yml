@@ -126,3 +126,29 @@ jobs:
           path: desktop-widget/target/release/ecpc-desktop-widget.exe
           if-no-files-found: error
           retention-days: 14
+
+  linux-desktop-build:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install Tauri Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev libdbus-1-dev pkg-config
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop-widget
+      - name: Validate desktop widget JavaScript
+        run: node --check desktop-widget/web/app.js
+      - name: Build ECPC Linux desktop widget
+        run: cargo build --manifest-path desktop-widget/Cargo.toml --release
+      - name: Upload Linux executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: ecpc-linux-widget-x86_64-${{ github.sha }}
+          path: desktop-widget/target/release/ecpc-desktop-widget
+          if-no-files-found: error
+          retention-days: 14
