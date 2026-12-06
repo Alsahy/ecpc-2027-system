@@ -664,7 +664,7 @@
           <h2>اختر الفريق</h2>
           <p>تظهر هنا الفرق المتاحة لحسابك فقط.</p>
           <div class="team-links-grid">
-            ${availableTeams.length > 0 ? availableTeams.map((team) => `<a class="team-pick-btn" href="team.html?team=${encodeURIComponent(team.name)}">${escapeHTML(team.name)}</a>`).join("") : `<div class="empty-tasks">لا توجد فرق متاحة لهذا الحساب.</div>`}
+            ${availableTeams.length > 0 ? availableTeams.map((team) => `<a class="team-pick-btn" href="team.html?${DESIGN_PREVIEW ? "preview=design&" : ""}team=${encodeURIComponent(team.name)}">${escapeHTML(team.name)}</a>`).join("") : `<div class="empty-tasks">لا توجد فرق متاحة لهذا الحساب.</div>`}
           </div>
         </div>
       `;
