@@ -4,6 +4,14 @@
   "outputDirectory": "public",
   "rewrites": [
     {
+      "source": "/api/auth/device/pair_start",
+      "destination": "/api/device?action=pair_start"
+    },
+    {
+      "source": "/api/auth/device/pair_exchange",
+      "destination": "/api/device?action=pair_exchange"
+    },
+    {
       "source": "/api/auth/device",
       "destination": "/api/device?action=issue"
     },
