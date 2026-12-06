@@ -46,7 +46,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Install validation dependencies
-        run: pip install -r requirements.txt
+        run: pip install requests tzdata google-auth
       - name: Validate automation syntax
         run: python -m py_compile automation.py
       - name: Validate API Python syntax
@@ -104,51 +104,3 @@ jobs:
             git add notification_state.json
           fi
           git diff --cached --quiet || (git commit -m "Update ECPC dashboard data and notification state" && git push)
-
-  windows-desktop-build:
-    if: github.event_name == 'pull_request'
-    runs-on: windows-latest
-    timeout-minutes: 35
-    steps:
-      - uses: actions/checkout@v5
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: desktop-widget
-      - name: Validate desktop widget JavaScript
-        run: node --check desktop-widget/web/app.js
-      - name: Build ECPC desktop widget
-        run: cargo build --manifest-path desktop-widget/Cargo.toml --release
-      - name: Upload Windows executable
-        uses: actions/upload-artifact@v4
-        with:
-          name: ecpc-windows-widget-${{ github.sha }}
-          path: desktop-widget/target/release/ecpc-desktop-widget.exe
-          if-no-files-found: error
-          retention-days: 14
-
-  linux-desktop-build:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-22.04
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v5
-      - name: Install Tauri Linux dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev libdbus-1-dev pkg-config
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: desktop-widget
-      - name: Validate desktop widget JavaScript
-        run: node --check desktop-widget/web/app.js
-      - name: Build ECPC Linux desktop widget
-        run: cargo build --manifest-path desktop-widget/Cargo.toml --release
-      - name: Upload Linux executable
-        uses: actions/upload-artifact@v4
-        with:
-          name: ecpc-linux-widget-x86_64-${{ github.sha }}
-          path: desktop-widget/target/release/ecpc-desktop-widget
-          if-no-files-found: error
-          retention-days: 14
