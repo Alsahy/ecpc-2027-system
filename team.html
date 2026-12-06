@@ -53,6 +53,15 @@
     .site-brand-subtitle { color:#c6ccda; font-size:.76rem; margin-top:2px; }
     .theme-toggle { display:inline-flex; align-items:center; justify-content:center; min-height:40px; padding:7px 12px; border:1px solid #ffffff45; border-radius:10px; background:#ffffff12; color:#fff; font:inherit; font-size:.8rem; font-weight:700; cursor:pointer; }
     .theme-toggle:hover { background:#ffffff22; border-color:#FFC300; }
+    .header-actions { display:flex; align-items:center; justify-content:flex-end; gap:9px; flex-wrap:wrap; }
+    .individual-link {
+      display:inline-flex; align-items:center; justify-content:center; gap:7px;
+      min-height:40px; padding:7px 12px; border:1px solid #FFC300;
+      border-radius:10px; background:#FFC300; color:#1A2238;
+      text-decoration:none; font:inherit; font-size:.8rem; font-weight:800;
+      white-space:nowrap; transition:transform .15s ease, background .15s ease;
+    }
+    .individual-link:hover { background:#ffd54a; transform:translateY(-1px); }
 
     html[data-theme="light"] {
       --bg-navy:#f3f5f9; --card-navy:#fff; --subcard-navy:#f7f8fb;
@@ -336,7 +345,8 @@
       .site-brand img { width:36px; height:36px; }
       .site-brand-title { font-size:.9rem; }
       .site-brand-subtitle { font-size:.68rem; }
-      .theme-toggle { min-height:38px; padding:6px 9px; font-size:.74rem; }
+      .header-actions { gap:6px; }
+      .theme-toggle, .individual-link { min-height:38px; padding:6px 9px; font-size:.72rem; }
       .team-hero { padding:17px; }
       .hero-stats { width:100%; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
       .hero-pill { min-width:0; padding:8px 5px; }
@@ -388,7 +398,10 @@
                 <div class="site-brand-subtitle">مساحة الفريق المشتركة</div>
               </div>
             </div>
-            <button class="theme-toggle" type="button" onclick="toggleTheme()" aria-label="تغيير مظهر الصفحة">☀️ / 🌙 المظهر</button>
+            <div class="header-actions">
+              <a class="individual-link" href="/trainee-dashboard.html" aria-label="العودة إلى لوحة المتدرب الفردية">← العودة للوضع الفردي</a>
+              <button class="theme-toggle" type="button" onclick="toggleTheme()" aria-label="تغيير مظهر الصفحة">☀️ / 🌙 المظهر</button>
+            </div>
           </div>
         </header>
       `;
