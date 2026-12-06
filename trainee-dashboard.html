@@ -494,9 +494,19 @@
     html[data-theme="dark"] .dashboard-nav-item span:first-child { background: #26354d; color: #e5eaf2; }
     html[data-theme="dark"] .dashboard-nav-item:hover { background: #1b2a40; color: #fff; }
     html[data-theme="dark"] .dashboard-nav-item.active { background: #26334e; border-color: #52617a; color: #fff; }
-    @media (max-width: 900px) {
+    .dashboard-nav-heading {
+      padding: 4px 10px 9px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 3px;
+    }
+    html[data-theme="dark"] .dashboard-nav-heading { color: #c1cada; border-color: #29384f; }
+    @media (max-width: 720px) {
       #dashboard { grid-template-columns: 1fr; gap: 14px; }
       .dashboard-nav { position: sticky; top: 0; z-index: 20; display: flex; overflow-x: auto; gap: 7px; padding: 8px; scrollbar-width: thin; }
+      .dashboard-nav-heading { display: none; }
       .dashboard-nav-item { flex: 0 0 auto; width: auto; min-height: 42px; padding: 7px 12px; white-space: nowrap; }
       .dashboard-nav-item span:first-child { width: 25px; height: 25px; }
     }
@@ -654,6 +664,7 @@ html[data-theme="dark"] #daily-excuse-message[data-state="error"] { color:#fca5a
 
     <div id="dashboard" class="hidden">
       <nav class="dashboard-nav" aria-label="أقسام لوحة المتدرب" role="tablist">
+        <div class="dashboard-nav-heading">القائمة الرئيسية</div>
         <button class="dashboard-nav-item active" type="button" role="tab" aria-selected="true" data-dashboard-view="activity"><span aria-hidden="true">⌂</span><span>نظرة عامة</span></button>
         <button class="dashboard-nav-item" type="button" role="tab" aria-selected="false" data-dashboard-view="tasks"><span aria-hidden="true">✓</span><span>مهامي</span></button>
         <button class="dashboard-nav-item" type="button" role="tab" aria-selected="false" data-dashboard-view="team-tasks"><span aria-hidden="true">👥</span><span>مهام الفريق</span></button>
