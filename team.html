@@ -93,8 +93,17 @@
     html[data-theme="light"] .hero-pill { background:#f7f8fb; border-color:#e1e6ef; }
     html[data-theme="light"] .hero-pill-val { color:#8a6500; }
     html[data-theme="light"] .link-group-details, html[data-theme="light"] .pinned-link-item,
-    html[data-theme="light"] .kpi-box, html[data-theme="light"] .task-item,
-    html[data-theme="light"] .team-pick-btn { background:#f7f8fb; border-color:#e1e6ef; color:#20283a; }
+    html[data-theme="light"] .kpi-box, html[data-theme="light"] .team-pick-btn { background:#f7f8fb; border-color:#e1e6ef; color:#20283a; }
+    html[data-theme="light"] .task-item { background:#fff; border-color:#e7eaf0; color:#20283a; box-shadow:0 3px 10px #15213a08; }
+    html[data-theme="light"] .task-title { color:#1A2238; }
+    html[data-theme="light"] .badge-cat { background:#f0f2f6; color:#626b7c; }
+    html[data-theme="light"] .priority-urgent { background:#fff0f1; color:#DC3545; }
+    html[data-theme="light"] .priority-important,
+    html[data-theme="light"] .priority-maybe { background:#fff7dc; color:#946c00; }
+    html[data-theme="light"] .deadline-tag { display:inline-flex; align-items:center; border-radius:20px; padding:3px 9px; background:#f0f2f6; color:#626b7c; }
+    html[data-theme="light"] .deadline-tag.overdue { background:#fff0f1; color:#DC3545; }
+    html[data-theme="light"] .nudge-btn { background:#fff7dc; border-color:#f0d77c; color:#805f00; }
+    html[data-theme="light"] .nudge-btn:hover:not(:disabled) { background:#ffe9a3; border-color:#d6a300; }
     html[data-theme="light"] .team-pick-btn:hover, html[data-theme="light"] .pinned-link-item:hover { border-color:#d6a300; color:#805f00; }
     html[data-theme="light"] .badge-cat { background:#eef1f6; color:#526078; }
     html[data-theme="light"] .priority-urgent { background:#fff0f1; color:#b42332; }
@@ -325,27 +334,27 @@
     .progress-fill { height: 100%; background: linear-gradient(90deg, var(--cyan-primary), var(--success)); border-radius: 999px; }
     .tasks-section-title { font-size: 0.8rem; font-weight: 700; color: var(--text-muted); display: flex; justify-content: space-between; margin-bottom: 8px; }
     .tasks-list { display: flex; flex-direction: column; gap: 8px; }
-    .task-item { background: var(--subcard-navy); border: 1px solid var(--card-border); border-right: 3px solid var(--cyan-primary); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+    .task-item { background: var(--card-navy); border: 1px solid var(--card-border); border-right: 3px solid var(--cyan-primary); border-radius: 12px; padding: 11px 13px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 3px 10px rgba(0,0,0,.08); }
     .task-item.overdue { border-right-color: var(--danger); background: rgba(239, 68, 68, 0.05); }
-    .task-item.done { border-right-color: var(--success); opacity: 0.8; }
-    .task-title { font-size: 0.84rem; font-weight: 700; color: var(--text-main); text-decoration: none; word-break: break-word; }
+    .task-item.done { border-right-color: var(--success); opacity: 0.85; }
+    .task-title { font-size: 0.88rem; font-weight: 700; color: var(--text-main); text-decoration: none; line-height:1.65; word-break: break-word; }
     a.task-title:hover { color: var(--cyan-glow); }
-    .task-meta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 0.72rem; }
-    .mini-badges { display: flex; gap: 5px; flex-wrap: wrap; }
-    .mini-badge { padding: 1px 6px; border-radius: 6px; font-weight: 700; }
-    .badge-cat { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; }
+    .task-meta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 7px; font-size: 0.75rem; }
+    .mini-badges { display: flex; gap: 6px; flex-wrap: wrap; align-items:center; }
+    .mini-badge { display:inline-flex; align-items:center; padding: 3px 9px; border-radius: 20px; font-size: .72rem; line-height:1.55; font-weight: 700; }
+    .badge-cat { background: rgba(148, 163, 184, 0.14); color: var(--text-muted); }
     .priority-urgent { background: var(--danger-bg); color: #fca5a5; }
     .priority-important { background: var(--warning-bg); color: #fcd34d; }
     .priority-maybe { background: var(--info-bg); color: #7dd3fc; }
-    .deadline-tag { color: var(--text-muted); direction: ltr; font-weight: 600; }
-    .deadline-tag.overdue { color: #fca5a5; }
+    .deadline-tag { display:inline-flex; align-items:center; border-radius:20px; padding:3px 9px; background:rgba(148,163,184,.14); color: var(--text-muted); direction: ltr; font-weight: 700; }
+    .deadline-tag.overdue { background:var(--danger-bg); color: #fca5a5; }
     .empty-tasks { border: 1px dashed var(--card-border); border-radius: 10px; padding: 10px; text-align: center; color: var(--text-muted); font-size: 0.78rem; }
     .done-details { margin-top: auto; border-top: 1px solid var(--card-border); padding-top: 10px; }
     .done-summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 700; color: var(--text-muted); user-select: none; }
     .done-summary::-webkit-details-marker { display: none; }
     .done-details[open] .done-summary { color: #6ee7b7; margin-bottom: 8px; }
     .state-box { background: var(--card-navy); border: 1px dashed var(--card-border); border-radius: 14px; padding: 28px; text-align: center; color: var(--text-muted); }
-    .nudge-btn { flex:0 0 auto; border:1px solid #d6a300; background:#fff7dc; color:#805f00; border-radius:9px; padding:7px 11px; font:inherit; font-size:.76rem; font-weight:800; cursor:pointer; transition:background .15s ease,transform .15s ease; }
+    .nudge-btn { flex:0 0 auto; border:1px solid #d6a300; background:#fff7dc; color:#805f00; border-radius:9px; padding:8px 11px; font:inherit; font-size:.78rem; font-weight:800; cursor:pointer; transition:background .15s ease,transform .15s ease; }
     .nudge-btn:hover:not(:disabled) { background:#ffe9a3; transform:translateY(-1px); }
     .nudge-btn:disabled { opacity:.65; cursor:not-allowed; }
     .nudge-btn.is-sent { background:#e9f7ef; border-color:#b9e4ca; color:#087443; }
