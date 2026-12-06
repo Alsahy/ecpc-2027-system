@@ -1,0 +1,36 @@
+name: ECPC Windows Desktop Widget Build
+
+on:
+  pull_request:
+    paths:
+      - "desktop-widget/**"
+      - "api/device.py"
+      - "api/_lib/device_auth.py"
+      - "desktop-auth.html"
+      - "login.html"
+      - "vercel.json"
+      - ".github/workflows/desktop-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-build:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop-widget
+      - name: Build ECPC desktop widget
+        run: cargo build --manifest-path desktop-widget/Cargo.toml --release
+      - name: Upload Windows executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: ecpc-windows-widget-${{ github.sha }}
+          path: desktop-widget/target/release/ecpc-desktop-widget.exe
+          if-no-files-found: error
+          retention-days: 14
