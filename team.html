@@ -209,6 +209,7 @@
       transition: all 0.2s ease;
     }
     .add-btn:hover { background:#ffd54a; color:#1A2238; transform:translateY(-1px); }
+    .add-btn:disabled { opacity:.62; cursor:not-allowed; transform:none; }
 
     .groups-grid {
       display: grid;
@@ -866,7 +867,7 @@
             <section class="pinned-section team-section-anchor" id="team-links">
           <div class="pinned-header">
             <h2 class="pinned-title">📌 روابط الفريق المثبتة</h2>
-             ${DESIGN_PREVIEW ? '<span class="plan-badge">معاينة للقراءة فقط</span>' : '<button type="button" class="add-btn" onclick="openLinkModal()">+ إضافة رابط</button>'}
+             ${DESIGN_PREVIEW ? '<button type="button" class="add-btn" disabled title="زر تجريبي — المعاينة للقراءة فقط">+ إضافة رابط</button>' : '<button type="button" class="add-btn" onclick="openLinkModal()">+ إضافة رابط</button>'}
           </div>
           <div id="pinned-links-container">
             <div class="empty-tasks">جاري تحميل روابط الفريق...</div>
