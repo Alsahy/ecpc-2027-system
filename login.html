@@ -265,6 +265,16 @@ html[data-theme="light"] #logout-button{color:#1a2238;border-color:#b9c4d5}
       statusBox.textContent = message;
     }
 
+    function getPostLoginDestination(role) {
+      const destinations = {
+        trainee: "/trainee-dashboard.html",
+        coach: "/coach-x7k9m2.html"
+      };
+      const requestedNext = new URLSearchParams(window.location.search).get("next");
+      if (requestedNext === "/widget-setup.html") return requestedNext;
+      return destinations[role];
+    }
+
     async function checkSession() {
       const response = await fetch("/api/auth/session", {
         credentials: "same-origin",
@@ -278,11 +288,7 @@ html[data-theme="light"] #logout-button{color:#1a2238;border-color:#b9c4d5}
       if (!data.authenticated) return false;
 
       const user = data.user || {};
-      const destinations = {
-        trainee: "/trainee-dashboard.html",
-        coach: "/coach-x7k9m2.html"
-      };
-      const destination = destinations[user.role];
+      const destination = getPostLoginDestination(user.role);
 
       if (!destination) {
         showStatus("Your account role is not recognized. Please contact the administrator.");
@@ -321,11 +327,7 @@ html[data-theme="light"] #logout-button{color:#1a2238;border-color:#b9c4d5}
         }
 
         const user = data.user || {};
-        const destinations = {
-          trainee: "/trainee-dashboard.html",
-          coach: "/coach-x7k9m2.html"
-        };
-        const destination = destinations[user.role];
+        const destination = getPostLoginDestination(user.role);
 
         if (!destination) {
           showStatus("Your account role is not recognized. Please contact the administrator.");
