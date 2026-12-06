@@ -8,6 +8,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    (() => {
+      let saved = null;
+      try { saved = localStorage.getItem("ecpc-theme"); } catch (_) {}
+      document.documentElement.dataset.theme = saved === "light" || saved === "dark"
+        ? saved
+        : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    })();
+  </script>
   <style>
     :root {
       --bg-navy: #0b1220;
@@ -336,7 +345,27 @@
     .done-summary::-webkit-details-marker { display: none; }
     .done-details[open] .done-summary { color: #6ee7b7; margin-bottom: 8px; }
     .state-box { background: var(--card-navy); border: 1px dashed var(--card-border); border-radius: 14px; padding: 28px; text-align: center; color: var(--text-muted); }
-
+    .nudge-btn { flex:0 0 auto; border:1px solid #d6a300; background:#fff7dc; color:#805f00; border-radius:9px; padding:7px 11px; font:inherit; font-size:.76rem; font-weight:800; cursor:pointer; transition:background .15s ease,transform .15s ease; }
+    .nudge-btn:hover:not(:disabled) { background:#ffe9a3; transform:translateY(-1px); }
+    .nudge-btn:disabled { opacity:.65; cursor:not-allowed; }
+    .nudge-btn.is-sent { background:#e9f7ef; border-color:#b9e4ca; color:#087443; }
+    .nudge-inbox { margin:0 0 18px; padding:16px 18px; border:1px solid #f0d77c; border-right:4px solid #FFC300; border-radius:15px; background:#fff9e8; color:#20283a; box-shadow:0 8px 24px #15213a0a; }
+    .nudge-inbox[hidden] { display:none; }
+    .nudge-inbox-head { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+    .nudge-inbox-head strong { display:block; color:#1A2238; font-size:.95rem; }
+    .nudge-inbox-head span { display:block; color:#64748b; font-size:.76rem; margin-top:2px; }
+    .nudge-inbox-list { display:grid; gap:7px; }
+    .nudge-notification { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:9px 11px; border:1px solid #f0e4bd; border-radius:10px; background:#fff; font-size:.84rem; }
+    .nudge-notification strong { color:#1A2238; }
+    .nudge-notification span { color:#475569; }
+    .nudge-dismiss { border:0; border-radius:9px; padding:8px 12px; background:#1A2238; color:#fff; font:inherit; font-size:.76rem; font-weight:700; cursor:pointer; }
+    .nudge-dismiss:disabled { opacity:.6; cursor:wait; }
+    html[data-theme="dark"] .nudge-inbox { background:#332b18; border-color:#6b5722; color:#f8fafc; }
+    html[data-theme="dark"] .nudge-inbox-head strong, html[data-theme="dark"] .nudge-notification strong { color:#ffe08a; }
+    html[data-theme="dark"] .nudge-inbox-head span, html[data-theme="dark"] .nudge-notification span { color:#cbd5e1; }
+    html[data-theme="dark"] .nudge-notification { background:#111c2e; border-color:#52617a; }
+    html[data-theme="dark"] .nudge-btn { background:#3b321b; color:#ffe08a; border-color:#8a6d1f; }
+    html[data-theme="dark"] .nudge-btn.is-sent { background:#12372b; color:#6ee7b7; border-color:#276749; }
     @media (max-width:1024px) { .members-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
     @media (max-width:680px) {
       .members-grid { grid-template-columns:1fr; }
@@ -410,17 +439,19 @@
     function toggleTheme() {
       const nextTheme = document.documentElement.dataset.theme === "light" ? "dark" : "light";
       applyTheme(nextTheme);
-      try { localStorage.setItem("ecpc-team-theme", nextTheme); } catch (_) {}
+      try { localStorage.setItem("ecpc-theme", nextTheme); } catch (_) {}
     }
     try {
-      const savedTheme = localStorage.getItem("ecpc-team-theme");
-      applyTheme(savedTheme || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
-    } catch (_) { applyTheme("dark"); }
+      const savedTheme = localStorage.getItem("ecpc-theme");
+      applyTheme(savedTheme || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+    } catch (_) { applyTheme("light"); }
 
     const DESIGN_PREVIEW = new URLSearchParams(window.location.search).get("preview") === "design";
     let currentTeamName = "";
     let currentTeamId = "";
     let currentTeamLinks = [];
+    let currentMemberId = "";
+    let canSendNudges = DESIGN_PREVIEW;
 
     const DEMO_TEAMS = [
       { id:"demo-ba7r", name:"Ba7r", plan:"Standard" },
@@ -430,7 +461,7 @@
     const DEMO_MEMBERS = {
       "demo-ba7r": [
         {
-          name:"متدرب تجريبي", handle:"demo_handle", solved_today:true, streak:4,
+          id:"demo-self", name:"متدرب تجريبي", handle:"demo_handle", solved_today:true, streak:4,
           tasks:[
             {name:"حل مسائل Codeforces مستوى 800",category:"Problem Solving",priority:"Important",deadline:"2026-12-09",check:false,url:"https://codeforces.com"},
             {name:"مراجعة Two Pointers",category:"Topic",priority:"Maybe Useful",deadline:"2026-12-12",check:false,url:""}
@@ -440,7 +471,7 @@
           ]
         },
         {
-          name:"عضو تجريبي آخر", handle:"sample_member", solved_today:false, streak:2,
+          id:"demo-peer", name:"عضو تجريبي آخر", handle:"sample_member", solved_today:false, streak:2,
           tasks:[
             {name:"مراجعة Greedy",category:"Topic",priority:"Urgent",deadline:"2026-12-05",check:false,url:""}
           ],
@@ -461,6 +492,38 @@
       {name:"كونتست تجريبي",url:"https://codeforces.com/contests",group:"Contests",added_by:"بيانات تجريبية"}
     ];
 
+    function renderNudgeInbox() {
+      return '<section id="team-nudge-inbox" class="nudge-inbox" hidden aria-live="polite"></section>';
+    }
+
+    async function loadNudges() {
+      if (DESIGN_PREVIEW) return;
+      const container = document.getElementById("team-nudge-inbox");
+      if (!container) return;
+      try {
+        const response = await fetch("/api/data/team?action=nudges", { credentials:"same-origin", cache:"no-store" });
+        const data = await response.json();
+        if (!response.ok || !data.ok || !Array.isArray(data.nudges) || !data.nudges.length) return;
+        const items = data.nudges;
+        container.innerHTML = [
+          '<div class="nudge-inbox-head"><div><strong>💪 وصلك تشجيع من زميلك</strong><span>رسالة من أعضاء فريقك</span></div><button type="button" class="nudge-dismiss" id="dismiss-team-nudges">تمام، وصلت</button></div>',
+          '<div class="nudge-inbox-list">' + items.map(item => '<div class="nudge-notification"><strong>' + escapeHTML(item.from_name || "زميلك") + '</strong><span>بيقولك: ' + escapeHTML(item.message || "يلا شد حيلك 💪") + '</span></div>').join("") + '</div>'
+        ].join("");
+        container.hidden = false;
+        document.getElementById("dismiss-team-nudges").addEventListener("click", async () => {
+          const button = document.getElementById("dismiss-team-nudges");
+          button.disabled = true;
+          try {
+            const responses = await Promise.all(items.map(item => fetch("/api/data/team?action=read_nudge", {
+              method:"POST", credentials:"same-origin", headers:{"Content-Type":"application/json"},
+              body:JSON.stringify({notification_id:item.id})
+            })));
+            if (responses.some(response => !response.ok)) throw new Error("Could not mark all nudges read");
+            container.hidden = true;
+          } catch (_) { button.disabled = false; button.textContent = "حاول تاني"; }
+        });
+      } catch (_) {}
+    }
     function renderPreviewNotice() {
       return DESIGN_PREVIEW ? `
         <div class="state-box" style="margin:14px 0;border-style:solid;border-color:#d6a300;background:rgba(255,195,0,.08)">
@@ -639,6 +702,7 @@
               <h2 class="member-name">${escapeHTML(member.name)}</h2>
               ${handle ? `<a href="${cfUrl}" target="_blank" rel="noopener noreferrer" class="cf-handle">@${escapeHTML(handle)}</a>` : ""}
             </div>
+            ${member.id && member.id !== currentMemberId && (canSendNudges || DESIGN_PREVIEW) ? `<button type="button" class="nudge-btn" data-nudge-member="${escapeHTML(member.id)}" ${DESIGN_PREVIEW ? "disabled title='زر تجريبي للمعاينة'" : ""}>🤜 نكزه</button>` : ""}
           </div>
           <div class="member-kpis">
             <div class="kpi-box"><span class="kpi-label">حل اليوم</span><span class="kpi-val">${member.solved_today ? "✅" : "❌"}</span></div>
@@ -672,6 +736,7 @@
         .sort((a, b) => a.name.localeCompare(b.name, "ar"));
       document.getElementById("app").innerHTML = `
         ${renderSiteHeader()}
+        ${renderNudgeInbox()}
         ${renderPreviewNotice()}
         <div class="team-selector-box">
           <h2>اختر الفريق</h2>
@@ -706,6 +771,7 @@
 
       document.getElementById("app").innerHTML = `
         ${renderSiteHeader()}
+        ${renderNudgeInbox()}
         ${renderPreviewNotice()}
         <header class="team-hero">
           <div>
@@ -739,6 +805,7 @@
       `;
 
       loadTeamLinks(currentTeamId);
+      loadNudges();
     }
 
     async function initTeamPage() {
@@ -747,6 +814,7 @@
       const app = document.getElementById("app");
 
       if (DESIGN_PREVIEW) {
+        currentMemberId = "demo-self";
         const selectedTeam = DEMO_TEAMS.find(team => team.name.toLowerCase() === requestedTeam);
         if (!requestedTeam || !selectedTeam) {
           renderTeamSelector(DEMO_TEAMS);
@@ -784,9 +852,12 @@
 
         const teams = Array.isArray(payload.teams) ? payload.teams : [];
         const members = Array.isArray(payload.members) ? payload.members : [];
+        currentMemberId = payload.current_member_id || "";
+        canSendNudges = payload.role === "trainee";
 
         if (!requestedTeam) {
           renderTeamSelector(teams);
+          loadNudges();
           return;
         }
 
@@ -831,6 +902,30 @@
         app.innerHTML = `<div class="state-box">تعذر تحميل بيانات الفريق حالياً. حدّث الصفحة، وإذا استمرت المشكلة تواصل مع مسؤول النظام.</div>`;
       }
     }
+
+    document.getElementById("app").addEventListener("click", async event => {
+      const button = event.target.closest("[data-nudge-member]");
+      if (!button || button.disabled || DESIGN_PREVIEW) return;
+      const targetMemberId = button.dataset.nudgeMember;
+      if (!targetMemberId) return;
+      button.disabled = true;
+      button.textContent = "جاري النكز...";
+      try {
+        const response = await fetch("/api/data/team?action=nudge", {
+          method:"POST", credentials:"same-origin", headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({target_member_id:targetMemberId})
+        });
+        const data = await response.json();
+        if (!response.ok || !data.ok) throw new Error(data.error || "تعذر إرسال النكز");
+        button.textContent = "اتنكز ✓";
+        button.classList.add("is-sent");
+        button.title = "وصل له إشعار تشجيع";
+      } catch (error) {
+        button.disabled = false;
+        button.textContent = "🤜 نكزه";
+        alert(error.message || "تعذر إرسال النكز حالياً.");
+      }
+    });
 
     initTeamPage();
   </script>

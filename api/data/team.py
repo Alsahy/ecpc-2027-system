@@ -405,6 +405,38 @@ def telegram_send(chat_id, message):
     return result.get("result", {}).get("message_id")
 
 
+NUDGE_TTL_SECONDS = 14 * 24 * 60 * 60
+NUDGE_COOLDOWN_SECONDS = 30 * 60
+NUDGE_DAILY_LIMIT = 5
+NUDGE_INDEX_PREFIX = "team-nudges:unread:"
+NUDGE_ITEM_PREFIX = "team-nudges:item:"
+NUDGE_STORE_SCRIPT = (
+    "if redis.call('EXISTS', KEYS[1]) == 1 then return 0 end; "
+    "local count = redis.call('INCR', KEYS[2]); "
+    "if count == 1 then redis.call('EXPIRE', KEYS[2], ARGV[2]); end; "
+    "if count > tonumber(ARGV[3]) then redis.call('DECR', KEYS[2]); return -1 end; "
+    "redis.call('SET', KEYS[1], '1', 'EX', ARGV[1]); "
+    "redis.call('SET', KEYS[3], ARGV[4], 'EX', ARGV[5]); "
+    "redis.call('SADD', KEYS[4], ARGV[6]); "
+    "redis.call('EXPIRE', KEYS[4], ARGV[5]); "
+    "return 1"
+)
+
+def nudge_hash(value):
+    return hashlib.sha256(str(value).encode("utf-8")).hexdigest()
+
+def nudge_index_key(member_id):
+    return NUDGE_INDEX_PREFIX + nudge_hash(member_id)
+
+def nudge_item_key(notification_id):
+    return NUDGE_ITEM_PREFIX + nudge_hash(notification_id)
+
+def nudge_cooldown_key(sender_id, target_id):
+    return "team-nudges:cooldown:" + nudge_hash(str(sender_id) + ":" + str(target_id))
+
+def nudge_daily_key(sender_id, date_iso):
+    return "team-nudges:daily:" + nudge_hash(sender_id) + ":" + date_iso
+
 class handler(BaseHTTPRequestHandler):
 
     def _telegram_health(self):
@@ -627,8 +659,124 @@ class handler(BaseHTTPRequestHandler):
             logger.exception("COACH_DIGEST_REVIEW_ERROR")
             return json_response(self, 500, {"error": "Could not process coach digest"})
 
+    def _send_team_nudge(self):
+        user = get_current_user(self)
+        if not user:
+            return json_response(self, 401, {"ok": False, "error": "Authentication required"})
+        if user.get("role") != "trainee":
+            return json_response(self, 403, {"ok": False, "error": "Trainee access required"})
+        try:
+            payload = read_json_body(self, 4096)
+            sender_id = str(user.get("member_id", "")).strip()
+            target_id = str(payload.get("target_member_id", "")).strip()
+            pattern = r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
+            if not re.fullmatch(pattern, sender_id):
+                return json_response(self, 403, {"ok": False, "error": "Trainee profile is incomplete"})
+            if not re.fullmatch(pattern, target_id):
+                return json_response(self, 400, {"ok": False, "error": "Invalid teammate"})
+            if sender_id == target_id:
+                return json_response(self, 400, {"ok": False, "error": "You cannot nudge yourself"})
+            sender = member_record(fetch_member_page(sender_id))
+            target = member_record(fetch_member_page(target_id))
+            team_id = str(user.get("team_id", "")).strip()
+            if not team_id or sender.get("team_id") != team_id or target.get("team_id") != team_id:
+                return json_response(self, 403, {"ok": False, "error": "You can nudge teammates only"})
+            now = datetime.now(ZoneInfo("Africa/Cairo"))
+            notification_id = secrets.token_hex(16)
+            record = {
+                "id": notification_id, "type": "nudge", "to_member_id": target_id,
+                "from_member_id": sender_id, "from_name": (sender.get("name") or "زميلك")[:120],
+                "team_id": team_id, "message": "يلا شد حيلك 💪", "created_at": now.isoformat(),
+            }
+            result = redis_command([
+                "EVAL", NUDGE_STORE_SCRIPT, "4",
+                nudge_cooldown_key(sender_id, target_id),
+                nudge_daily_key(sender_id, now.date().isoformat()),
+                nudge_item_key(notification_id), nudge_index_key(target_id),
+                str(NUDGE_COOLDOWN_SECONDS), "86400", str(NUDGE_DAILY_LIMIT),
+                json.dumps(record, ensure_ascii=False), str(NUDGE_TTL_SECONDS), notification_id,
+            ])
+            if result in (0, "0"):
+                return json_response(self, 429, {"ok": False, "error": "تقدر تنكز الزميل نفسه مرة كل 30 دقيقة."})
+            if result in (-1, "-1"):
+                return json_response(self, 429, {"ok": False, "error": "وصلت للحد اليومي: 5 نكزات. خلي التشجيع في وقته."})
+            if result not in (1, "1"):
+                raise RuntimeError("Unexpected nudge storage result")
+            return json_response(self, 200, {"ok": True, "notification_id": notification_id, "message": record["message"]})
+        except requests.HTTPError:
+            logger.warning("TEAM_NUDGE_MEMBER_LOOKUP_FAILED")
+            return json_response(self, 502, {"ok": False, "error": "تعذر التحقق من بيانات أعضاء الفريق حالياً"})
+        except (ValueError, json.JSONDecodeError):
+            return json_response(self, 400, {"ok": False, "error": "Invalid nudge request"})
+        except Exception:
+            logger.exception("TEAM_NUDGE_SEND_ERROR")
+            return json_response(self, 500, {"ok": False, "error": "تعذر إرسال النكز حالياً"})
+
+    def _get_team_nudges(self):
+        user = get_current_user(self)
+        if not user:
+            return json_response(self, 401, {"ok": False, "error": "Authentication required"})
+        if user.get("role") != "trainee" or not user.get("member_id"):
+            return json_response(self, 403, {"ok": False, "error": "Trainee access required"})
+        try:
+            recipient_id = user["member_id"]
+            index_key = nudge_index_key(recipient_id)
+            notification_ids = redis_command(["SMEMBERS", index_key]) or []
+            items, stale_ids = [], []
+            for notification_id in notification_ids:
+                raw = redis_command(["GET", nudge_item_key(str(notification_id))])
+                if not isinstance(raw, str):
+                    stale_ids.append(str(notification_id))
+                    continue
+                try:
+                    item = json.loads(raw)
+                except json.JSONDecodeError:
+                    stale_ids.append(str(notification_id))
+                    continue
+                if item.get("to_member_id") == recipient_id and item.get("type") == "nudge":
+                    items.append(item)
+                else:
+                    stale_ids.append(str(notification_id))
+            if stale_ids:
+                redis_command(["SREM", index_key, *stale_ids])
+            items.sort(key=lambda item: item.get("created_at", ""), reverse=True)
+            return json_response(self, 200, {"ok": True, "nudges": items[:20]})
+        except Exception:
+            logger.exception("TEAM_NUDGE_INBOX_ERROR")
+            return json_response(self, 500, {"ok": False, "error": "تعذر تحميل الإشعارات حالياً"})
+
+    def _mark_team_nudge_read(self):
+        user = get_current_user(self)
+        if not user:
+            return json_response(self, 401, {"ok": False, "error": "Authentication required"})
+        if user.get("role") != "trainee" or not user.get("member_id"):
+            return json_response(self, 403, {"ok": False, "error": "Trainee access required"})
+        try:
+            payload = read_json_body(self, 4096)
+            notification_id = str(payload.get("notification_id", "")).strip()
+            if not re.fullmatch(r"[a-f0-9]{32}", notification_id):
+                return json_response(self, 400, {"ok": False, "error": "Invalid notification"})
+            item_key = nudge_item_key(notification_id)
+            raw = redis_command(["GET", item_key])
+            if not isinstance(raw, str):
+                return json_response(self, 200, {"ok": True, "marked_read": False})
+            item = json.loads(raw)
+            if item.get("to_member_id") != user["member_id"]:
+                return json_response(self, 404, {"ok": False, "error": "Notification not found"})
+            removed = redis_command(["SREM", nudge_index_key(user["member_id"]), notification_id])
+            redis_command(["DEL", item_key])
+            return json_response(self, 200, {"ok": True, "marked_read": bool(removed)})
+        except (ValueError, json.JSONDecodeError):
+            return json_response(self, 400, {"ok": False, "error": "Invalid notification request"})
+        except Exception:
+            logger.exception("TEAM_NUDGE_READ_ERROR")
+            return json_response(self, 500, {"ok": False, "error": "تعذر تحديث الإشعار حالياً"})
     def do_POST(self):
         query = parse_qs(urlsplit(self.path).query)
+        if query.get("action") == ["nudge"]:
+            return self._send_team_nudge()
+        if query.get("action") == ["read_nudge"]:
+            return self._mark_team_nudge_read()
         if query.get("action") == ["ingest_digests"]:
             return self._ingest_coach_digests()
         if query.get("action") in (["approve_digest"], ["skip_digest"]):
@@ -750,6 +898,8 @@ class handler(BaseHTTPRequestHandler):
             return self._telegram_health()
         if query.get("action") == ["coach_digests"]:
             return self._coach_digests()
+        if query.get("action") == ["nudges"]:
+            return self._get_team_nudges()
 
         try:
             user = get_current_user(self)
@@ -936,6 +1086,7 @@ class handler(BaseHTTPRequestHandler):
                 {
                     "ok": True,
                     "role": user["role"],
+                    "current_member_id": user.get("member_id") if not is_coach else None,
                     "teams": visible_teams,
                     "members": members,
                     "team_tasks": team_tasks

@@ -488,6 +488,21 @@
     .dashboard-nav-item.active { background: var(--navy); color: #fff; border-color: var(--navy); box-shadow: 0 6px 16px #1a223826; }
     .dashboard-nav-item.active span:first-child { background: var(--yellow); color: var(--navy); }
     .dashboard-content { min-width: 0; }
+    .nudge-inbox { margin:0 0 18px; padding:16px 18px; border:1px solid #f0d77c; border-right:4px solid #FFC300; border-radius:15px; background:#fff9e8; color:#20283a; box-shadow:0 8px 24px #15213a0a; }
+    .nudge-inbox[hidden] { display:none; }
+    .nudge-inbox-head { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+    .nudge-inbox-head strong { display:block; color:#1A2238; font-size:14px; }
+    .nudge-inbox-head span { display:block; color:#64748b; font-size:12px; margin-top:2px; }
+    .nudge-inbox-list { display:grid; gap:7px; }
+    .nudge-notification { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:9px 11px; border:1px solid #f0e4bd; border-radius:10px; background:#fff; font-size:13px; }
+    .nudge-notification strong { color:#1A2238; }
+    .nudge-notification span { color:#475569; }
+    .nudge-dismiss { border:0; border-radius:9px; padding:8px 12px; background:#1A2238; color:#fff; font:inherit; font-size:12px; font-weight:700; cursor:pointer; }
+    .nudge-dismiss:disabled { opacity:.6; cursor:wait; }
+    html[data-theme="dark"] .nudge-inbox { background:#332b18; border-color:#6b5722; color:#f8fafc; }
+    html[data-theme="dark"] .nudge-inbox-head strong, html[data-theme="dark"] .nudge-notification strong { color:#ffe08a; }
+    html[data-theme="dark"] .nudge-inbox-head span, html[data-theme="dark"] .nudge-notification span { color:#cbd5e1; }
+    html[data-theme="dark"] .nudge-notification { background:#111c2e; border-color:#52617a; }
     .dashboard-view-panel[hidden] { display: none !important; }
     html[data-theme="dark"] .dashboard-nav { background: #111c2e; border-color: #29384f; }
     html[data-theme="dark"] .dashboard-nav-item { color: #a8b3c7; }
@@ -672,6 +687,7 @@ html[data-theme="dark"] #daily-excuse-message[data-state="error"] { color:#fca5a
         <button class="dashboard-nav-item" type="button" role="tab" aria-selected="false" data-dashboard-view="excuse"><span aria-hidden="true">✎</span><span>تسجيل عذر</span></button>
       </nav>
       <div class="dashboard-content">
+      <section id="nudge-inbox" class="nudge-inbox" hidden aria-live="polite"></section>
       <section class="welcome">
         <div>
           <h1>أهلًا، <span id="welcome-name">متدرب</span> 👋</h1>
@@ -894,6 +910,34 @@ async function getJSON(url, options = {}) {
   return data;
 }
 
+async function loadNudges() {
+  if (isPreviewMode || !window.currentUser?.member_id) return;
+  const container = $("nudge-inbox");
+  if (!container) return;
+  try {
+    const data = await getJSON("/api/data/team?action=nudges");
+    const items = Array.isArray(data.nudges) ? data.nudges : [];
+    if (!items.length) return;
+    container.innerHTML = [
+      '<div class="nudge-inbox-head"><div><strong>💪 وصلك تشجيع من زميلك</strong><span>زمايلك في الفريق فاكرينك — خدها دفعة وكمّل</span></div><button type="button" class="nudge-dismiss" id="dismiss-nudges">تمام، وصلت</button></div>',
+      '<div class="nudge-inbox-list">' + items.map(item => '<div class="nudge-notification"><strong>' + escapeHTML(item.from_name || "زميلك") + '</strong><span>بيقولك: ' + escapeHTML(item.message || "يلا شد حيلك 💪") + '</span></div>').join("") + '</div>'
+    ].join("");
+    container.hidden = false;
+    $("dismiss-nudges").addEventListener("click", async event => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      try {
+        await Promise.all(items.map(item => getJSON("/api/data/team?action=read_nudge", {
+          method:"POST", headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({notification_id:item.id})
+        })));
+        container.hidden = true;
+      } catch (_) { button.disabled = false; button.textContent = "حاول تاني"; }
+    });
+  } catch (_) {
+    // Notifications are supplementary; a temporary inbox failure must not block dashboard loading.
+  }
+}
 function showError(title, message) {
   $("loading").classList.add("hidden");
   $("dashboard").classList.add("hidden");
@@ -1197,6 +1241,7 @@ async function loadDashboard() {
     };
 
     render();
+    loadNudges();
 
   } catch (error) {
     if (error.message !== "انتهت جلسة تسجيل الدخول.") {
