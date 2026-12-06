@@ -68,7 +68,7 @@
     body.preview-mode .preview-banner { display: flex; }
     body.preview-mode #refresh-activity-btn,
     body.preview-mode #logout-btn { display: none; }
-    body.preview-mode #preview-return { display: inline-flex; }
+    body.preview-mode #preview-return { display: inline-flex !important; }
     body.preview-mode #add-task-btn,
     body.preview-mode #open-daily-excuse,
     body.preview-mode [data-task-toggle] {
@@ -1114,7 +1114,10 @@ function getPreviewData() {
   const dateOffset = days => {
     const date = new Date();
     date.setDate(date.getDate() + days);
-    return date.toISOString().slice(0, 10);
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
   };
   return {
     teams: [{ id: "preview-team", name: "فريق المعاينة" }],
