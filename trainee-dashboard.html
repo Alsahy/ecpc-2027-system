@@ -47,6 +47,35 @@
       cursor: pointer;
     }
 
+    .preview-banner {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 11px 5%;
+      background: #fff3cd;
+      color: #664d03;
+      border-bottom: 1px solid #ffecb5;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+    }
+    html[data-theme="dark"] .preview-banner {
+      background: #3b321b;
+      color: #ffe08a;
+      border-color: #66521d;
+    }
+    body.preview-mode .preview-banner { display: flex; }
+    body.preview-mode #refresh-activity-btn,
+    body.preview-mode #logout-btn { display: none; }
+    body.preview-mode #preview-return { display: inline-flex; }
+    body.preview-mode #add-task-btn,
+    body.preview-mode #open-daily-excuse,
+    body.preview-mode [data-task-toggle] {
+      opacity: .55;
+      cursor: not-allowed;
+    }
+
     .topbar {
       background: var(--navy);
       color: white;
@@ -599,9 +628,15 @@ html[data-theme="dark"] #daily-excuse-message[data-state="error"] { color:#fca5a
       <span id="header-name" class="muted" style="color:#d7dce6"></span>
       <button id="refresh-activity-btn" type="button" title="تحديث نشاط أعضاء فريقك">↻ تحديث النشاط</button>
       <span id="refresh-activity-status" class="muted" role="status" aria-live="polite" style="color:#d7dce6"></span>
+      <a id="preview-return" class="team-link" href="/coach-x7k9m2.html" style="display:none">العودة للوحة المدرب ←</a>
       <button id="logout-btn" type="button">تسجيل الخروج</button>
     </div>
   </header>
+
+  <div class="preview-banner" id="preview-banner" role="status">
+    <span>👁️ وضع معاينة لوحة المتدرب</span>
+    <span>بيانات تجريبية — التغييرات والإجراءات غير مفعّلة</span>
+  </div>
 
   <main>
     <div id="loading" class="message">
@@ -771,6 +806,7 @@ const API = {
 };
 
 let currentData = null;
+let isPreviewMode = false;
 let currentFilter = "all";
 let currentArchiveFilter = "personal";
 
@@ -906,7 +942,7 @@ function taskHTML(task, memberName = null, shared = false, ownerMemberId = null)
     .map(url => `<a class="task-link" href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">فتح المادة أو الرابط ↗</a>`)
     .join("<br>");
 
-  const canToggle = shared || ownerMemberId === window.currentUser?.member_id;
+  const canToggle = !isPreviewMode && (shared || ownerMemberId === window.currentUser?.member_id);
   const toggleButton = canToggle
     ? `<button type="button" class="task-toggle ${done ? "is-done" : ""}"
          data-task-toggle data-task-id="${escapeHTML(task.id)}"
@@ -1073,6 +1109,36 @@ function render() {
   showDashboard();
 }
 
+function getPreviewData() {
+  const today = localToday();
+  const dateOffset = days => {
+    const date = new Date();
+    date.setDate(date.getDate() + days);
+    return date.toISOString().slice(0, 10);
+  };
+  return {
+    teams: [{ id: "preview-team", name: "فريق المعاينة" }],
+    members: [{
+      id: "preview-trainee-1",
+      name: "متدرب تجريبي",
+      handle: "demo_trainee",
+      academic_year: "الفرقة الثالثة",
+      cf_profile_url: "https://codeforces.com/profile/demo_trainee",
+      solved_today: true,
+      streak: 5,
+      tasks: [
+        { id: "preview-task-1", name: "حل 3 مسائل من مستوى 800", category: ["Problem Solving", "Codeforces"], priority: "High", deadline: dateOffset(1), urls: ["https://codeforces.com/problemset"], check: false },
+        { id: "preview-task-2", name: "مراجعة أساسيات Two Pointers", category: ["Study"], priority: "Medium", deadline: dateOffset(-2), urls: [], check: false },
+        { id: "preview-task-3", name: "حل مسائل Greedy", category: ["Practice"], priority: "Medium", deadline: dateOffset(-1), urls: ["https://codeforces.com/problemset"], check: true }
+      ]
+    }],
+    team_tasks: [
+      { id: "preview-shared-1", name: "المشاركة في الكونتست الأسبوعي", category: ["Contest"], priority: "High", deadline: dateOffset(2), urls: ["https://codeforces.com/contests"], check: false },
+      { id: "preview-shared-2", name: "مراجعة حلول الفريق السابقة", category: ["Teamwork"], priority: "Medium", deadline: dateOffset(-3), urls: [], check: true }
+    ]
+  };
+}
+
 async function loadDashboard() {
   $("error").classList.add("hidden");
   $("dashboard").classList.add("hidden");
@@ -1081,7 +1147,23 @@ async function loadDashboard() {
   try {
     const session = await getJSON(API.session);
 
-    if (!session.authenticated || session.user.role !== "trainee") {
+    if (!session.authenticated) {
+      window.location.replace("/login.html");
+      return;
+    }
+
+    const wantsPreview = new URLSearchParams(window.location.search).get("preview") === "trainee";
+    if (session.user.role === "coach" && wantsPreview) {
+      isPreviewMode = true;
+      document.body.classList.add("preview-mode");
+      window.currentUser = { role: "trainee", member_id: "preview-trainee-1", name: "متدرب تجريبي" };
+      currentData = getPreviewData();
+      $("header-name").textContent = "معاينة";
+      render();
+      return;
+    }
+
+    if (session.user.role !== "trainee") {
       window.location.replace("/login.html");
       return;
     }
@@ -1144,6 +1226,7 @@ $("archive-tabs").addEventListener("click", event => {
 });
 
 function openTaskModal() {
+  if (isPreviewMode) return;
   const select = $("new-task-member");
   const members = currentData?.members || [];
   select.innerHTML = members.map(member =>
@@ -1169,6 +1252,7 @@ $("task-modal").addEventListener("click", event => {
 
 $("task-form").addEventListener("submit", async event => {
   event.preventDefault();
+  if (isPreviewMode) return;
   const submit = $("task-submit");
   const message = $("task-form-message");
   const payload = {
@@ -1203,7 +1287,7 @@ $("task-form").addEventListener("submit", async event => {
 
 document.addEventListener("click", async event => {
   const button = event.target.closest("[data-task-toggle]");
-  if (!button || button.disabled) return;
+  if (isPreviewMode || !button || button.disabled) return;
   const taskId = button.dataset.taskId;
   const nextCheck = button.dataset.nextCheck === "true";
   if (!taskId) return;
@@ -1222,6 +1306,7 @@ document.addEventListener("click", async event => {
 });
 
 function openDailyExcuseModal() {
+  if (isPreviewMode) return;
   $("daily-excuse-reason").value = "";
   $("daily-excuse-modal-message").textContent = "";
   $("daily-excuse-modal").classList.remove("hidden");
@@ -1240,6 +1325,7 @@ document.addEventListener("keydown", event => {
 });
 $("daily-excuse-form").addEventListener("submit", async event => {
   event.preventDefault();
+  if (isPreviewMode) return;
   const button = $("daily-excuse-submit");
   const modalMessage = $("daily-excuse-modal-message");
   const statusMessage = $("daily-excuse-message");
@@ -1268,6 +1354,7 @@ $("daily-excuse-form").addEventListener("submit", async event => {
 });
 
 async function refreshTeamActivity() {
+  if (isPreviewMode) return;
   const button = $("refresh-activity-btn"), status = $("refresh-activity-status");
   const members = currentData?.members || [];
   if (!members.length || button.disabled) return;
@@ -1293,6 +1380,7 @@ $("refresh-activity-btn").addEventListener("click", refreshTeamActivity);
 $("retry-btn").addEventListener("click", loadDashboard);
 
 $("logout-btn").addEventListener("click", async () => {
+  if (isPreviewMode) return;
   const button = $("logout-btn");
   button.disabled = true;
 
