@@ -135,6 +135,10 @@ class handler(BaseHTTPRequestHandler):
                 "pair_code": code,
                 "expires_in": 180
             })
+        except PermissionError:
+            return json_response(
+                self, 403, {"ok": False, "error": "Account is not authorized for device access"}
+            )
         except Exception:
             logger.exception("DEVICE_PAIR_START_ERROR")
             return json_response(
