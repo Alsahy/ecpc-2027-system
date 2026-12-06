@@ -52,6 +52,23 @@
     }
 
     .page-wrap { max-width: 1280px; width: min(94%, 1280px); margin: 0 auto; }
+    .team-workspace-layout { display:grid; grid-template-columns:230px minmax(0,1fr); gap:18px; align-items:start; }
+    .team-dashboard-nav { position:sticky; top:18px; display:grid; gap:8px; padding:12px; border:1px solid var(--card-border); border-radius:16px; background:var(--card-navy); box-shadow:0 8px 24px #15213a0a; }
+    .team-dashboard-nav-heading { padding:4px 10px 9px; color:var(--text-muted); font-size:12px; font-weight:800; border-bottom:1px solid var(--card-border); margin-bottom:3px; }
+    .team-dashboard-nav-item { display:flex; align-items:center; gap:11px; width:100%; min-height:48px; padding:10px 13px; border:1px solid transparent; border-radius:11px; background:transparent; color:var(--text-muted); text-align:right; font:inherit; font-size:.86rem; font-weight:700; cursor:pointer; transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease; }
+    .team-dashboard-nav-item span:first-child { display:grid; place-items:center; width:29px; height:29px; flex:0 0 auto; border-radius:9px; background:rgba(255,195,0,.14); color:var(--cyan-glow); font-size:17px; }
+    .team-dashboard-nav-item:hover { background:rgba(127,140,160,.12); color:var(--text-main); transform:translateX(-2px); }
+    .team-dashboard-nav-item.active { background:#1A2238; color:#fff; border-color:#1A2238; box-shadow:0 6px 16px #1a223826; }
+    .team-dashboard-nav-item.active span:first-child { background:#FFC300; color:#1A2238; }
+    .team-dashboard-content { min-width:0; }
+    html[data-theme="light"] .team-dashboard-nav { background:#fff; border-color:#e1e6ef; box-shadow:0 8px 24px #15213a0a; }
+    html[data-theme="light"] .team-dashboard-nav-heading { color:#7c8495; border-color:#e7eaf0; }
+    html[data-theme="light"] .team-dashboard-nav-item { color:#7c8495; }
+    html[data-theme="light"] .team-dashboard-nav-item span:first-child { background:#eef1f6; color:#1A2238; }
+    html[data-theme="light"] .team-dashboard-nav-item:hover { background:#f6f7fa; color:#1A2238; }
+    html[data-theme="light"] .team-dashboard-nav-item.active { background:#1A2238; color:#fff; border-color:#1A2238; }
+    html[data-theme="dark"] .team-dashboard-nav-item.active { background:#26334e; border-color:#52617a; color:#fff; }
+    .team-section-anchor { scroll-margin-top:22px; }
 
     .site-header { background:#1A2238; color:#fff; border-bottom:1px solid #ffffff18; box-shadow:0 8px 24px #0002; margin-bottom:26px; }
     .site-header-inner { width:min(94%,1280px); min-height:76px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:16px; }
@@ -180,9 +197,9 @@
     }
     .pinned-title { font-size: 1.05rem; font-weight: 800; color: var(--text-main); }
     .add-btn {
-      background: rgba(255, 195, 0, 0.12);
-      border: 1px solid var(--cyan-primary);
-      color: var(--cyan-glow);
+      background: #FFC300;
+      border: 1px solid #d6a300;
+      color: #1A2238;
       border-radius: 10px;
       padding: 6px 14px;
       font-family: inherit;
@@ -191,7 +208,7 @@
       cursor: pointer;
       transition: all 0.2s ease;
     }
-    .add-btn:hover { background: var(--cyan-primary); color: #1A2238; }
+    .add-btn:hover { background:#ffd54a; color:#1A2238; transform:translateY(-1px); }
 
     .groups-grid {
       display: grid;
@@ -335,14 +352,16 @@
     .team-task-filters { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 16px; }
     .team-task-filters-label { color:var(--text-muted); font-size:.82rem; font-weight:700; margin-inline-end:4px; }
     .team-task-filter {
-      appearance:none; border:1px solid #d6a300; border-radius:9px;
-      background:#FFC300; color:#1A2238; padding:8px 14px;
+      appearance:none; border:1px solid #e1e6ef; border-radius:9px;
+      background:#fff; color:#526078; padding:8px 14px;
       font:inherit; font-size:.78rem; font-weight:800; cursor:pointer;
-      box-shadow:0 2px 5px rgba(26,34,56,.12);
+      box-shadow:0 2px 5px rgba(26,34,56,.06);
       transition:transform .15s ease, filter .15s ease, box-shadow .15s ease;
     }
-    .team-task-filter:hover { filter:brightness(.96); transform:translateY(-1px); }
-    .team-task-filter.active { border-color:#1A2238; box-shadow:inset 0 0 0 2px #1A2238,0 2px 5px rgba(26,34,56,.12); }
+    .team-task-filter:hover { filter:brightness(.97); transform:translateY(-1px); }
+    .team-task-filter.active { background:#1A2238; color:#fff; border-color:#1A2238; box-shadow:0 2px 5px rgba(26,34,56,.12); }
+    html[data-theme="dark"] .team-task-filter { background:#111c2e; color:#cbd5e1; border-color:#52617a; }
+    html[data-theme="dark"] .team-task-filter.active { background:#26334e; color:#fff; border-color:#FFC300; }
     .team-task-filter:focus-visible { outline:3px solid #1A2238; outline-offset:2px; }
     html[data-theme="dark"] .team-task-filter:focus-visible { outline-color:#FFC300; }
     .tasks-section-title { font-size: 0.8rem; font-weight: 700; color: var(--text-muted); display: flex; justify-content: space-between; margin-bottom: 8px; }
@@ -389,6 +408,13 @@
     html[data-theme="dark"] .nudge-btn { background:#3b321b; color:#ffe08a; border-color:#8a6d1f; }
     html[data-theme="dark"] .nudge-btn.is-sent { background:#12372b; color:#6ee7b7; border-color:#276749; }
     @media (max-width:1024px) { .members-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media (max-width:900px) {
+      .team-workspace-layout { grid-template-columns:1fr; gap:14px; }
+      .team-dashboard-nav { position:sticky; top:0; z-index:30; display:flex; overflow-x:auto; gap:7px; padding:8px; scrollbar-width:thin; }
+      .team-dashboard-nav-heading { display:none; }
+      .team-dashboard-nav-item { flex:0 0 auto; width:auto; min-height:42px; padding:7px 12px; white-space:nowrap; }
+      .team-dashboard-nav-item span:first-child { width:25px; height:25px; }
+    }
     @media (max-width:680px) {
       .members-grid { grid-template-columns:1fr; }
       .site-header { margin-bottom:18px; }
@@ -719,6 +745,10 @@
         return true;
       });
       const completed = (member.completed_tasks || []).slice().sort((a, b) => (b.deadline || "").localeCompare(a.deadline || ""));
+      const showingArchive = currentTeamTaskFilter === "archive";
+      const visibleTasks = showingArchive ? completed : visiblePending;
+      const sectionTitle = showingArchive ? "أرشيف المهام المكتملة" : "المهام المفتوحة";
+      const emptyMessage = showingArchive ? "لا توجد مهام مكتملة في الأرشيف حتى الآن" : (pending.length ? "لا توجد مهام تطابق الفلتر المحدد" : "لا توجد مهام مفتوحة حالياً");
       const overdueCount = pending.filter((t) => t.isOverdue).length;
       const totalTasks = pending.length + completed.length;
       const rate = totalTasks > 0 ? Math.round((completed.length / totalTasks) * 100) : 100;
@@ -744,17 +774,11 @@
             <div class="progress-track"><div class="progress-fill" style="width: ${rate}%"></div></div>
           </div>
           <div>
-            <div class="tasks-section-title"><span>المهام المفتوحة</span><span>${visiblePending.length} / ${pending.length}</span></div>
+            <div class="tasks-section-title"><span>${sectionTitle}</span><span>${visibleTasks.length} / ${showingArchive ? completed.length : pending.length}</span></div>
             <div class="tasks-list">
-              ${visiblePending.length > 0 ? visiblePending.map((t) => renderTaskItem(t, false)).join("") : `<div class="empty-tasks">${pending.length ? "لا توجد مهام تطابق الفلتر المحدد" : "لا توجد مهام مفتوحة حالياً"}</div>`}
+              ${visibleTasks.length > 0 ? visibleTasks.map((t) => renderTaskItem(t, showingArchive)).join("") : `<div class="empty-tasks">${emptyMessage}</div>`}
             </div>
           </div>
-          <details class="done-details">
-            <summary class="done-summary"><span>📦 المهام المكتملة</span><span>${completed.length}</span></summary>
-            <div class="tasks-list">
-              ${completed.length > 0 ? completed.map((t) => renderTaskItem(t, true)).join("") : `<div class="empty-tasks">لا توجد مهام مكتملة بعد</div>`}
-            </div>
-          </details>
         </article>
       `;
     }
@@ -812,9 +836,18 @@
 
       document.getElementById("app").innerHTML = `
         ${renderSiteHeader()}
-        ${renderNudgeInbox()}
         ${renderPreviewNotice()}
-        <header class="team-hero">
+        <div class="team-workspace-layout">
+          <nav class="team-dashboard-nav" aria-label="أقسام مساحة الفريق">
+            <div class="team-dashboard-nav-heading">القائمة الرئيسية</div>
+            <button class="team-dashboard-nav-item active" type="button" data-team-nav="overview" aria-current="page"><span aria-hidden="true">⌂</span><span>نظرة عامة</span></button>
+            <button class="team-dashboard-nav-item" type="button" data-team-nav="links"><span aria-hidden="true">🔗</span><span>روابط الفريق</span></button>
+            <button class="team-dashboard-nav-item" type="button" data-team-nav="tasks"><span aria-hidden="true">✓</span><span>مهام الفريق</span></button>
+            <button class="team-dashboard-nav-item" type="button" data-team-nav="archive"><span aria-hidden="true">▤</span><span>الأرشيف</span></button>
+          </nav>
+          <div class="team-dashboard-content">
+            ${renderNudgeInbox()}
+            <header class="team-hero team-section-anchor" id="team-overview">
           <div>
             <div class="team-title-row">
               <img class="team-brand-logo" src="/favicon.svg?v=3" alt="شعار ECPC">
@@ -828,9 +861,9 @@
             <div class="hero-pill"><span class="hero-pill-label">إنجاز الفريق</span><span class="hero-pill-val ok">${teamRate}%</span></div>
             <div class="hero-pill"><span class="hero-pill-label">متأخرات</span><span class="hero-pill-val ${totalOverdue > 0 ? "warn" : "ok"}">${totalOverdue}</span></div>
           </div>
-        </header>
+            </header>
 
-        <section class="pinned-section">
+            <section class="pinned-section team-section-anchor" id="team-links">
           <div class="pinned-header">
             <h2 class="pinned-title">📌 روابط الفريق المثبتة</h2>
              ${DESIGN_PREVIEW ? '<span class="plan-badge">معاينة للقراءة فقط</span>' : '<button type="button" class="add-btn" onclick="openLinkModal()">+ إضافة رابط</button>'}
@@ -838,17 +871,22 @@
           <div id="pinned-links-container">
             <div class="empty-tasks">جاري تحميل روابط الفريق...</div>
           </div>
-        </section>
+            </section>
 
+            <section class="team-section-anchor" id="team-tasks">
         <section class="team-task-filters" aria-label="تصفية مهام الفريق">
           <span class="team-task-filters-label">تصفية المهام:</span>
           <button type="button" class="team-task-filter active" data-team-task-filter="all" aria-pressed="true">كل المهام الحالية</button>
           <button type="button" class="team-task-filter" data-team-task-filter="overdue" aria-pressed="false">متأخرة</button>
           <button type="button" class="team-task-filter" data-team-task-filter="upcoming" aria-pressed="false">قادمة</button>
+          <button type="button" class="team-task-filter" data-team-task-filter="archive" aria-pressed="false">الأرشيف</button>
         </section>
         <main class="members-grid" id="members-grid">
           ${teamMembers.length ? teamMembers.map((m) => renderMemberCard(m, todayCairo)).join("") : `<div class="state-box">لا يوجد أعضاء مسجلون في هذا الفريق حتى الآن.</div>`}
         </main>
+            </section>
+          </div>
+        </div>
       `;
 
       loadTeamLinks(currentTeamId);
@@ -951,6 +989,29 @@
     }
 
     document.getElementById("app").addEventListener("click", event => {
+      const navButton = event.target.closest("[data-team-nav]");
+      if (navButton) {
+        const target = navButton.dataset.teamNav;
+        document.querySelectorAll("[data-team-nav]").forEach(button => {
+          const active = button === navButton;
+          button.classList.toggle("active", active);
+          if (active) button.setAttribute("aria-current", "page");
+          else button.removeAttribute("aria-current");
+        });
+        if (target === "tasks" || target === "archive") {
+          const filter = target === "archive" ? "archive" : "all";
+          currentTeamTaskFilter = filter;
+          document.querySelectorAll("[data-team-task-filter]").forEach(button => {
+            const active = button.dataset.teamTaskFilter === filter;
+            button.classList.toggle("active", active);
+            button.setAttribute("aria-pressed", String(active));
+          });
+          renderTeamMembers();
+        }
+        const section = document.getElementById(target === "overview" ? "team-overview" : target === "links" ? "team-links" : "team-tasks");
+        if (section) section.scrollIntoView({behavior:"smooth",block:"start"});
+        return;
+      }
       const filterButton = event.target.closest("[data-team-task-filter]");
       if (filterButton) {
         currentTeamTaskFilter = filterButton.dataset.teamTaskFilter || "all";
@@ -960,6 +1021,14 @@
           button.setAttribute("aria-pressed", String(active));
         });
         renderTeamMembers();
+        const archiveActive = currentTeamTaskFilter === "archive";
+        document.querySelectorAll("[data-team-nav]").forEach(button => {
+          const target = button.dataset.teamNav;
+          const active = (archiveActive && target === "archive") || (!archiveActive && target === "tasks");
+          button.classList.toggle("active", active);
+          if (active) button.setAttribute("aria-current", "page");
+          else button.removeAttribute("aria-current");
+        });
         return;
       }
     });
