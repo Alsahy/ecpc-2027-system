@@ -164,9 +164,9 @@ fn callback_listener(listener: TcpListener, expected_state: String) -> mpsc::Rec
                 let _ = stream.write_all(page);
                 return Err("تعذر التحقق من طلب تسجيل الدخول.".to_string());
             }
-            let page = b"<!doctype html><meta charset=utf-8><title>ECPC</title><body style='font:16px Segoe UI;text-align:center;padding:48px;background:#1A2238;color:white'><h2>تم ربط تطبيق ECPC بنجاح</h2><p>يمكنك إغلاق هذه الصفحة والعودة إلى التطبيق.</p></body>";
+            let page = "<!doctype html><meta charset=utf-8><title>ECPC</title><body style='font:16px Segoe UI;text-align:center;padding:48px;background:#1A2238;color:white'><h2>تم ربط تطبيق ECPC بنجاح</h2><p>يمكنك إغلاق هذه الصفحة والعودة إلى التطبيق.</p></body>";
             let header = format!("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", page.len());
-            stream.write_all(header.as_bytes()).and_then(|_| stream.write_all(page)).map_err(|error| error.to_string())?;
+            stream.write_all(header.as_bytes()).and_then(|_| stream.write_all(page.as_bytes())).map_err(|error| error.to_string())?;
             Ok(code)
         })();
         let _ = sender.send(result);
