@@ -2,7 +2,7 @@ const invoke=window.__TAURI__.core.invoke;
 const win=window.__TAURI__.window.getCurrentWindow();
 const $=id=>document.getElementById(id);
 let pinned=false;
-const safeUrl=value=>{try{const url=new URL(value);return ["https:","http:"].includes(url.protocol)?url.href:null}catch{return null}};
+const safeUrl=value=>{try{const url=new URL(value,"https://ecpc-2027-system.vercel.app");return ["https:","http:"].includes(url.protocol)?url.href:null}catch{return null}};
 function showStatus(message){$("status").textContent=message;$("status").classList.remove("hidden")}
 function clearStatus(){$("status").classList.add("hidden")}
 function node(tag,className,text){const el=document.createElement(tag);if(className)el.className=className;if(text!==undefined)el.textContent=text;return el}
@@ -25,7 +25,8 @@ function render(data){
     card.append(node("span","task-mark",task.is_overdue?"!":"↗"));
     const main=node("div","task-main");main.append(node("div","task-name",task.name||"مهمة بدون اسم"));
     const category=Array.isArray(task.category)?task.category.join("، "):(task.category||"مهمة");
-    main.append(node("div","task-meta",category+" · "+(task.scope==="team"?"مهمة فريق":"مهمة شخصية")));
+    const due=task.is_overdue?"متأخرة"+(task.deadline?" · "+task.deadline:""):task.deadline?"الموعد "+task.deadline:"بدون موعد";
+    main.append(node("div","task-meta",category+" · "+(task.scope==="team"?"مهمة فريق":"مهمة شخصية")+" · "+due));
     card.append(main,node("span","task-state",task.is_overdue?"متأخرة":"مفتوحة"));
     if(url)card.addEventListener("click",()=>invoke("open_external",{url}));else card.title="لا يوجد رابط لهذه المهمة";
     tasks.append(card);
