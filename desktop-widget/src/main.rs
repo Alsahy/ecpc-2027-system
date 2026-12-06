@@ -20,6 +20,14 @@ const DEVICE_REVOKE_URL: &str = "https://ecpc-2027-system.vercel.app/api/auth/de
 const KEYRING_SERVICE: &str = "com.ecpc.trainee-widget";
 const KEYRING_ACCOUNT: &str = "device-access-token";
 
+fn http_client() -> Result<Client, String> {
+    Client::builder()
+        .connect_timeout(Duration::from_secs(10))
+        .timeout(Duration::from_secs(25))
+        .build()
+        .map_err(|error| format!("تعذر تجهيز اتصال ECPC: {error}"))
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 struct WidgetUser {
     role: String,
@@ -134,6 +142,8 @@ fn callback_listener(listener: TcpListener, expected_state: String) -> mpsc::Rec
                     Err(error) => return Err(format!("تعذر استقبال تسجيل الدخول: {error}")),
                 }
             };
+            stream.set_read_timeout(Some(Duration::from_secs(5))).map_err(|error| error.to_string())?;
+            stream.set_write_timeout(Some(Duration::from_secs(5))).map_err(|error| error.to_string())?;
             let mut buffer = [0u8; 8192];
             let size = stream.read(&mut buffer).map_err(|error| error.to_string())?;
             let request = String::from_utf8_lossy(&buffer[..size]);
@@ -178,7 +188,8 @@ async fn login() -> Result<WidgetUser, String> {
         receiver.recv_timeout(Duration::from_secs(240)).map_err(|_| "انتهت مهلة تسجيل الدخول. حاول مرة أخرى.".to_string())?
     }).await.map_err(|error| error.to_string())??;
 
-    let response = Client::new().post(DEVICE_EXCHANGE_URL).json(&serde_json::json!({ "pair_code": pair_code })).send().await.map_err(|error| format!("تعذر الاتصال بخدمة ECPC: {error}"))?;
+    let client = http_client()?;
+    let response = client.post(DEVICE_EXCHANGE_URL).json(&serde_json::json!({ "pair_code": pair_code })).send().await.map_err(|error| format!("تعذر الاتصال بخدمة ECPC: {error}"))?;
     let status = response.status();
     let payload: DeviceAuthResponse = response.json().await.map_err(|error| format!("استجابة تسجيل الدخول غير صالحة: {error}"))?;
     if !status.is_success() || !payload.ok {
@@ -193,7 +204,8 @@ async fn login() -> Result<WidgetUser, String> {
 #[tauri::command]
 async fn refresh_data() -> Result<WidgetData, String> {
     let token = read_token()?;
-    let response = Client::new().get(DEVICE_DATA_URL).bearer_auth(token).header("Accept", "application/json").send().await.map_err(|error| format!("تعذر الاتصال بـ ECPC: {error}"))?;
+    let client = http_client()?;
+    let response = client.get(DEVICE_DATA_URL).bearer_auth(token).header("Accept", "application/json").send().await.map_err(|error| format!("تعذر الاتصال بـ ECPC: {error}"))?;
     let status = response.status();
     if status == reqwest::StatusCode::UNAUTHORIZED {
         let _ = token_entry()?.delete_credential();
@@ -208,7 +220,8 @@ async fn refresh_data() -> Result<WidgetData, String> {
 #[tauri::command]
 async fn logout() -> Result<(), String> {
     let token = read_token()?;
-    let response = Client::new().post(DEVICE_REVOKE_URL).bearer_auth(&token).send().await.map_err(|error| format!("تعذر الاتصال بخدمة تسجيل الخروج: {error}"))?;
+    let client = http_client()?;
+    let response = client.post(DEVICE_REVOKE_URL).bearer_auth(&token).send().await.map_err(|error| format!("تعذر الاتصال بخدمة تسجيل الخروج: {error}"))?;
     if !response.status().is_success() { return Err("تعذر إنهاء جلسة الجهاز على الخادم. حاول مرة أخرى.".to_string()); }
     token_entry()?.delete_credential().map_err(|error| format!("تم إنهاء الاتصال، لكن تعذر حذف الرمز المحلي: {error}"))?;
     Ok(())
