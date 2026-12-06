@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#1A2238">
+  <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <title>ECPC | ربط تطبيق سطح المكتب</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 0%,#34415f 0%,transparent 48%),linear-gradient(145deg,#1A2238,#11192b);color:#f7f8fb;font-family:'Noto Sans Arabic',system-ui,sans-serif}
+    main{width:min(100%,470px);padding:34px;border:1px solid #3a4761;border-radius:22px;background:linear-gradient(155deg,#26334e,#202b43 58%,#1c263c);box-shadow:0 24px 70px #050a1480;text-align:center}
+    img{width:66px;height:66px;margin-bottom:15px}
+    .eyebrow{color:#FFC300;font-size:11px;font-weight:800;letter-spacing:1.5px}
+    h1{font-size:23px;margin:9px 0;line-height:1.5}
+    p{color:#b8c1d1;font-size:13px;line-height:1.9;margin:0}
+    #status{margin-top:24px;padding:15px;border:1px solid #ffffff20;border-radius:13px;background:#101a2b55}
+    a{display:inline-flex;margin-top:18px;padding:10px 18px;border-radius:10px;background:#FFC300;color:#1A2238;text-decoration:none;font-size:13px;font-weight:800}
+    .hidden{display:none}
+  </style>
+</head>
+<body>
+  <main>
+    <img src="/favicon.svg" alt="ECPC">
+    <div class="eyebrow">ECPC 2027 · WINDOWS DESKTOP WIDGET</div>
+    <h1>ربط آمن مع حساب ECPC</h1>
+    <p>هنستخدم جلسة تسجيل الدخول الحالية لربط تطبيق سطح المكتب. مش هنطلب منك كلمة مرور أو أي بيانات سرية داخل التطبيق.</p>
+    <div id="status" role="status" aria-live="polite">جارٍ التحقق من تسجيل الدخول...</div>
+    <a id="login" class="hidden" href="#">تسجيل الدخول إلى ECPC</a>
+  </main>
+  <script>
+    const statusBox=document.getElementById("status");
+    const loginLink=document.getElementById("login");
+    const params=new URLSearchParams(location.search);
+    const redirectValue=params.get("redirect_uri")||"";
+    const state=params.get("state")||"";
+    let callback;
+    try{
+      callback=new URL(redirectValue);
+      if(callback.protocol!=="http:"||callback.hostname!=="127.0.0.1"||callback.pathname!=="/callback"||callback.username||callback.password)throw new Error("invalid callback");
+      const port=Number(callback.port);
+      if(!Number.isInteger(port)||port<1024||port>65535)throw new Error("invalid port");
+    }catch{
+      statusBox.textContent="طلب الربط غير صالح. اقفل النافذة وابدأ تسجيل الدخول من تطبيق ECPC مرة تانية.";
+      throw new Error("Invalid desktop callback");
+    }
+    if(!/^[A-Za-z0-9_-]{24,128}$/.test(state)){
+      statusBox.textContent="تعذر التحقق من طلب الربط. حاول مرة تانية من التطبيق.";
+      throw new Error("Invalid state");
+    }
+    async function initialize(){
+      try{
+        const sessionResponse=await fetch("/api/auth/session",{credentials:"same-origin",cache:"no-store"});
+        const session=await sessionResponse.json().catch(()=>({}));
+        if(!sessionResponse.ok||!session.authenticated){
+          const next="/desktop-auth.html"+location.search;
+          loginLink.href="/login.html?next="+encodeURIComponent(next);
+          loginLink.classList.remove("hidden");
+          statusBox.textContent="سجّل الدخول بحساب المتدرب المسجل في ECPC، وبعدها هنكمل الربط تلقائيًا.";
+          return;
+        }
+        if(session.user?.role!=="trainee"){
+          statusBox.textContent="تطبيق سطح المكتب الحالي مخصص للمتدربين. نسخة المدرب هتكون مرحلة منفصلة.";
+          return;
+        }
+        statusBox.textContent="تم التحقق من حسابك. جارٍ إنشاء ربط آمن لمرة واحدة...";
+        const response=await fetch("/api/auth/device/pair_start",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json","Accept":"application/json"},body:"{}"});
+        const result=await response.json().catch(()=>({}));
+        if(!response.ok||!result.ok||!result.pair_code)throw new Error(result.error||"تعذر إنشاء طلب الربط");
+        callback.search=new URLSearchParams({code:result.pair_code,state}).toString();
+        statusBox.textContent="تم الربط. ارجع لتطبيق ECPC؛ تقدر تقفل الصفحة دي دلوقتي.";
+        location.replace(callback.href);
+      }catch(error){
+        statusBox.textContent=error.message||"حصل خطأ أثناء ربط التطبيق. حاول مرة تانية.";
+      }
+    }
+    initialize();
+  </script>
+</body>
+</html>
