@@ -94,8 +94,7 @@
           $("accountName").textContent="يلزم تسجيل الدخول";
           $("accountRole").textContent="غير مسجل";
           $("roleNotice").innerHTML='<strong>سجّل الدخول أولًا.</strong> هنرجعك للصفحة دي تلقائيًا بعد تسجيل الدخول.';
-          const next=encodeURIComponent("/widget-setup.html");
-          $("androidLink").href="/login.html?next="+next;
+          $("androidLink").href="/login.html?next=%2Fwidget-setup.html";
           $("androidLink").textContent="تسجيل الدخول ↗";
           $("androidStatus").textContent="يتطلب تسجيل الدخول";
           return;
