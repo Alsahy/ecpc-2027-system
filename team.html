@@ -332,6 +332,19 @@
     .progress-meta { display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--text-muted); font-weight: 700; }
     .progress-track { width: 100%; height: 8px; background: var(--subcard-navy); border-radius: 999px; overflow: hidden; border: 1px solid var(--card-border); }
     .progress-fill { height: 100%; background: linear-gradient(90deg, var(--cyan-primary), var(--success)); border-radius: 999px; }
+    .team-task-filters { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 16px; }
+    .team-task-filters-label { color:var(--text-muted); font-size:.82rem; font-weight:700; margin-inline-end:4px; }
+    .team-task-filter {
+      appearance:none; border:1px solid #d6a300; border-radius:9px;
+      background:#FFC300; color:#1A2238; padding:8px 14px;
+      font:inherit; font-size:.78rem; font-weight:800; cursor:pointer;
+      box-shadow:0 2px 5px rgba(26,34,56,.12);
+      transition:transform .15s ease, filter .15s ease, box-shadow .15s ease;
+    }
+    .team-task-filter:hover { filter:brightness(.96); transform:translateY(-1px); }
+    .team-task-filter.active { border-color:#1A2238; box-shadow:inset 0 0 0 2px #1A2238,0 2px 5px rgba(26,34,56,.12); }
+    .team-task-filter:focus-visible { outline:3px solid #1A2238; outline-offset:2px; }
+    html[data-theme="dark"] .team-task-filter:focus-visible { outline-color:#FFC300; }
     .tasks-section-title { font-size: 0.8rem; font-weight: 700; color: var(--text-muted); display: flex; justify-content: space-between; margin-bottom: 8px; }
     .tasks-list { display: flex; flex-direction: column; gap: 8px; }
     .task-item { background: var(--card-navy); border: 1px solid var(--card-border); border-right: 3px solid var(--cyan-primary); border-radius: 12px; padding: 11px 13px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 3px 10px rgba(0,0,0,.08); }
@@ -461,6 +474,9 @@
     let currentTeamLinks = [];
     let currentMemberId = "";
     let canSendNudges = DESIGN_PREVIEW;
+    let currentTeamTaskFilter = "all";
+    let currentTeamMembers = [];
+    let currentTeamToday = "";
 
     const DEMO_TEAMS = [
       { id:"demo-ba7r", name:"Ba7r", plan:"Standard" },
@@ -697,6 +713,11 @@
         .filter((t) => !t.check && t.deadline && t.deadline.trim() !== "")
         .map((t) => ({ ...t, isOverdue: t.deadline.slice(0, 10) < todayCairo }))
         .sort((a, b) => a.deadline.localeCompare(b.deadline));
+      const visiblePending = pending.filter((task) => {
+        if (currentTeamTaskFilter === "overdue") return task.isOverdue;
+        if (currentTeamTaskFilter === "upcoming") return !task.isOverdue;
+        return true;
+      });
       const completed = (member.completed_tasks || []).slice().sort((a, b) => (b.deadline || "").localeCompare(a.deadline || ""));
       const overdueCount = pending.filter((t) => t.isOverdue).length;
       const totalTasks = pending.length + completed.length;
@@ -723,9 +744,9 @@
             <div class="progress-track"><div class="progress-fill" style="width: ${rate}%"></div></div>
           </div>
           <div>
-            <div class="tasks-section-title"><span>المهام المفتوحة</span><span>${pending.length}</span></div>
+            <div class="tasks-section-title"><span>المهام المفتوحة</span><span>${visiblePending.length} / ${pending.length}</span></div>
             <div class="tasks-list">
-              ${pending.length > 0 ? pending.map((t) => renderTaskItem(t, false)).join("") : `<div class="empty-tasks">لا توجد مهام مفتوحة حالياً</div>`}
+              ${visiblePending.length > 0 ? visiblePending.map((t) => renderTaskItem(t, false)).join("") : `<div class="empty-tasks">${pending.length ? "لا توجد مهام تطابق الفلتر المحدد" : "لا توجد مهام مفتوحة حالياً"}</div>`}
             </div>
           </div>
           <details class="done-details">
@@ -757,8 +778,19 @@
       `;
     }
 
+    function renderTeamMembers() {
+      const container = document.getElementById("members-grid");
+      if (!container) return;
+      container.innerHTML = currentTeamMembers.length
+        ? currentTeamMembers.map((member) => renderMemberCard(member, currentTeamToday)).join("")
+        : `<div class="state-box">لا يوجد أعضاء مسجلون في هذا الفريق حتى الآن.</div>`;
+    }
+
     function renderTeamPage(teamMembers, teamInfo) {
       const todayCairo = getCairoTodayISO();
+      currentTeamMembers = teamMembers;
+      currentTeamToday = todayCairo;
+      currentTeamTaskFilter = "all";
       const firstMember = teamMembers[0] || {};
       currentTeamName = teamInfo?.name || firstMember.team || "الفريق";
       currentTeamId = teamInfo?.id || "";
@@ -808,7 +840,13 @@
           </div>
         </section>
 
-        <main class="members-grid">
+        <section class="team-task-filters" aria-label="تصفية مهام الفريق">
+          <span class="team-task-filters-label">تصفية المهام:</span>
+          <button type="button" class="team-task-filter active" data-team-task-filter="all" aria-pressed="true">كل المهام الحالية</button>
+          <button type="button" class="team-task-filter" data-team-task-filter="overdue" aria-pressed="false">متأخرة</button>
+          <button type="button" class="team-task-filter" data-team-task-filter="upcoming" aria-pressed="false">قادمة</button>
+        </section>
+        <main class="members-grid" id="members-grid">
           ${teamMembers.length ? teamMembers.map((m) => renderMemberCard(m, todayCairo)).join("") : `<div class="state-box">لا يوجد أعضاء مسجلون في هذا الفريق حتى الآن.</div>`}
         </main>
       `;
@@ -911,6 +949,20 @@
         app.innerHTML = `<div class="state-box">تعذر تحميل بيانات الفريق حالياً. حدّث الصفحة، وإذا استمرت المشكلة تواصل مع مسؤول النظام.</div>`;
       }
     }
+
+    document.getElementById("app").addEventListener("click", event => {
+      const filterButton = event.target.closest("[data-team-task-filter]");
+      if (filterButton) {
+        currentTeamTaskFilter = filterButton.dataset.teamTaskFilter || "all";
+        document.querySelectorAll("[data-team-task-filter]").forEach(button => {
+          const active = button === filterButton;
+          button.classList.toggle("active", active);
+          button.setAttribute("aria-pressed", String(active));
+        });
+        renderTeamMembers();
+        return;
+      }
+    });
 
     document.getElementById("app").addEventListener("click", async event => {
       const button = event.target.closest("[data-nudge-member]");
