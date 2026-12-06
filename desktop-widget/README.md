@@ -40,6 +40,19 @@ cargo build --manifest-path desktop-widget/Cargo.toml --release
 
 The Linux build stores the device token using the Secret Service keyring backend. A working desktop keyring session (for example, GNOME Keyring) must be unlocked for secure sign-in persistence.
 
+### Run a prebuilt Linux artifact
+
+The GitHub Actions Linux artifact is built on Ubuntu 22.04 to match the Linux Mint 21.3 / Ubuntu 22.04 base. To run that binary, install the runtime libraries and a Secret Service provider:
+
+```bash
+sudo apt update
+sudo apt install -y libwebkit2gtk-4.1-0 gnome-keyring
+chmod +x ./ecpc-desktop-widget
+./ecpc-desktop-widget
+```
+
+The artifact itself does not include WebKitGTK or the desktop keyring service; those remain system dependencies.
+
 ## Windows
 
 The Windows build uses Windows Credential Manager. GitHub Actions builds the Windows executable and uploads it as a workflow artifact.
