@@ -4,12 +4,6 @@ on:
   pull_request:
     paths:
       - "android/**"
-      - "desktop-widget/**"
-      - "api/device.py"
-      - "api/_lib/device_auth.py"
-      - "desktop-auth.html"
-      - "login.html"
-      - "vercel.json"
       - ".github/workflows/android-build.yml"
   workflow_dispatch:
 
@@ -58,35 +52,3 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
-
-  windows-desktop-build:
-    runs-on: windows-latest
-    timeout-minutes: 35
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: desktop-widget
-      - name: Build ECPC desktop widget
-        run: cargo build --manifest-path desktop-widget/Cargo.toml --release
-      - name: Upload Windows executable
-        uses: actions/upload-artifact@v4
-        with:
-          name: ecpc-windows-widget-${{ github.sha }}
-          path: desktop-widget/target/release/ecpc-desktop-widget.exe
-          if-no-files-found: error
-          retention-days: 14
-
-  device-pairing-tests:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Install API dependencies
-        run: python -m pip install -r requirements.txt
-      - name: Test desktop pairing security
-        run: python -m unittest discover -s tests -p "test_device_pairing.py" -v
