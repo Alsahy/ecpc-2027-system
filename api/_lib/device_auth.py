@@ -30,6 +30,11 @@ def _device_token_key(token):
     return f"device:{digest}"
 
 
+def _is_primary_coach(email):
+    coach_email = os.environ.get("COACH_EMAIL", "").strip().lower()
+    return bool(coach_email and email == coach_email)
+
+
 def issue_device_token(credential):
     try:
         google_user = id_token.verify_oauth2_token(
@@ -48,21 +53,29 @@ def issue_device_token(credential):
     if not email or google_user.get("email_verified") is not True:
         raise InvalidGoogleCredential()
 
-    # Device widgets are trainee-only. Coach access remains web-only.
-    coach_email = os.environ["COACH_EMAIL"].strip().lower()
-    if email == coach_email:
-        raise PermissionError("Device access is for trainees only")
+    if _is_primary_coach(email):
+        user = {
+            "role": "coach",
+            "email": email,
+            "name": (google_user.get("name") or "").strip()
+        }
+    else:
+        member = find_member_by_email(email)
+        if not member:
+            raise PermissionError("Account is not authorized")
 
-    member = find_member_by_email(email)
-    if not member:
-        raise PermissionError("Account is not authorized")
+        user = {
+            "role": "trainee",
+            "email": email,
+            "member_id": member["member_id"],
+            "team_id": member["team_id"],
+            "name": member.get("name") or "متدرب",
+            "handle": member.get("handle") or ""
+        }
 
     token = "ecpcd_" + secrets.token_urlsafe(32)
     record = {
-        "role": "trainee",
-        "email": email,
-        "member_id": member["member_id"],
-        "team_id": member["team_id"],
+        **user,
         "created_at": int(time.time())
     }
 
@@ -73,7 +86,7 @@ def issue_device_token(credential):
         "EX",
         DEVICE_TOKEN_TTL
     ])
-    return token, member
+    return token, user
 
 
 def get_device_user(handler):
@@ -96,13 +109,25 @@ def get_device_user(handler):
     except (TypeError, json.JSONDecodeError):
         return None
 
-    if not isinstance(record, dict) or record.get("role") != "trainee":
+    if not isinstance(record, dict):
         return None
 
     email_value = record.get("email")
     if not isinstance(email_value, str) or not email_value.strip():
         return None
     email = email_value.strip().lower()
+
+    if record.get("role") == "coach":
+        if not _is_primary_coach(email):
+            return None
+        return {
+            "role": "coach",
+            "email": email,
+            "name": record.get("name") or "Coach"
+        }
+
+    if record.get("role") != "trainee" or _is_primary_coach(email):
+        return None
 
     member = find_member_by_email(email)
     if not member:

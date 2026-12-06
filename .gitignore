@@ -16,3 +16,9 @@ venv/
 
 # Generated private dashboard data (must never be published)
 data.json
+
+# Android / Gradle
+.gradle/
+**/build/
+local.properties
+*.iml
