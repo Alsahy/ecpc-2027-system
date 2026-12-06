@@ -404,9 +404,58 @@
       applyTheme(savedTheme || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
     } catch (_) { applyTheme("dark"); }
 
+    const DESIGN_PREVIEW = new URLSearchParams(window.location.search).get("preview") === "design";
     let currentTeamName = "";
     let currentTeamId = "";
     let currentTeamLinks = [];
+
+    const DEMO_TEAMS = [
+      { id:"demo-ba7r", name:"Ba7r", plan:"Standard" },
+      { id:"demo-malak", name:"Malak", plan:"Standard" },
+      { id:"demo-hassan", name:"Hassan", plan:"Standard" }
+    ];
+    const DEMO_MEMBERS = {
+      "demo-ba7r": [
+        {
+          name:"متدرب تجريبي", handle:"demo_handle", solved_today:true, streak:4,
+          tasks:[
+            {name:"حل مسائل Codeforces مستوى 800",category:"Problem Solving",priority:"Important",deadline:"2026-12-09",check:false,url:"https://codeforces.com"},
+            {name:"مراجعة Two Pointers",category:"Topic",priority:"Maybe Useful",deadline:"2026-12-12",check:false,url:""}
+          ],
+          completed_tasks:[
+            {name:"حل 3 مسائل تنفيذية",category:"Practice",priority:"Important",deadline:"2026-12-04",check:true,url:""}
+          ]
+        },
+        {
+          name:"عضو تجريبي آخر", handle:"sample_member", solved_today:false, streak:2,
+          tasks:[
+            {name:"مراجعة Greedy",category:"Topic",priority:"Urgent",deadline:"2026-12-05",check:false,url:""}
+          ],
+          completed_tasks:[
+            {name:"مشاركة في الكونتست الأسبوعي",category:"Contest",priority:"Important",deadline:"2026-12-02",check:true,url:""}
+          ]
+        }
+      ],
+      "demo-malak": [
+        {name:"عضوة تجريبية",handle:"sample_girl",solved_today:true,streak:6,tasks:[],completed_tasks:[]}
+      ],
+      "demo-hassan": [
+        {name:"عضو تجريبي",handle:"sample_hassan",solved_today:false,streak:1,tasks:[],completed_tasks:[]}
+      ]
+    };
+    const DEMO_LINKS = [
+      {name:"مساحة التدريب",url:"https://codeforces.com",group:"مصادر",added_by:"بيانات تجريبية"},
+      {name:"كونتست تجريبي",url:"https://codeforces.com/contests",group:"Contests",added_by:"بيانات تجريبية"}
+    ];
+
+    function renderPreviewNotice() {
+      return DESIGN_PREVIEW ? `
+        <div class="state-box" style="margin:14px 0;border-style:solid;border-color:#d6a300;background:rgba(255,195,0,.08)">
+          <strong style="color:var(--cyan-glow)">👁️ وضع معاينة التصميم</strong>
+          <div style="font-size:.82rem;margin-top:4px">بيانات وهمية للاختبار فقط — لا يتم تحميل بيانات حقيقية أو حفظ أي تغييرات</div>
+        </div>
+      ` : "";
+    }
 
     function getCairoTodayISO() {
       return new Intl.DateTimeFormat("en-CA", {
@@ -477,6 +526,11 @@
 
     async function loadTeamLinks(teamId) {
       const container = document.getElementById("pinned-links-container");
+      if (DESIGN_PREVIEW) {
+        currentTeamLinks = DEMO_LINKS.slice();
+        renderPinnedLinks();
+        return;
+      }
       try {
         if (!teamId) throw new Error("معرّف الفريق غير متاح");
         const res = await fetch(`/api/data/team_links?team_id=${encodeURIComponent(teamId)}`, {
@@ -494,6 +548,10 @@
 
     async function submitNewLink(e) {
       e.preventDefault();
+      if (DESIGN_PREVIEW) {
+        alert("وضع المعاينة للقراءة فقط؛ لا يمكن حفظ تغييرات.");
+        return;
+      }
       const btn = document.getElementById("save-link-btn");
       const name = document.getElementById("link-name").value.trim();
       const url = document.getElementById("link-url").value.trim();
@@ -601,6 +659,7 @@
         .sort((a, b) => a.name.localeCompare(b.name, "ar"));
       document.getElementById("app").innerHTML = `
         ${renderSiteHeader()}
+        ${renderPreviewNotice()}
         <div class="team-selector-box">
           <h2>اختر الفريق</h2>
           <p>تظهر هنا الفرق المتاحة لحسابك فقط.</p>
@@ -634,6 +693,7 @@
 
       document.getElementById("app").innerHTML = `
         ${renderSiteHeader()}
+        ${renderPreviewNotice()}
         <header class="team-hero">
           <div>
             <div class="team-title-row">
@@ -653,7 +713,7 @@
         <section class="pinned-section">
           <div class="pinned-header">
             <h2 class="pinned-title">📌 روابط الفريق المثبتة</h2>
-            <button type="button" class="add-btn" onclick="openLinkModal()">+ إضافة رابط</button>
+             ${DESIGN_PREVIEW ? '<span class="plan-badge">معاينة للقراءة فقط</span>' : '<button type="button" class="add-btn" onclick="openLinkModal()">+ إضافة رابط</button>'}
           </div>
           <div id="pinned-links-container">
             <div class="empty-tasks">جاري تحميل روابط الفريق...</div>
@@ -672,6 +732,21 @@
       const params = new URLSearchParams(window.location.search);
       const requestedTeam = (params.get("team") || "").trim().toLowerCase();
       const app = document.getElementById("app");
+
+      if (DESIGN_PREVIEW) {
+        const selectedTeam = DEMO_TEAMS.find(team => team.name.toLowerCase() === requestedTeam);
+        if (!requestedTeam || !selectedTeam) {
+          renderTeamSelector(DEMO_TEAMS);
+          return;
+        }
+        const demoMembers = (DEMO_MEMBERS[selectedTeam.id] || []).map(member => ({
+          ...member,
+          team: selectedTeam.name,
+          plan: selectedTeam.plan
+        }));
+        renderTeamPage(demoMembers, selectedTeam);
+        return;
+      }
 
       try {
         const res = await fetch("/api/data/team", {
