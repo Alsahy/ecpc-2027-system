@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0a1020"><title>ECPC Desktop Widget</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="widget">
+    <header class="topbar" data-tauri-drag-region>
+      <div class="brand" data-tauri-drag-region><div class="brand-mark" data-tauri-drag-region>ECPC</div><div data-tauri-drag-region><div class="eyebrow">ECPC 2027</div><h1>ملخص التقدم</h1></div></div>
+      <div class="window-actions"><button id="pin" class="icon-btn" title="تثبيت النافذة فوق النوافذ">⌖</button><button id="minimize" class="icon-btn" title="تصغير">—</button><button id="close" class="icon-btn close" title="إغلاق">×</button></div>
+    </header>
+    <section class="toolbar"><div class="toolbar-label">مساحة المتدرب</div><div class="toolbar-actions"><button id="theme" class="small-btn">الوضع الفاتح</button><label class="color-picker" title="تخصيص اللون"><span>اللون</span><input id="accent" type="color" value="#FFC300" aria-label="اختيار اللون الرئيسي"></label><button id="refresh" class="small-btn" disabled>تحديث ↻</button></div></section>
+    <section id="content" class="content" aria-live="polite"><div class="loading"><span class="spinner"></span><p>جاري تجهيز الـWidget...</p></div></section>
+    <footer class="footer"><span id="updated">بيانات ECPC مباشرة</span><button id="open-dashboard" class="text-btn">فتح لوحة التحكم ↗</button></footer>
+    <div id="status" class="status hidden" role="status"></div>
+  </main>
+  <script src="./app.js"></script>
+</body>
+</html>
