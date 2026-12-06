@@ -941,7 +941,7 @@
         const members = Array.isArray(payload.members) ? payload.members : [];
         currentMemberId = payload.current_member_id || "";
         showNudgeButtons = payload.role === "trainee" || payload.role === "coach";
-        nudgePreviewOnly = payload.role !== "trainee";
+        nudgePreviewOnly = DESIGN_PREVIEW;
 
         if (!requestedTeam) {
           renderTeamSelector(teams);

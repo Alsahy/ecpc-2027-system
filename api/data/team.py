@@ -663,41 +663,62 @@ class handler(BaseHTTPRequestHandler):
         user = get_current_user(self)
         if not user:
             return json_response(self, 401, {"ok": False, "error": "Authentication required"})
-        if user.get("role") != "trainee":
-            return json_response(self, 403, {"ok": False, "error": "Trainee access required"})
+
+        role = user.get("role")
+        if role not in ("trainee", "coach"):
+            return json_response(self, 403, {"ok": False, "error": "Access denied"})
+
         try:
             payload = read_json_body(self, 4096)
-            sender_id = str(user.get("member_id", "")).strip()
             target_id = str(payload.get("target_member_id", "")).strip()
             pattern = r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
-            if not re.fullmatch(pattern, sender_id):
-                return json_response(self, 403, {"ok": False, "error": "Trainee profile is incomplete"})
             if not re.fullmatch(pattern, target_id):
                 return json_response(self, 400, {"ok": False, "error": "Invalid teammate"})
-            if sender_id == target_id:
-                return json_response(self, 400, {"ok": False, "error": "You cannot nudge yourself"})
-            sender = member_record(fetch_member_page(sender_id))
+
             target = member_record(fetch_member_page(target_id))
-            team_id = str(user.get("team_id", "")).strip()
-            if not team_id or sender.get("team_id") != team_id or target.get("team_id") != team_id:
-                return json_response(self, 403, {"ok": False, "error": "You can nudge teammates only"})
+            team_id = target.get("team_id")
+            if not team_id:
+                return json_response(self, 403, {"ok": False, "error": "Member team is not uniquely defined"})
+
+            if role == "trainee":
+                sender_id = str(user.get("member_id", "")).strip()
+                if not re.fullmatch(pattern, sender_id):
+                    return json_response(self, 403, {"ok": False, "error": "Trainee profile is incomplete"})
+                if sender_id == target_id:
+                    return json_response(self, 400, {"ok": False, "error": "You cannot nudge yourself"})
+                sender = member_record(fetch_member_page(sender_id))
+                if sender.get("team_id") != team_id or team_id != user.get("team_id"):
+                    return json_response(self, 403, {"ok": False, "error": "You can nudge teammates only"})
+                sender_key = sender_id
+                sender_name = (sender.get("name") or "زميلك")[:120]
+                from_member_id = sender_id
+            else:
+                # Coach identity comes from the authenticated server-side session.
+                coach_email = str(user.get("email", "")).strip().lower()
+                if not coach_email:
+                    return json_response(self, 403, {"ok": False, "error": "Coach profile is incomplete"})
+                sender_key = "coach:" + coach_email
+                sender_name = (str(user.get("name") or "").strip() or "المدرب")[:120]
+                from_member_id = None
+
             now = datetime.now(ZoneInfo("Africa/Cairo"))
             notification_id = secrets.token_hex(16)
             record = {
                 "id": notification_id, "type": "nudge", "to_member_id": target_id,
-                "from_member_id": sender_id, "from_name": (sender.get("name") or "زميلك")[:120],
-                "team_id": team_id, "message": "يلا شد حيلك 💪", "created_at": now.isoformat(),
+                "from_member_id": from_member_id, "from_name": sender_name,
+                "from_role": role, "team_id": team_id,
+                "message": "يلا شد حيلك 💪", "created_at": now.isoformat(),
             }
             result = redis_command([
                 "EVAL", NUDGE_STORE_SCRIPT, "4",
-                nudge_cooldown_key(sender_id, target_id),
-                nudge_daily_key(sender_id, now.date().isoformat()),
+                nudge_cooldown_key(sender_key, target_id),
+                nudge_daily_key(sender_key, now.date().isoformat()),
                 nudge_item_key(notification_id), nudge_index_key(target_id),
                 str(NUDGE_COOLDOWN_SECONDS), "86400", str(NUDGE_DAILY_LIMIT),
                 json.dumps(record, ensure_ascii=False), str(NUDGE_TTL_SECONDS), notification_id,
             ])
             if result in (0, "0"):
-                return json_response(self, 429, {"ok": False, "error": "تقدر تنكز الزميل نفسه مرة كل 30 دقيقة."})
+                return json_response(self, 429, {"ok": False, "error": "تقدر تنكز الشخص نفسه مرة كل 30 دقيقة."})
             if result in (-1, "-1"):
                 return json_response(self, 429, {"ok": False, "error": "وصلت للحد اليومي: 5 نكزات. خلي التشجيع في وقته."})
             if result not in (1, "1"):
