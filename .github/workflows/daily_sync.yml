@@ -46,7 +46,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Install validation dependencies
-        run: pip install requests tzdata
+        run: pip install -r requirements.txt
       - name: Validate automation syntax
         run: python -m py_compile automation.py
       - name: Validate API Python syntax
@@ -104,3 +104,23 @@ jobs:
             git add notification_state.json
           fi
           git diff --cached --quiet || (git commit -m "Update ECPC dashboard data and notification state" && git push)
+
+  windows-desktop-build:
+    if: github.event_name == 'pull_request'
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop-widget
+      - name: Build ECPC desktop widget
+        run: cargo build --manifest-path desktop-widget/Cargo.toml --release
+      - name: Upload Windows executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: ecpc-windows-widget-${{ github.sha }}
+          path: desktop-widget/target/release/ecpc-desktop-widget.exe
+          if-no-files-found: error
+          retention-days: 14
