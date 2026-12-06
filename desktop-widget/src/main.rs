@@ -8,7 +8,7 @@ use std::{
     net::TcpListener,
     sync::mpsc,
     thread,
-    time::Duration,
+    time::{Duration, Instant},
 };
 use url::Url;
 use uuid::Uuid;
@@ -120,7 +120,20 @@ fn callback_listener(listener: TcpListener, expected_state: String) -> mpsc::Rec
     let (sender, receiver) = mpsc::channel();
     thread::spawn(move || {
         let result = (|| -> Result<String, String> {
-            let (mut stream, _) = listener.accept().map_err(|error| format!("تعذر استقبال تسجيل الدخول: {error}"))?;
+            listener.set_nonblocking(true).map_err(|error| error.to_string())?;
+            let started = Instant::now();
+            let (mut stream, _) = loop {
+                match listener.accept() {
+                    Ok(connection) => break connection,
+                    Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => {
+                        if started.elapsed() > Duration::from_secs(240) {
+                            return Err("انتهت مهلة تسجيل الدخول. حاول مرة أخرى.".to_string());
+                        }
+                        thread::sleep(Duration::from_millis(100));
+                    }
+                    Err(error) => return Err(format!("تعذر استقبال تسجيل الدخول: {error}")),
+                }
+            };
             let mut buffer = [0u8; 8192];
             let size = stream.read(&mut buffer).map_err(|error| error.to_string())?;
             let request = String::from_utf8_lossy(&buffer[..size]);
