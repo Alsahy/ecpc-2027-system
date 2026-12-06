@@ -48,6 +48,7 @@ async function login(){
   try{await invoke("login");await refresh()}catch(error){showStatus(String(error));showLogin()}
 }
 $("refresh").addEventListener("click",refresh);
+$("logout").addEventListener("click",async()=>{try{await invoke("logout");clearStatus();showLogin()}catch(error){showStatus(String(error))}});
 $("theme").addEventListener("click",()=>{const next=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=next;localStorage.setItem("ecpc-desktop-theme",next);$("theme").textContent=next==="dark"?"الوضع الفاتح":"الوضع الداكن"});
 $("accent").addEventListener("input",event=>{document.documentElement.style.setProperty("--accent",event.target.value);localStorage.setItem("ecpc-desktop-accent",event.target.value)});
 $("pin").addEventListener("click",async()=>{pinned=!pinned;await win.setAlwaysOnTop(pinned);$("pin").classList.toggle("active",pinned);$("pin").title=pinned?"إلغاء تثبيت النافذة":"تثبيت النافذة فوق النوافذ"});
