@@ -90,7 +90,7 @@ struct WidgetData {
 
 fn token_entry() -> Result<Entry, String> {
     Entry::new(KEYRING_SERVICE, KEYRING_ACCOUNT)
-        .map_err(|error| format!("تعذر الوصول إلى مخزن كلمات المرور في Windows: {error}"))
+        .map_err(|error| format!("تعذر الوصول إلى مخزن كلمات المرور الآمن في النظام: {error}"))
 }
 
 fn read_token() -> Result<String, String> {
