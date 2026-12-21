@@ -1132,6 +1132,41 @@
       "date": "2026-12-20",
       "status": "pending_review",
       "digest_id": "8fe6cb2b065147a72c739d9678e84e7e8f579a832d9e0e7879082ea9db30f267"
+    },
+    "9f4f3d447513818f8d078cb910b9232f65bea903147e60651f1fd09cf87b8b1e": {
+      "date": "2026-12-21",
+      "status": "pending_review",
+      "digest_id": "23a9c4efce55bb383b7a78f22cf634ef10d16fc2790141c3bb8be759fea59efa"
+    },
+    "b7d723ab4bbf6931905819c40ccdffc05dc3d9e73e9132e05d7fcb1d8ed2535b": {
+      "date": "2026-12-21",
+      "status": "pending_review",
+      "digest_id": "776e98a650ca7b5e1b0088d6d9c336c7e50e5c1521ac03073231fee243db99fe"
+    },
+    "e1d0c3e87a2dd6595b215a4d11ab66c28565640de98f048a5a60621658cd38ed": {
+      "date": "2026-12-21",
+      "status": "pending_review",
+      "digest_id": "11ae26bab9f8d1c6ca2de36aa9c3d31b546c454d83e3b1bc40ac86ec76caed26"
+    },
+    "810c9437d65c1ad3a01e0dd402d602b5b2a78af903eb7ca84e0276d729834454": {
+      "date": "2026-12-21",
+      "status": "pending_review",
+      "digest_id": "27b991a33872a8f2f199f186450a7e7bbbf1f45a68d11d6b6b4eb4a62479ba18"
+    },
+    "faaa689f470c7d5f969b9ba12f61a0c4399674c16b776fb5bb8a9de118bc4bc9": {
+      "date": "2026-12-21",
+      "status": "pending_review",
+      "digest_id": "e3103b4fa998b1418c622203663e9ad6ce04cf0054157d246ac8e9fff1d59bb6"
+    },
+    "b56a4818eba5a2236925d48a18bf7f9d3626d2043cc58cd8ea4a916da570b9d8": {
+      "date": "2026-12-21",
+      "status": "pending_review",
+      "digest_id": "8d9bc1935a1ef33ed3c93c18519e3f128384f615cf70f3c7973c4556381cada1"
+    },
+    "9c12bc0ce37f513143955b7ab0cb427fdbab262fbf892bfc2ee2f49fb059aa48": {
+      "date": "2026-12-21",
+      "status": "pending_review",
+      "digest_id": "41f235aa7e188eea909f7f6c23279e9fdc562a48b33277fb6da9ea8de912a553"
     }
   },
   "coach_report_dates": [
@@ -1152,7 +1187,8 @@
     "2026-12-17",
     "2026-12-18",
     "2026-12-19",
-    "2026-12-20"
+    "2026-12-20",
+    "2026-12-21"
   ],
   "task_overdue": {
     "68e7b8eaed4b7751a8c218ab10ac89848051086f370fdbd95989aa2fd9f5a0de": false,
