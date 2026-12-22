@@ -2,6 +2,9 @@
   "version": 1,
   "initialized": true,
   "task_assignments": {
+    "22dfd4d6a3454354c60ad3a1af92fa6b5ba24be7a9fad6e22bbed2972d183886": [
+      "4b81108a37cf12e2a24c17289f3dc86b6d5c7fcea35ea4bb780457576ec32b21"
+    ],
     "45e15b817241288bfb8829a12f930e744eaa4da7c9b92ce7a495f5b77d9ccb07": [
       "60f0bb6e7dffcf0bc137a1cd9e7d0c69aaeaeec4309b5c95d34d773182741673"
     ],
@@ -1167,6 +1170,41 @@
       "date": "2026-12-21",
       "status": "pending_review",
       "digest_id": "41f235aa7e188eea909f7f6c23279e9fdc562a48b33277fb6da9ea8de912a553"
+    },
+    "dc627f1d0a68ef3feaea85cc40ec7e9082c59c45e61d67d6940e8f167aa38bb6": {
+      "date": "2026-12-22",
+      "status": "pending_review",
+      "digest_id": "25627744299d50667966e04f3e8e9b959e218a6ceec83a9193cb44593321e5af"
+    },
+    "d82d8679a64f787a3201916017eb8ec4e7c09883a823ed3b330cfc2ae671f46d": {
+      "date": "2026-12-22",
+      "status": "pending_review",
+      "digest_id": "25627744299d50667966e04f3e8e9b959e218a6ceec83a9193cb44593321e5af"
+    },
+    "ecb8afbcec5db644cd92305f7068a6417428c524917550e375c0b86a785fb293": {
+      "date": "2026-12-22",
+      "status": "pending_review",
+      "digest_id": "b9504e1729aba9d303af3b29c86e1212c6df94780a8b88250a04c925d6abc110"
+    },
+    "70de21baa2f4a2ee28723bcf24cc0a13d21ec3b234ab4ed6b5de9d7eb4973c1f": {
+      "date": "2026-12-22",
+      "status": "pending_review",
+      "digest_id": "4332aa87792ef3a8d84bf9e56467285f09b2c5e5028d0d627b30aea1727c7565"
+    },
+    "a97683437a577067f583df9176222157de6de9f27435d3d48081bd426da3073b": {
+      "date": "2026-12-22",
+      "status": "pending_review",
+      "digest_id": "625897c227ab951fbe1f14a08f1019971ebc159bde939601e0219eeb36ecbe85"
+    },
+    "d63adc1d1e327870f228e2ad5c7c9d2d802656f8051e93974ab8c7fd1bd38d47": {
+      "date": "2026-12-22",
+      "status": "pending_review",
+      "digest_id": "96b925438ebeb120c4e375749274f6e75edd71130f27e53a7ae15ee06ac2170d"
+    },
+    "df4a5b06a65295e6ccdcfc8293480fd2a3fbaba3e5d3348f531a530aefa4804b": {
+      "date": "2026-12-22",
+      "status": "pending_review",
+      "digest_id": "4c6d424d2fe0b61938f116464a71e638aee0809793bbf34f9f60e4c742a32910"
     }
   },
   "coach_report_dates": [
@@ -1188,9 +1226,11 @@
     "2026-12-18",
     "2026-12-19",
     "2026-12-20",
-    "2026-12-21"
+    "2026-12-21",
+    "2026-12-22"
   ],
   "task_overdue": {
+    "46dd7eed6c2e2802e194792d267af43df6c00b14769c4269a266ee1963b7e83b": false,
     "68e7b8eaed4b7751a8c218ab10ac89848051086f370fdbd95989aa2fd9f5a0de": false,
     "bb053a5306ff8ce85c48e1f186bbd185891bdef30599d23e61f32509348c9424": false,
     "326eb48006033698a788457ce62558a79048062a6aa2b116f7ece99e123c65aa": false,
