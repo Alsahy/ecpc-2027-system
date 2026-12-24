@@ -1240,6 +1240,36 @@
       "date": "2026-12-23",
       "status": "pending_review",
       "digest_id": "dd1c00e5a509ebf309d36e78850e3b729adf4a517caba00b5e120431f4c5ca39"
+    },
+    "7de2704d72be5eabd7741d1e5a85f9ec93cb4de6c48b4984f412d6beae21bb57": {
+      "date": "2026-12-24",
+      "status": "pending_review",
+      "digest_id": "d366c3433dfd84947fcabcf4f688c22f577845719c7af02da18fbb9748ffaf60"
+    },
+    "23aa6b6d523dcd1ec2fc89e161adc7413b52b10cd32b47ae6529d728c5452510": {
+      "date": "2026-12-24",
+      "status": "pending_review",
+      "digest_id": "fe664cfd08b8f20b9fd74cde756bbc7982601057be17342c699d65426e26f22b"
+    },
+    "5ca8cf912edc7181f8dd34c095e1af824be930abad3c80c7cf7660ebb63baa88": {
+      "date": "2026-12-24",
+      "status": "pending_review",
+      "digest_id": "642b470e536777e33de20efc6a1a9941397a192e6fd85a042e875b9afe761d6c"
+    },
+    "deb79064595abed7b4795c46f3947518d24c4e4984318a9c48cad2302a783fd3": {
+      "date": "2026-12-24",
+      "status": "pending_review",
+      "digest_id": "762afc324fc9acb86245e91d8f063c3909320120dc2ff850a1544a2dd28fd4c7"
+    },
+    "6e86637d8329137eb0c67e3e845747d995b33fd2b526dc0628d6d7dd7be0258d": {
+      "date": "2026-12-24",
+      "status": "pending_review",
+      "digest_id": "ed16155f9582dd72a26436744b0e2a6bdb2fd30a180daebed04649aac399a1f7"
+    },
+    "34a22652ad043c5fbf3929e64505dd50401c1150408d49716ba0ef924745c0df": {
+      "date": "2026-12-24",
+      "status": "pending_review",
+      "digest_id": "f2cb8225f3767843c62d0a2241ea6013462855e4c2d29e9aaff93a2d2b9613c7"
     }
   },
   "coach_report_dates": [
@@ -1263,7 +1293,8 @@
     "2026-12-20",
     "2026-12-21",
     "2026-12-22",
-    "2026-12-23"
+    "2026-12-23",
+    "2026-12-24"
   ],
   "task_overdue": {
     "46dd7eed6c2e2802e194792d267af43df6c00b14769c4269a266ee1963b7e83b": false,
