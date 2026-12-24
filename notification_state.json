@@ -1270,6 +1270,61 @@
       "date": "2026-12-24",
       "status": "pending_review",
       "digest_id": "f2cb8225f3767843c62d0a2241ea6013462855e4c2d29e9aaff93a2d2b9613c7"
+    },
+    "86149130ffe60a12bb0402285eab96e9bdd7ce4b496601373041290cb1c75799": {
+      "date": "2026-12-25",
+      "status": "pending_review",
+      "digest_id": "6eb01997ea9a523e2350db3a34ac9266838bc56bfca408679f3dbca83b2c2033"
+    },
+    "2cae60a89c6fbb65cf11704063e3739cc038df7175c9a78d41d028f82b444a96": {
+      "date": "2026-12-25",
+      "status": "pending_review",
+      "digest_id": "6eb01997ea9a523e2350db3a34ac9266838bc56bfca408679f3dbca83b2c2033"
+    },
+    "dc35f8c6cc311a37c9e8e3b52c4466ff71359f43721af551392ed6fc81d032da": {
+      "date": "2026-12-25",
+      "status": "pending_review",
+      "digest_id": "338123c80fc7c3d37762b46eb0043927a90121c700bf9fb6aca458a95969cb2a"
+    },
+    "627f2ca12de222eab3b184691c783ea3b584baec8fa436e2463420d25b8767ab": {
+      "date": "2026-12-25",
+      "status": "pending_review",
+      "digest_id": "3c6f593f49a89bff93270534c80f6ef3d25007e48c627b4eab5c22ddff0e1dab"
+    },
+    "9558b9bfb66e8a89415abb653627f7978501cb89a73cba4fd79ffaae5b8a7ce0": {
+      "date": "2026-12-25",
+      "status": "pending_review",
+      "digest_id": "bcb2246ee0da475d385c425e0d9b5877ccf3b1fb735fedbb19f545870740063a"
+    },
+    "386e4ebcc9bf98138d3e738438ba964478df80a2e08a58d52425ac382dfff59a": {
+      "date": "2026-12-25",
+      "status": "pending_review",
+      "digest_id": "bcb2246ee0da475d385c425e0d9b5877ccf3b1fb735fedbb19f545870740063a"
+    },
+    "0f02e72bee8679c14d4d0e25d4ee43c88886df5baa19a069fd9f9bef6a4d64ae": {
+      "date": "2026-12-25",
+      "status": "pending_review",
+      "digest_id": "75c1bca8e6643c00443910bcadd13a44bae5fd3d14d1cc9ba93bc581763717c8"
+    },
+    "8ccf7d84f716f1017fad93bafb510f58adb87a0e69c6a3113e30cf7cc98437ec": {
+      "date": "2026-12-25",
+      "status": "pending_review",
+      "digest_id": "044a20b82abd11133aac6bfd595c0513d457e4e13317e2fb9fc4cd8a46b91d19"
+    },
+    "aecfb00653f858508fa47bbaa2efa11deb36bac75e217bb1c3968049e49b3a2c": {
+      "date": "2026-12-25",
+      "status": "pending_review",
+      "digest_id": "0d4590e058a0021dce2e96fccc6edfec89bf8f38af5e14205ab50025474e5980"
+    },
+    "64b959731aeb83853fc68893c0fc95e5dffe3d7674bb4acf0bdfe556c5cedcab": {
+      "date": "2026-12-25",
+      "status": "pending_review",
+      "digest_id": "75824d1208d6e006cfbc91312226bf2e8e62cd381e54634a7bdbece905baa77a"
+    },
+    "c1c3d36772e8e320e16ac9af04107121990bac409ba68944de060532169d28e3": {
+      "date": "2026-12-25",
+      "status": "pending_review",
+      "digest_id": "c8fa748a788db0a321700772efd291db7676ca497201ddb9a061c28756f4f192"
     }
   },
   "coach_report_dates": [
@@ -1294,10 +1349,11 @@
     "2026-12-21",
     "2026-12-22",
     "2026-12-23",
-    "2026-12-24"
+    "2026-12-24",
+    "2026-12-25"
   ],
   "task_overdue": {
-    "46dd7eed6c2e2802e194792d267af43df6c00b14769c4269a266ee1963b7e83b": false,
+    "46dd7eed6c2e2802e194792d267af43df6c00b14769c4269a266ee1963b7e83b": true,
     "68e7b8eaed4b7751a8c218ab10ac89848051086f370fdbd95989aa2fd9f5a0de": false,
     "bb053a5306ff8ce85c48e1f186bbd185891bdef30599d23e61f32509348c9424": false,
     "326eb48006033698a788457ce62558a79048062a6aa2b116f7ece99e123c65aa": false,
@@ -1324,7 +1380,7 @@
     "4d26cb5c5fc5245890f21d767a0f45feb36dfaad5cbad4f94016339843dd7645": false,
     "159f482b864646e905fc332f9e9e3312706bbfdebf95db9c9af4029027eff6c6": false,
     "d4f7298bd2c32395b179e4350bdd6afc4f6f6282121ccf9d53966404c2626feb": false,
-    "dfa7a16b30dcfbd11e6535fe0c90ec95804563c11daa2a17bac49221f77bbbac": true,
+    "dfa7a16b30dcfbd11e6535fe0c90ec95804563c11daa2a17bac49221f77bbbac": false,
     "5953dc42931481fada30c981cd472a43fa8db213aa84e16453c4ad36884547b2": false,
     "46b0d760438574f5b48f277dda47ed158248540b5aa90241813b44d749899b1b": false,
     "88dcc13cf0e37613abd2efb24437a4c39daf102dc26c9da75452307bb79ac567": false,
@@ -1356,6 +1412,6 @@
     "e69da82e95e091ede9d1802585e68285e43b97db3a5661d37a7a8780a788c00c": false,
     "4b886e30d8fab127c4dee92e2a1c6927ff5f46ea9e1f606efe0ea61dbc31c7b3": false,
     "41fbaf3c564b17459aea1b68b050502934e2e1b22bc6e2b4dd894c33e373c0c7": false,
-    "bebb139d7c0e7845f6e367b39729ef896d74785e26d35ec747547da1ebac0ea5": false
+    "bebb139d7c0e7845f6e367b39729ef896d74785e26d35ec747547da1ebac0ea5": true
   }
 }
