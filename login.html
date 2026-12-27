@@ -1,0 +1,438 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3">
+  <meta name="theme-color" content="#1A2238">
+  <title>ECPC 2027 | Sign In</title>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --navy: #1A2238;
+      --navy-deep: #11192b;
+      --panel: #202b43;
+      --panel-border: #3a4761;
+      --yellow: #FFC300;
+      --text: #f7f8fb;
+      --muted: #b8c1d1;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 22px 18px;
+      background:
+        radial-gradient(ellipse at 50% 0%, #34415f 0%, transparent 48%),
+        linear-gradient(145deg, var(--navy) 0%, var(--navy-deep) 100%);
+      color: var(--text);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+    }
+
+    .card {
+      width: min(100%, 460px);
+      padding: clamp(28px, 6vw, 44px);
+      border: 1px solid var(--panel-border);
+      border-radius: 24px;
+      background: linear-gradient(155deg, #26334e 0%, var(--panel) 58%, #1c263c 100%);
+      box-shadow: 0 24px 70px #050a1480, inset 0 1px 0 #ffffff0c;
+      text-align: center;
+      transform: translateY(-10px);
+    }
+
+    .brand-mark {
+      width: 124px;
+      height: 124px;
+      display: block;
+      margin: 0 auto 14px;
+      overflow: visible;
+    }
+
+    .brand-mark svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .coach-credit {
+      margin: 9px 0 0;
+      color: #9ba7bb;
+      font-size: 11px;
+      letter-spacing: 0.15px;
+    }
+
+    .eyebrow {
+      margin: 0 0 9px;
+      color: var(--yellow);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2.4px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--text);
+      font-size: clamp(27px, 6vw, 34px);
+      line-height: 1.2;
+      letter-spacing: -0.7px;
+    }
+
+    .subtitle {
+      max-width: 310px;
+      margin: 13px auto 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.75;
+    }
+
+    .sign-in-area {
+      margin-top: 32px;
+      padding: 22px 16px 16px;
+      border: 1px solid #ffffff12;
+      border-radius: 16px;
+      background: #101a2b55;
+    }
+
+    .sign-in-label {
+      margin: 0 0 17px;
+      color: #e0e5ee;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    #google-button {
+      display: flex;
+      justify-content: center;
+      min-height: 44px;
+      width: 100%;
+    }
+
+    #google-button > div {
+      max-width: 100%;
+    }
+
+    #status {
+      min-height: 40px;
+      margin: 17px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .access-note {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin: 22px 0 0;
+      color: #9ba7bb;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .access-note span {
+      color: var(--yellow);
+      font-size: 14px;
+    }
+
+    #logout-button {
+      margin-top: 12px;
+      padding: 10px 20px;
+      border: 1px solid #ffffff30;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #logout-button:hover { background: #ffffff10; }
+    #logout-button:disabled { opacity: 0.55; cursor: wait; }
+    .hidden { display: none !important; }
+
+    @media (max-width: 420px) {
+      body { padding: 18px 14px; }
+      .card { border-radius: 19px; transform: translateY(-4px); }
+      .brand-mark { width: 108px; height: 108px; margin-bottom: 12px; }
+      .sign-in-area { padding-inline: 10px; }
+    }
+
+    @media (max-height: 700px) {
+      body { padding-block: 12px; }
+      .card { padding-block: 24px; transform: none; }
+      .brand-mark { width: 88px; height: 88px; margin-bottom: 10px; }
+      .sign-in-area { margin-top: 20px; padding-block: 16px 10px; }
+      .access-note { margin-top: 14px; }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .card { animation: appear 420ms ease-out both; }
+      @keyframes appear {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+    }
+
+    .theme-toggle{position:fixed;top:14px;right:16px;z-index:9999;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:42px;min-height:42px;padding:8px 12px;border:1px solid #ffffff45;border-radius:12px;background:#1a2238;color:#fff;font-family:inherit;font-size:13px;font-weight:700;line-height:1.2;cursor:pointer;box-shadow:0 4px 16px #0002;transition:background .2s,border-color .2s}
+    .theme-toggle:hover{transform:translateY(-1px)}
+    html[data-theme="light"] .theme-toggle{background:#fff;color:#1a2238;border-color:#cbd5e1}
+    html[data-theme="light"]{color-scheme:light}
+    html[data-theme="dark"]{color-scheme:dark}
+    .top-actions .theme-toggle,.actions .theme-toggle,.top-bar>.theme-toggle{position:static;flex-shrink:0;box-shadow:none;transform:none}
+    @media(max-width:520px){.theme-toggle{top:9px;right:9px;min-width:38px;min-height:38px;padding:7px 9px;font-size:12px}}
+
+html[data-theme="light"] body{background:radial-gradient(ellipse at 50% 0%,#e8edf5 0%,transparent 48%),linear-gradient(145deg,#f5f7fb,#e9eef6);color:#20283a}
+html[data-theme="light"] .card{background:linear-gradient(155deg,#fff,#f8faff);border-color:#dce3ee;box-shadow:0 24px 70px #1e293b20,inset 0 1px 0 #fff}
+html[data-theme="light"] h1{color:#1a2238}
+html[data-theme="light"] .subtitle{color:#596579}
+html[data-theme="light"] .coach-credit,html[data-theme="light"] .access-note{color:#68758a}
+html[data-theme="light"] .sign-in-area{background:#eef2f8;border-color:#dce3ee}
+html[data-theme="light"] .sign-in-label{color:#26334e}
+html[data-theme="light"] #status{color:#596579}
+html[data-theme="light"] #logout-button{color:#1a2238;border-color:#b9c4d5}
+
+  </style>
+
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+  <script>
+    (() => {
+      let saved = null;
+      try { saved = localStorage.getItem("ecpc-theme"); } catch (_) {}
+      const theme = saved === "light" || saved === "dark" ? saved : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+</head>
+
+<body>
+  <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch color theme" title="Switch color theme">◐ <span>Theme</span></button>
+  <main class="card">
+    <div class="brand-mark" role="img" aria-label="ECPC Egyptian Collegiate Programming Contest logo">
+      <svg viewBox="0 0 240 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <g stroke="none">
+          <path d="M18 112 L72 38 L111 112 Z" fill="#1673B9"/>
+          <path d="M72 112 L127 26 L181 112 Z" fill="#FFC928"/>
+          <path d="M143 112 L190 51 L224 112 Z" fill="#E43D45"/>
+          <path d="M71 112 L127 26 L127 112 Z" fill="#F2B51B" opacity=".78"/>
+          <path d="M18 112 L72 38 L72 112 Z" fill="#0E5F9D" opacity=".8"/>
+          <path d="M143 112 L190 51 L190 112 Z" fill="#C92E3B" opacity=".8"/>
+          <path d="M119 17 C119 7 126 2 135 2 C145 2 151 10 151 19 C151 26 147 30 143 34 L143 43 L127 43 L127 34 C122 30 119 25 119 17Z" fill="#FFC928" stroke="#E5A900" stroke-width="2"/>
+          <path d="M127 48 H143 M130 53 H140" stroke="#E5A900" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="193" cy="34" r="8" fill="#E43D45"/>
+          <path d="M193 43 L193 76 M193 52 L178 65 M193 52 L207 65 M193 76 L181 95 M193 76 L205 95" fill="none" stroke="#E43D45" stroke-width="7" stroke-linecap="round"/>
+        </g>
+        <text x="120" y="158" text-anchor="middle" font-family="Arial,sans-serif" font-size="43" font-weight="900" letter-spacing="2" fill="#1673B9">E<tspan fill="#FFC928">C</tspan><tspan fill="#E43D45">P</tspan><tspan fill="#1673B9">C</tspan></text>
+        <text x="120" y="180" text-anchor="middle" font-family="Arial,sans-serif" font-size="10.5" font-weight="700" letter-spacing="1.05" fill="#E8EDF5">EGYPTIAN COLLEGIATE</text>
+        <text x="120" y="195" text-anchor="middle" font-family="Arial,sans-serif" font-size="10.5" font-weight="700" letter-spacing="1.05" fill="#E8EDF5">PROGRAMMING CONTEST</text>
+      </svg>
+    </div>
+    <p class="eyebrow">ECPC 2027 · TRAINING PORTAL</p>
+    <h1>Welcome back</h1>
+    <p class="subtitle">Sign in to access your personal training dashboard and team workspace.</p>
+    <p class="coach-credit">Training led by Abd Alrahman Alsahy</p>
+
+    <section class="sign-in-area" aria-label="Google sign in">
+      <p class="sign-in-label">Continue with your registered account</p>
+      <div id="google-button"></div>
+      <div id="status" role="status" aria-live="polite">
+        Preparing secure sign-in...
+      </div>
+    </section>
+
+    <p class="access-note"><span aria-hidden="true">●</span> Access is limited to registered ECPC members.</p>
+
+    <button id="logout-button" class="hidden" type="button">
+      Sign Out
+    </button>
+  </main>
+
+  <script>
+    const statusBox = document.getElementById("status");
+    const googleButton = document.getElementById("google-button");
+    const logoutButton = document.getElementById("logout-button");
+
+    function showStatus(message) {
+      statusBox.textContent = message;
+    }
+
+    function getPostLoginDestination(role) {
+      const destinations = {
+        trainee: "/trainee-dashboard.html",
+        coach: "/coach-x7k9m2.html"
+      };
+      const requestedNext = new URLSearchParams(window.location.search).get("next");
+      if (requestedNext === "/widget-setup.html") return requestedNext;
+      return destinations[role];
+    }
+
+    async function checkSession() {
+      const response = await fetch("/api/auth/session", {
+        credentials: "same-origin",
+        cache: "no-store"
+      });
+
+      if (!response.ok) return false;
+
+      const data = await response.json();
+
+      if (!data.authenticated) return false;
+
+      const user = data.user || {};
+      const destination = getPostLoginDestination(user.role);
+
+      if (!destination) {
+        showStatus("Your account role is not recognized. Please contact the administrator.");
+        return true;
+      }
+
+      showStatus("Signed in successfully. Opening your dashboard...");
+      window.location.replace(destination);
+      return true;
+    }
+
+    async function handleGoogleCredential(response) {
+      showStatus("Verifying your Google account...");
+
+      try {
+        const result = await fetch("/api/auth/google", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            credential: response.credential
+          })
+        });
+
+        const data = await result.json();
+
+        if (!result.ok || !data.ok) {
+          showStatus(
+            data.error === "Access not authorized"
+              ? "This Google account is not registered in ECPC."
+              : "Sign-in failed. Please try again."
+          );
+          return;
+        }
+
+        const user = data.user || {};
+        const destination = getPostLoginDestination(user.role);
+
+        if (!destination) {
+          showStatus("Your account role is not recognized. Please contact the administrator.");
+          return;
+        }
+
+        showStatus("Signed in successfully. Opening your dashboard...");
+        window.location.replace(destination);
+      } catch {
+        showStatus("Unable to connect. Please try again.");
+      }
+    }
+
+    async function initializeLogin() {
+      try {
+        const response = await fetch("/api/auth/config", {
+          cache: "no-store"
+        });
+
+        if (!response.ok) {
+          throw new Error("Configuration unavailable");
+        }
+
+        const config = await response.json();
+
+        if (!config.client_id) {
+          throw new Error("Missing Google Client ID");
+        }
+
+        if (await checkSession()) return;
+
+        if (!window.google?.accounts?.id) {
+          throw new Error("Google Sign-In did not load");
+        }
+
+        google.accounts.id.initialize({
+          client_id: config.client_id,
+          callback: handleGoogleCredential
+        });
+
+        google.accounts.id.renderButton(
+          googleButton,
+          {
+            theme: "outline",
+            size: "large",
+            shape: "rectangular",
+            text: "signin_with",
+            width: 280
+          }
+        );
+
+        showStatus("Choose your Google account to continue.");
+
+      } catch {
+        showStatus("Sign-in is temporarily unavailable.");
+      }
+    }
+
+    logoutButton.addEventListener("click", async () => {
+      logoutButton.disabled = true;
+      showStatus("Signing out...");
+
+      try {
+        const response = await fetch("/api/auth/logout", {
+          method: "POST",
+          credentials: "same-origin"
+        });
+
+        if (!response.ok) {
+          throw new Error("Logout failed");
+        }
+
+        window.location.reload();
+
+      } catch {
+        showStatus("Sign-out failed. Please try again.");
+        logoutButton.disabled = false;
+      }
+    });
+
+    window.addEventListener("load", initializeLogin);
+  </script>
+
+  <script>
+    (() => {
+      const button = document.getElementById("theme-toggle");
+      if (!button) return;
+      const logout = document.getElementById("logout-btn");
+      const container = logout && logout.parentElement;
+      if (container && (container.classList.contains("top-actions") || container.classList.contains("actions") || container.classList.contains("top-bar"))) {
+        container.insertBefore(button, logout);
+      }
+      const apply = (theme) => {
+        document.documentElement.dataset.theme = theme;
+        button.innerHTML = theme === "dark" ? "☀️ <span>Light</span>" : "🌙 <span>Dark</span>";
+        button.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
+        button.title = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
+      };
+      apply(document.documentElement.dataset.theme || "light");
+      button.addEventListener("click", () => {
+        const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        try { localStorage.setItem("ecpc-theme", next); } catch (_) {}
+        apply(next);
+      });
+    })();
+  </script>
+</body>
+</html>

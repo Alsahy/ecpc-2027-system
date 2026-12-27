@@ -57,7 +57,7 @@ def issue_device_token(credential):
         user = {
             "role": "coach",
             "email": email,
-            "name": (google_user.get("name") or "").strip()
+            "name": (google_user.get("name") or "").strip() or "Coach"
         }
     else:
         member = find_member_by_email(email)
@@ -117,7 +117,8 @@ def get_device_user(handler):
         return None
     email = email_value.strip().lower()
 
-    if record.get("role") == "coach":
+    role = record.get("role")
+    if role == "coach":
         if not _is_primary_coach(email):
             return None
         return {
@@ -126,7 +127,7 @@ def get_device_user(handler):
             "name": record.get("name") or "Coach"
         }
 
-    if record.get("role") != "trainee" or _is_primary_coach(email):
+    if role != "trainee" or _is_primary_coach(email):
         return None
 
     member = find_member_by_email(email)

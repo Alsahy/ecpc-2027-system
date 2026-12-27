@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="description" content="ملخص مهامك وتقدمك في ECPC 2027">
+  <link rel="manifest" href="/widget.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <title>ECPC | ملخص التقدم</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:dark;--page:#0a1020;--surface:#111b2d;--surface-2:#17243a;--surface-3:#0d1728;--line:#263750;--text:#f3f6fc;--muted:#9aaac0;--accent:#67d8e8;--accent-soft:#123744;--green:#55d6a1;--green-soft:#12372f;--amber:#f5c66a;--amber-soft:#3b2e16;--red:#ff8292;--red-soft:#40212c;--shadow:0 18px 48px #0005}
+    html[data-theme="light"]{color-scheme:light;--page:#f1f5fa;--surface:#fff;--surface-2:#f5f8fc;--surface-3:#edf2f8;--line:#dce4ef;--text:#172235;--muted:#68778d;--accent:#087f98;--accent-soft:#e0f4f7;--green:#16865f;--green-soft:#e3f5ed;--amber:#96620b;--amber-soft:#fff3d8;--red:#c43f58;--red-soft:#ffeaee;--shadow:0 14px 36px #263b5617}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;padding:12px;background:var(--page);color:var(--text);transition:background .2s,color .2s}
+    button,a{-webkit-tap-highlight-color:transparent}
+    .widget{width:min(100%,560px);margin:auto;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);transition:background .2s,border-color .2s}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:15px;border-bottom:1px solid var(--line)}
+    .brand{display:flex;align-items:center;gap:11px;min-width:0}.logo{width:42px;height:42px;flex:0 0 42px;border-radius:14px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:20px;font-weight:900;letter-spacing:-1px}
+    .eyebrow{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:.08em}h1{font-size:16px;line-height:1.4;margin:2px 0 0;font-weight:850}
+    .actions{display:flex;align-items:center;gap:7px}.icon-btn{height:37px;min-width:37px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);color:var(--text);font:inherit;font-size:12px;font-weight:700;cursor:pointer;padding:0 10px;transition:background .15s,border-color .15s}.icon-btn:hover{border-color:var(--accent)}.icon-btn:disabled{opacity:.55;cursor:wait}.icon{font-size:16px;line-height:1}
+    .profile{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:19px 2px 16px}.name{font-size:21px;font-weight:850;letter-spacing:-.4px}.team{display:inline-flex;align-items:center;gap:6px;margin-top:5px;color:var(--muted);font-size:12px}.team:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green)}
+    .profile-mark{font-size:11px;color:var(--accent);background:var(--accent-soft);border-radius:99px;padding:7px 10px;white-space:nowrap;font-weight:750}
+    .section-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:3px 1px 10px}.section-heading h2{font-size:13px;margin:0;font-weight:850}.section-note{font-size:10px;color:var(--muted)}
+    .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.stat{min-width:0;padding:12px 10px;background:var(--surface-2);border:1px solid var(--line);border-radius:15px}.stat-top{display:flex;align-items:center;justify-content:space-between;gap:5px}.stat-icon{font-size:13px;color:var(--muted)}.value{font-size:23px;font-weight:900;line-height:1.25;margin-top:7px;font-variant-numeric:tabular-nums}.label{font-size:10px;color:var(--muted);margin-top:3px;white-space:nowrap}.cyan{color:var(--accent)}.red{color:var(--red)}.gold{color:var(--amber)}.green{color:var(--green)}
+    .signals{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 21px}.signal{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--surface-3);border:1px solid var(--line);border-radius:14px;padding:11px 12px;font-size:11px;color:var(--muted)}.signal-label{display:flex;align-items:center;gap:7px}.signal b{font-size:14px;color:var(--text);font-variant-numeric:tabular-nums}.signal .ok{color:var(--green)}.signal .no{color:var(--red)}
+    .tasks{display:grid;gap:9px}.task{display:flex;align-items:center;gap:11px;min-width:0;padding:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:15px;color:inherit;text-decoration:none;transition:border-color .15s,transform .15s,background .15s}.task:hover{border-color:var(--accent);transform:translateY(-1px)}.task-mark{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:11px;background:var(--accent-soft);color:var(--accent);font-size:14px}.task.overdue .task-mark{background:var(--red-soft);color:var(--red)}.task-main{min-width:0;flex:1}.task-name{font-size:12px;font-weight:800;line-height:1.55;overflow-wrap:anywhere}.task-meta{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:5px;color:var(--muted);font-size:10px}.dot{opacity:.55}.task-state{flex:0 0 auto;max-width:108px;padding:6px 8px;border-radius:9px;background:var(--green-soft);color:var(--green);font-size:10px;font-weight:800;white-space:nowrap}.task.overdue .task-state{background:var(--red-soft);color:var(--red)}.task-due{display:block;margin-top:4px;font-size:9px;color:var(--muted);font-weight:500;text-align:center;white-space:normal}
+    .empty,.status{padding:22px 12px;text-align:center;color:var(--muted);font-size:12px;line-height:1.8;background:var(--surface-2);border:1px dashed var(--line);border-radius:15px}.status{margin:8px 0}
+    .footer{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:17px;padding-top:13px;border-top:1px solid var(--line);font-size:10px;color:var(--muted)}.footer a{color:var(--accent);text-decoration:none;font-weight:800;white-space:nowrap}.footer a:hover{text-decoration:underline}
+    @media(max-width:430px){body{padding:7px}.widget{padding:14px;border-radius:20px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{padding:11px 12px}.value{font-size:22px}.profile{padding:16px 2px 14px}}
+    @media(max-width:330px){.widget{padding:11px}.signals{grid-template-columns:1fr}.actions{gap:5px}.icon-btn{min-width:34px;padding:0 8px}.task{padding:10px;gap:8px}.task-state{max-width:88px}}
+    @media(min-width:700px){body{padding:18px}.widget{width:100%;max-width:600px}}
+
+    html[data-style="calm"]{--accent:#8aa99a;--accent-soft:#26372f;--green:#8fc5a8;--green-soft:#20372d;--line:#29353a}
+    html[data-style="calm"][data-theme="light"]{--accent:#547d69;--accent-soft:#e8f0eb;--green:#39785a;--green-soft:#e8f3ec;--line:#dce7df}
+    /* Neon: high-contrast cyber interface, visible in both color schemes */
+    html[data-style="neon"]{
+      --accent:#00eaff;--accent-soft:#082d42;--line:#315276;
+    }
+    html[data-style="neon"][data-theme="dark"]{
+      --page:#030510;--surface:#080d1d;--surface-2:#0c1730;--surface-3:#071126;
+      --line:#29476b;--accent:#00f0ff;--accent-soft:#082d42;
+      --green:#39ffb6;--green-soft:#07382d;--amber:#ffe45c;--red:#ff3d81;--red-soft:#3a1029;
+      --shadow:0 25px 80px #000c,0 0 55px #00eaff20
+    }
+    html[data-style="neon"][data-theme="light"]{
+      --page:#eaf3ff;--surface:#fafdff;--surface-2:#edf5ff;--surface-3:#e2edfc;
+      --line:#9bb9d7;--accent:#006eff;--accent-soft:#d9eaff;
+      --green:#008c69;--green-soft:#d6f8eb;--amber:#a86b00;--red:#d60055;--red-soft:#ffe0ed;
+      --shadow:0 20px 55px #174b8528
+    }
+    html[data-style="neon"] body{
+      background-color:var(--page);
+      background-image:linear-gradient(#2693d014 1px,transparent 1px),linear-gradient(90deg,#2693d014 1px,transparent 1px),radial-gradient(ellipse at 5% 0%,#00d9ff20,transparent 36%),radial-gradient(ellipse at 100% 100%,#a855f720,transparent 38%);
+      background-size:28px 28px,28px 28px,auto,auto
+    }
+    html[data-style="neon"] .widget{
+      position:relative;isolation:isolate;overflow:hidden;
+      border:1px solid #2787b4;
+      background:linear-gradient(145deg,var(--surface),var(--surface) 65%,color-mix(in srgb,var(--accent) 8%,var(--surface)));
+      box-shadow:var(--shadow),inset 0 1px #7ceeff35
+    }
+    html[data-style="neon"] .widget:before{
+      content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
+      background:linear-gradient(115deg,#00eaff18,transparent 30%,transparent 70%,#b34dff18)
+    }
+    html[data-style="neon"] .top{border-bottom:1px solid color-mix(in srgb,var(--accent) 55%,var(--line))}
+    html[data-style="neon"] .logo{
+      color:#04111d;background:linear-gradient(135deg,#00f0ff,#6b6dff 55%,#d34dff);
+      box-shadow:0 0 14px #00eaffaa,0 0 38px #00eaff55
+    }
+    html[data-style="neon"] .eyebrow{color:var(--accent);letter-spacing:.18em}
+    html[data-style="neon"] h1,.name{text-shadow:0 0 18px color-mix(in srgb,var(--accent) 35%,transparent)}
+    html[data-style="neon"] .icon-btn{
+      border-color:color-mix(in srgb,var(--accent) 48%,var(--line));
+      background:linear-gradient(145deg,var(--surface-2),var(--surface-3));
+      box-shadow:inset 0 1px #ffffff20,0 0 13px color-mix(in srgb,var(--accent) 20%,transparent)
+    }
+    html[data-style="neon"] .icon-btn:hover{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 0 22px color-mix(in srgb,var(--accent) 55%,transparent)}
+    html[data-style="neon"] .profile-mark{
+      color:var(--accent);background:var(--accent-soft);
+      border:1px solid color-mix(in srgb,var(--accent) 65%,var(--line));
+      box-shadow:0 0 18px color-mix(in srgb,var(--accent) 28%,transparent)
+    }
+    html[data-style="neon"] .stat{
+      position:relative;background:linear-gradient(145deg,var(--surface-2),var(--surface-3));
+      border-color:color-mix(in srgb,var(--accent) 28%,var(--line));
+      box-shadow:inset 0 1px #ffffff18,0 8px 24px #0002
+    }
+    html[data-style="neon"] .stat:nth-child(1){border-top:3px solid #00eaff}
+    html[data-style="neon"] .stat:nth-child(2){border-top:3px solid #39ffb6}
+    html[data-style="neon"] .stat:nth-child(3){border-top:3px solid #ff3d81}
+    html[data-style="neon"] .stat:nth-child(4){border-top:3px solid #ffe45c}
+    html[data-style="neon"] .stat .value{text-shadow:0 0 18px currentColor}
+    html[data-style="neon"] .signal{
+      background:linear-gradient(100deg,var(--surface-2),var(--surface-3));
+      border-color:color-mix(in srgb,var(--accent) 32%,var(--line))
+    }
+    html[data-style="neon"] .signal b{text-shadow:0 0 14px currentColor}
+    html[data-style="neon"] .task{
+      background:linear-gradient(105deg,var(--surface-2),var(--surface-3));
+      border-color:color-mix(in srgb,var(--accent) 30%,var(--line));
+      box-shadow:inset 0 1px #ffffff12
+    }
+    html[data-style="neon"] .task-mark{
+      border:1px solid color-mix(in srgb,var(--accent) 60%,var(--line));
+      box-shadow:0 0 16px color-mix(in srgb,var(--accent) 32%,transparent)
+    }
+    html[data-style="neon"] .task:hover{
+      border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 0 26px color-mix(in srgb,var(--accent) 40%,transparent)
+    }
+    html[data-style="neon"] .task.overdue .task-mark{border-color:var(--red);box-shadow:0 0 16px color-mix(in srgb,var(--red) 50%,transparent)}
+    html[data-style="neon"] .footer a{text-shadow:0 0 12px color-mix(in srgb,var(--accent) 55%,transparent)}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
+  </style>
+</head>
+<body>
+  <main class="widget" aria-live="polite">
+    <header class="top">
+      <div class="brand"><div class="logo" aria-hidden="true">E</div><div><div class="eyebrow">ECPC 2027</div><h1>ملخص التقدم</h1></div></div>
+      <div class="actions">
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="تفعيل الوضع الفاتح" title="تغيير المظهر"><span class="icon" id="themeIcon" aria-hidden="true">☀</span><span id="themeLabel">فاتح</span></button>
+        <button class="icon-btn" id="styleToggle" type="button" aria-label="تغيير نمط التصميم" title="نمط التصميم"><span class="icon" aria-hidden="true">⌘</span><span id="styleLabel">تلقائي</span></button>
+        <button class="icon-btn" id="refresh" type="button" aria-label="تحديث البيانات" title="تحديث"><span class="icon" aria-hidden="true">↻</span></button>
+      </div>
+    </header>
+    <section id="content"><div class="status">جاري تحميل بياناتك...</div></section>
+    <footer class="footer"><span id="updated">بيانات مباشرة من حسابك</span><a href="/trainee-dashboard.html">فتح ECPC ↗</a></footer>
+  </main>
+  <script>
+    const root=document.documentElement;
+    const content=document.getElementById("content");
+    const updated=document.getElementById("updated");
+    const themeToggle=document.getElementById("themeToggle");
+    const themeIcon=document.getElementById("themeIcon");
+    const themeLabel=document.getElementById("themeLabel");
+    const styleToggle=document.getElementById("styleToggle");
+    const styleLabel=document.getElementById("styleLabel");
+    const styleModes=["auto","calm","neon"];
+    const styleNames={auto:"تلقائي",calm:"هادئ",neon:"Neon"};
+    let styleMode="auto";
+    function applyStyle(mode,save=true){
+      styleMode=styleModes.includes(mode)?mode:"auto";
+      const resolved=styleMode==="auto"?(matchMedia("(max-width: 699px)").matches?"calm":"neon"):styleMode;
+      root.dataset.style=resolved;
+      styleLabel.textContent=styleNames[styleMode];
+      styleToggle.setAttribute("aria-label","نمط التصميم: "+styleNames[styleMode]);
+      if(save){try{localStorage.setItem("ecpc-widget-style",styleMode)}catch{}}
+    }
+    const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+    const safeUrl=value=>{try{const u=new URL(value,location.origin);return ["https:","http:"].includes(u.protocol)?u.href:null}catch{return null}};
+    function applyTheme(theme,save=true){
+      const selected=theme==="light"?"light":"dark";
+      root.dataset.theme=selected;
+      document.querySelector('meta[name="theme-color"]').content=selected==="light"?"#f1f5fa":"#0a1020";
+      themeIcon.textContent=selected==="light"?"☾":"☀";
+      themeLabel.textContent=selected==="light"?"داكن":"فاتح";
+      themeToggle.setAttribute("aria-label",selected==="light"?"تفعيل الوضع الداكن":"تفعيل الوضع الفاتح");
+      if(save){try{localStorage.setItem("ecpc-widget-theme",selected)}catch{}}
+    }
+    let savedTheme=null;
+    try{savedTheme=localStorage.getItem("ecpc-widget-theme")}catch{}
+    applyTheme(savedTheme|| (matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"),false);
+    try{styleMode=localStorage.getItem("ecpc-widget-style")||"auto"}catch{styleMode="auto"}
+    applyStyle(styleMode,false);
+    styleToggle.addEventListener("click",()=>applyStyle(styleModes[(styleModes.indexOf(styleMode)+1)%styleModes.length]));
+    matchMedia("(max-width: 699px)").addEventListener?.("change",()=>{if(styleMode==="auto")applyStyle("auto",false)});
+    themeToggle.addEventListener("click",()=>applyTheme(root.dataset.theme==="dark"?"light":"dark"));
+    function deadlineLabel(task){
+      if(task.is_overdue)return "متأخرة";
+      if(task.deadline)return "موعدها "+task.deadline;
+      return "بدون موعد";
+    }
+    function render(data){
+      const user=data.user||{},s=data.summary||{},tasks=Array.isArray(data.tasks)?data.tasks:[];
+      const taskHtml=tasks.length?tasks.map(task=>{
+        const url=(task.urls||[]).map(safeUrl).find(Boolean);
+        const overdue=!!task.is_overdue;
+        const category=Array.isArray(task.category)?task.category.join("، "):task.category;
+        const inner='<span class="task-mark" aria-hidden="true">'+(overdue?"!":"↗")+'</span><span class="task-main"><span class="task-name">'+escapeHtml(task.name||"مهمة بدون اسم")+'</span><span class="task-meta"><span>'+escapeHtml(category||"مهمة")+'</span><span class="dot">•</span><span>'+(task.scope==="team"?"مهمة فريق":"مهمة شخصية")+'</span></span></span><span class="task-state">'+(overdue?"متأخرة":"مفتوحة")+'<span class="task-due">'+escapeHtml(deadlineLabel(task))+'</span></span>';
+        return url?'<a class="task '+(overdue?"overdue":"")+'" href="'+escapeHtml(url)+'" target="_blank" rel="noopener noreferrer">'+inner+'</a>':'<div class="task '+(overdue?"overdue":"")+'">'+inner+'</div>';
+      }).join(""):'<div class="empty">مفيش مهام مفتوحة حاليًا.<br>حافظ على تقدمك 👏</div>';
+      content.innerHTML='<section class="profile"><div><div class="name">'+escapeHtml(user.name||"أهلًا بيك")+'</div><div class="team">'+escapeHtml(user.team_name||"متدرب ECPC")+'</div></div><span class="profile-mark">متابعة مباشرة</span></section>'+
+        '<div class="section-heading"><h2>نظرة سريعة</h2><span class="section-note">ملخص مهامك</span></div>'+
+        '<div class="stats"><div class="stat"><div class="stat-top"><span class="label">مهام مفتوحة</span><span class="stat-icon">◷</span></div><div class="value cyan">'+(Number(s.open)||0)+'</div></div><div class="stat"><div class="stat-top"><span class="label">مكتملة</span><span class="stat-icon">✓</span></div><div class="value green">'+(Number(s.completed)||0)+'</div></div><div class="stat"><div class="stat-top"><span class="label">متأخرة</span><span class="stat-icon">!</span></div><div class="value red">'+(Number(s.overdue)||0)+'</div></div><div class="stat"><div class="stat-top"><span class="label">موعدها اليوم</span><span class="stat-icon">◷</span></div><div class="value gold">'+(Number(s.due_today)||0)+'</div></div></div>'+
+        '<div class="signals"><div class="signal"><span class="signal-label"><span aria-hidden="true">🔥</span> Streak</span><b>'+(Number(user.streak)||0)+'</b></div><div class="signal"><span class="signal-label">Accepted اليوم</span><b class="'+(user.solved_today?"ok":"no")+'">'+(user.solved_today?"✓":"✕")+'</b></div></div>'+
+        '<div class="section-heading"><h2>أقرب المهام</h2><span class="section-note">'+tasks.length+' من المهام المفتوحة</span></div><div class="tasks">'+taskHtml+'</div>';
+      updated.textContent="آخر تحديث: "+new Date().toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"});
+    }
+    async function load(){
+      const button=document.getElementById("refresh");button.disabled=true;button.innerHTML='<span class="icon" aria-hidden="true">…</span>';
+      try{
+        const response=await fetch("/api/data/widget",{method:"GET",credentials:"same-origin",cache:"no-store",headers:{"Accept":"application/json"}});
+        const data=await response.json().catch(()=>({}));
+        if(response.status===401){content.innerHTML='<div class="status">سجّل الدخول إلى ECPC أولًا، ثم افتح الـWidget مرة أخرى.</div>';return}
+        if(!response.ok||!data.ok)throw new Error(data.error||"تعذر تحميل البيانات");
+        render(data);
+      }catch(error){content.innerHTML='<div class="status">'+escapeHtml(error.message||"حصل خطأ أثناء تحميل البيانات")+'</div>'}
+      finally{button.disabled=false;button.innerHTML='<span class="icon" aria-hidden="true">↻</span>'}
+    }
+    document.getElementById("refresh").addEventListener("click",load);
+    load();
+    if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("/widget-sw.js").catch(()=>{}));
+  </script>
+</body>
+</html>

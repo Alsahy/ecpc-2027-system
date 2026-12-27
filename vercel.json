@@ -1,6 +1,6 @@
 {
   "framework": null,
-  "buildCommand": "mkdir -p public && rm -f public/data.json && cp *.html public/",
+  "buildCommand": "mkdir -p public && rm -f public/data.json && cp *.html public/ && cp favicon.svg widget.webmanifest widget-sw.js widget-icon.svg public/",
   "outputDirectory": "public",
   "rewrites": [
     {
@@ -14,6 +14,10 @@
     {
       "source": "/api/data/widget_device",
       "destination": "/api/device?action=data"
+    },
+    {
+      "source": "/api/data/coach_widget",
+      "destination": "/api/device?action=coach_data"
     }
   ]
 }

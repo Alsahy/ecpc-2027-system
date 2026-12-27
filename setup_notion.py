@@ -1,16 +1,28 @@
 import json
-import sys
 import os
+import sys
 import requests
 
 # ==========================================
-# الإعدادات الأساسية (ضع بياناتك هنا)
+# إعدادات آمنة عبر Environment Variables
+# تنبيه: هذا الملف ينشئ ويعدّل قواعد بيانات Notion (POST/PATCH).
+# لا تستخدم معه Token القراءة الخاص بمزامنة الـ Widget.
 # ==========================================
 NOTION_TOKEN = os.getenv("NOTION_TOKEN", "").strip()
-PARENT_PAGE_ID = "4269f76abfb38016ac8fe1a72f37fd3b"
+PARENT_PAGE_ID = os.getenv("NOTION_PARENT_PAGE_ID", "4269f76abfb38016ac8fe1a72f37fd3b").strip()
 
 NOTION_VERSION = "2022-06-28"
 BASE_URL = "https://api.notion.com/v1"
+
+if not NOTION_TOKEN:
+    raise SystemExit("[ERROR] Set NOTION_TOKEN as an environment variable; never hardcode it.")
+
+if os.getenv("NOTION_SCHEMA_WRITE_ENABLED", "").strip().lower() != "true":
+    raise SystemExit(
+        "[BLOCKED] This script creates/updates Notion databases. "
+        "Set NOTION_SCHEMA_WRITE_ENABLED=true only for an intentional schema setup, "
+        "using a separate write-enabled integration. Do not use the read-only Widget token."
+    )
 
 HEADERS = {
     "Authorization": f"Bearer {NOTION_TOKEN}",

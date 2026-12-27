@@ -1,0 +1,21 @@
+{
+  "id": "/widget.html",
+  "name": "ECPC 2027 Widget",
+  "short_name": "ECPC",
+  "description": "ملخص مهامك وتقدمك في ECPC 2027",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/widget.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#080f1d",
+  "theme_color": "#0b1220",
+  "icons": [
+    {
+      "src": "/favicon.svg?v=3",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

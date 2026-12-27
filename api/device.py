@@ -33,6 +33,16 @@ def parse_deadline(value):
         return None
 
 
+def relation_filter(property_name, ids):
+    conditions = [
+        {"property": property_name, "relation": {"contains": item_id}}
+        for item_id in ids
+    ]
+    if len(conditions) == 1:
+        return conditions[0]
+    return {"or": conditions}
+
+
 class handler(BaseHTTPRequestHandler):
 
     def _action(self):
@@ -69,18 +79,20 @@ class handler(BaseHTTPRequestHandler):
                     self, 400, {"ok": False, "error": "Missing Google credential"}
                 )
 
-            token, member = issue_device_token(credential.strip())
+            token, user = issue_device_token(credential.strip())
             return json_response(self, 200, {
                 "ok": True,
                 "access_token": token,
                 "token_type": "Bearer",
                 "expires_in": DEVICE_TOKEN_TTL,
                 "user": {
-                    "role": member.get("role") or "trainee",
-                    "name": member.get("name") or "متدرب",
-                    "handle": member.get("handle") or "",
-                    "email": member.get("email"),
-                    "team_assignments": member.get("team_assignments", [])
+                    "role": user["role"],
+                    "name": user.get("name") or (
+                        "Coach" if user["role"] == "coach" else "متدرب"
+                    ),
+                    "handle": user.get("handle") or "",
+                    "email": user.get("email"),
+                    "team_assignments": user.get("team_assignments", [])
                 }
             })
 
@@ -227,6 +239,215 @@ class handler(BaseHTTPRequestHandler):
                 {"ok": False, "error": "Widget data service unavailable"}
             )
 
+    def _coach_widget_data(self):
+        try:
+            user = get_device_user(self)
+            if not user:
+                return json_response(
+                    self, 401,
+                    {"ok": False, "error": "Device authentication required"}
+                )
+
+            if user.get("role") != "coach":
+                return json_response(
+                    self, 403,
+                    {"ok": False, "error": "Coach access required"}
+                )
+
+            today = datetime.now(ZoneInfo("Africa/Cairo")).date()
+            team_pages = query_database(os.environ["TEAMS_DB_ID"])
+            teams = [
+                team_record(page)
+                for page in team_pages
+            ]
+            visible_team_ids = {
+                team["id"] for team in teams if team.get("id")
+            }
+
+            empty_summary = {
+                "total_trainees": 0,
+                "solved_today": 0,
+                "not_solved_today": 0,
+                "needs_attention": 0,
+                "overdue_tasks": 0,
+                "due_today_tasks": 0,
+                "pending_team_tasks": 0,
+                "open_personal_tasks": 0
+            }
+
+            if not visible_team_ids:
+                return json_response(self, 200, {
+                    "ok": True,
+                    "generated_on": today.isoformat(),
+                    "coach": {
+                        "name": user.get("name") or "Coach",
+                        "email": user.get("email")
+                    },
+                    "teams": [],
+                    "summary": empty_summary,
+                    "attention": []
+                })
+
+            members_filter = relation_filter(
+                "Team", sorted(visible_team_ids)
+            )
+            member_pages = query_database(
+                os.environ["MEMBERS_DB_ID"], members_filter
+            )
+            members = []
+            for page in member_pages:
+                member = member_record(page)
+                if member.get("id") and member.get("team_id") in visible_team_ids:
+                    members.append(member)
+
+            team_map = {team["id"]: team for team in teams}
+            member_map = {member["id"]: member for member in members}
+            for member in members:
+                team = team_map.get(member.get("team_id"))
+                member["team_name"] = team.get("name") if team else None
+                member["overdue_count"] = 0
+                member["due_today_count"] = 0
+
+            task_conditions = [
+                {
+                    "property": "Team",
+                    "relation": {"contains": team_id}
+                }
+                for team_id in sorted(visible_team_ids)
+            ]
+            task_conditions.extend(
+                {
+                    "property": "Member",
+                    "relation": {"contains": member_id}
+                }
+                for member_id in member_map
+            )
+            task_filter = (
+                task_conditions[0]
+                if len(task_conditions) == 1
+                else {"or": task_conditions}
+            )
+            task_pages = query_database(
+                os.environ["TASKS_DB_ID"], task_filter
+            )
+            overdue_tasks = 0
+            due_today_tasks = 0
+            pending_team_tasks = 0
+            open_personal_tasks = 0
+
+            for page in task_pages:
+                task = task_record(page)
+                member_ids = task["member_ids"]
+                team_ids = task["team_ids"]
+                deadline = parse_deadline(task.get("deadline"))
+                is_open = not task.get("check")
+                is_overdue = bool(is_open and deadline and deadline < today)
+                is_due_today = bool(is_open and deadline and deadline == today)
+
+                is_shared = (
+                    len(team_ids) == 1
+                    and team_ids[0] in visible_team_ids
+                    and not member_ids
+                )
+                is_personal = (
+                    len(member_ids) == 1
+                    and member_ids[0] in member_map
+                    and not team_ids
+                )
+
+                if is_shared:
+                    if is_open:
+                        pending_team_tasks += 1
+                    if is_overdue:
+                        overdue_tasks += 1
+                    if is_due_today:
+                        due_today_tasks += 1
+                    continue
+
+                if not is_personal:
+                    continue
+
+                member = member_map[member_ids[0]]
+                if is_open:
+                    open_personal_tasks += 1
+                if is_overdue:
+                    member["overdue_count"] += 1
+                    overdue_tasks += 1
+                if is_due_today:
+                    member["due_today_count"] += 1
+                    due_today_tasks += 1
+
+            solved_today = sum(
+                1 for member in members if member.get("solved_today")
+            )
+            alerts_by_member = {}
+            for member in members:
+                overdue_count = member["overdue_count"]
+                due_today_count = member["due_today_count"]
+
+                if overdue_count >= 2:
+                    alerts_by_member[member["id"]] = {
+                        "member_id": member["id"],
+                        "name": member.get("name") or "متدرب",
+                        "team_name": member.get("team_name"),
+                        "type": "multiple_overdue",
+                        "priority": "high",
+                        "reason": "Repeated overdue tasks",
+                        "count": overdue_count
+                    }
+
+                if due_today_count > 0 and not member.get("solved_today"):
+                    if member["id"] not in alerts_by_member:
+                        alerts_by_member[member["id"]] = {
+                            "member_id": member["id"],
+                            "name": member.get("name") or "متدرب",
+                            "team_name": member.get("team_name"),
+                            "type": "due_today_not_solved",
+                            "priority": "normal",
+                            "reason": "Due today with no solve recorded",
+                            "count": due_today_count
+                        }
+
+            alerts = list(alerts_by_member.values())
+            alerts.sort(key=lambda item: (
+                0 if item["priority"] == "high" else 1,
+                -item["count"],
+                item["name"].lower()
+            ))
+
+            summary = {
+                "total_trainees": len(members),
+                "solved_today": solved_today,
+                "not_solved_today": max(0, len(members) - solved_today),
+                "needs_attention": len(alerts_by_member),
+                "overdue_tasks": overdue_tasks,
+                "due_today_tasks": due_today_tasks,
+                "pending_team_tasks": pending_team_tasks,
+                "open_personal_tasks": open_personal_tasks
+            }
+
+            return json_response(self, 200, {
+                "ok": True,
+                "generated_on": today.isoformat(),
+                "coach": {
+                    "name": user.get("name") or "Coach",
+                    "email": user.get("email")
+                },
+                "teams": [
+                    {"id": team["id"], "name": team.get("name")}
+                    for team in teams if team["id"] in visible_team_ids
+                ],
+                "summary": summary,
+                "attention": alerts[:8]
+            })
+
+        except Exception:
+            logger.exception("COACH_WIDGET_DATA_API_ERROR")
+            return json_response(
+                self, 500,
+                {"ok": False, "error": "Coach widget service unavailable"}
+            )
+
     def do_POST(self):
         action = self._action()
         if action == "issue":
@@ -245,6 +466,8 @@ class handler(BaseHTTPRequestHandler):
         action = self._action()
         if action == "data":
             return self._widget_data()
+        if action == "coach_data":
+            return self._coach_widget_data()
         if action in ("issue", "revoke"):
             return json_response(
                 self, 405, {"ok": False, "error": "Method not allowed"}

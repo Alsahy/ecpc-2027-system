@@ -1,0 +1,1499 @@
+{
+  "version": 1,
+  "initialized": true,
+  "task_assignments": {
+    "22dfd4d6a3454354c60ad3a1af92fa6b5ba24be7a9fad6e22bbed2972d183886": [
+      "4b81108a37cf12e2a24c17289f3dc86b6d5c7fcea35ea4bb780457576ec32b21"
+    ],
+    "45e15b817241288bfb8829a12f930e744eaa4da7c9b92ce7a495f5b77d9ccb07": [
+      "60f0bb6e7dffcf0bc137a1cd9e7d0c69aaeaeec4309b5c95d34d773182741673"
+    ],
+    "bb42ebb6148ed5e1fd4c195f677c2db61e16b4df91962de39b595271ecdf2c27": [
+      "7a3ead7efd6b8de74e67dfa7bd700d663a5ca960536e46980478ffa01ab8e421"
+    ],
+    "82094ac2e1ea8c5244a1377084421d0a526af60f88591f70e1310700c44a463e": [
+      "00a8aa5c2623f345a0ebe1ddfcbc322e269b5383f8ca8f92fac024ad7f275e52"
+    ],
+    "9147273311623e171b348f0c2c5a8ab8061ad05ca609b5415e762d4251410b14": [
+      "0152b3b0bf2369665328c535f3a52822139e703e97378e2879af34270f6f9505"
+    ],
+    "cabd660a0197392589e419a3df5094d94e1147ef79b92132708c6069474a1a3e": [
+      "0152b3b0bf2369665328c535f3a52822139e703e97378e2879af34270f6f9505"
+    ],
+    "ff4e65a6078fe8c21decfe6e131f440b401403a8ccca8a5fee5d6cddd850cb95": [
+      "0152b3b0bf2369665328c535f3a52822139e703e97378e2879af34270f6f9505"
+    ],
+    "01c753e8953e584311ff3f459abdca64a2449510cc2c8d914cd46b74d1e9d966": [
+      "0152b3b0bf2369665328c535f3a52822139e703e97378e2879af34270f6f9505"
+    ],
+    "32aaa2059b37498660f75436dbfb2085a88e00f485b55b123523b6ad335a6efb": [
+      "5e5cf38318153815bee8a18451fbd18b8fdd59e846393a9e5b88a23969eb3681"
+    ],
+    "0beccac185b33f564b3e91bfc6c20bd141c4cee7c193ec15db4e2044f332b773": [
+      "17e7e70b5f2fd1d716c8db6df8708439a43be470f51c2b4b6b34a41fb049e855"
+    ],
+    "2758182a8e52236b9f74e190085551ed6e5b325acb4ad6f966e03cc0398dc688": [
+      "60f0bb6e7dffcf0bc137a1cd9e7d0c69aaeaeec4309b5c95d34d773182741673"
+    ],
+    "f54bca767edc8e5945201cf326ed8412f6059a76f3eabbc6b3240b95f349498e": [
+      "d798927d1380669f67a12a8d137d149ab39ecf9937dc8f0db65edcd43ad6cac8"
+    ],
+    "cc9ba8f12f01d9fa3d1b79b821b168fc098da13732e02136f758e69b947848a6": [
+      "00a8aa5c2623f345a0ebe1ddfcbc322e269b5383f8ca8f92fac024ad7f275e52"
+    ],
+    "f74ff5e362cdb39c79f10026842242807f3f7110d614c42c22847af4927357d4": [
+      "7a3ead7efd6b8de74e67dfa7bd700d663a5ca960536e46980478ffa01ab8e421"
+    ],
+    "39dd837dcb8f02cff5bf0b45da15d5700dbdcd44d51b75cda3f6d33563fabd01": [
+      "aa53caa2cdd2564143c18e37be6372b03b618babd9f6bd5399f9a9441b442dab"
+    ],
+    "a033736a2bfc20cbd7b9e809270345b46816258f76f9916da2130031718b6474": [
+      "17e7e70b5f2fd1d716c8db6df8708439a43be470f51c2b4b6b34a41fb049e855"
+    ],
+    "7d0bafe2a61786c524de2e0501606c26cd8dbab05e6d9c93af1d28d36f4ee7c5": [
+      "17e7e70b5f2fd1d716c8db6df8708439a43be470f51c2b4b6b34a41fb049e855"
+    ],
+    "01ce309baae43c5999d5834e4c0c4c8afa715febe855d6a247cd6bfaaaf91740": [
+      "d798927d1380669f67a12a8d137d149ab39ecf9937dc8f0db65edcd43ad6cac8"
+    ],
+    "a2a8174ba1640b0160768669a64a73c21403ee3c4704bd06ee019fca31c3982f": [
+      "d798927d1380669f67a12a8d137d149ab39ecf9937dc8f0db65edcd43ad6cac8"
+    ],
+    "b7c79d1515a9114915e48ad2d53e83918ea783aac55993ce09c923cfcf3b9364": [
+      "00a8aa5c2623f345a0ebe1ddfcbc322e269b5383f8ca8f92fac024ad7f275e52"
+    ],
+    "7416c16f3ac48c0b402994302f472a797832a37ec605e5cfc2468dd8445fa71e": [
+      "00a8aa5c2623f345a0ebe1ddfcbc322e269b5383f8ca8f92fac024ad7f275e52"
+    ],
+    "633b8152291ea7785a2f2d86cacecb28cad2b0d15fc816e9dc7f9bcc083cb944": [
+      "17e7e70b5f2fd1d716c8db6df8708439a43be470f51c2b4b6b34a41fb049e855"
+    ],
+    "8b48cd2009c0f97980ebddac5c73ac81837dd907a0b01f4979e800bb9311d30d": [
+      "d798927d1380669f67a12a8d137d149ab39ecf9937dc8f0db65edcd43ad6cac8"
+    ],
+    "b5c8681f80a9a78e4db5f5a38b2f203cbeeb51442159c786098418d830dd0e79": [
+      "7a3ead7efd6b8de74e67dfa7bd700d663a5ca960536e46980478ffa01ab8e421"
+    ],
+    "d9b1a27d23a0246e683ba711bb82898618f7e2861632f542e46379d3794c9a94": [
+      "aa53caa2cdd2564143c18e37be6372b03b618babd9f6bd5399f9a9441b442dab"
+    ],
+    "ededeb1825436205e73ef14fee92b1b5af8f917d2db642bdc8a93d103d092fb5": [
+      "00a8aa5c2623f345a0ebe1ddfcbc322e269b5383f8ca8f92fac024ad7f275e52"
+    ],
+    "98c8490921e36933af14cbffbe20d0d81e01774b8659138df6f1831433ee538f": [
+      "7a3ead7efd6b8de74e67dfa7bd700d663a5ca960536e46980478ffa01ab8e421"
+    ],
+    "c040c669c3984e414f0cfdb46fadfbf4a8d41061cadf075e58a10d84a4de17d7": [
+      "60f0bb6e7dffcf0bc137a1cd9e7d0c69aaeaeec4309b5c95d34d773182741673"
+    ],
+    "b6ee27ee827c510410503768c229e4e547d7b22bc79dab351d9effbb529c3a32": [
+      "00a8aa5c2623f345a0ebe1ddfcbc322e269b5383f8ca8f92fac024ad7f275e52"
+    ],
+    "670d487f59dcd8f36408197447cfb85f2a7064e72c8b28bc583a40f50550cc58": [
+      "aa53caa2cdd2564143c18e37be6372b03b618babd9f6bd5399f9a9441b442dab"
+    ],
+    "7df66c74520370078114618bbe31eeef50143a8e7fbaafc64cef4320aef0df9d": [
+      "aa53caa2cdd2564143c18e37be6372b03b618babd9f6bd5399f9a9441b442dab"
+    ],
+    "d3a63584def544b4d398be9182976225b1a2e0c4cd0700abb2a67515d6e771d0": [
+      "aa53caa2cdd2564143c18e37be6372b03b618babd9f6bd5399f9a9441b442dab"
+    ],
+    "c655362698c1f7b7279fc12cc18525adc9b79b9156774d99b5a39b6e3cb8ec6e": [
+      "60f0bb6e7dffcf0bc137a1cd9e7d0c69aaeaeec4309b5c95d34d773182741673"
+    ],
+    "332d99cb5f7cd1b4395c34f2ea8011356db87bca77b6c198743d7eb457e9bbe7": [
+      "d798927d1380669f67a12a8d137d149ab39ecf9937dc8f0db65edcd43ad6cac8"
+    ],
+    "80b08e4989675b13dd6b2de79fdaa9513cac2ebb814c2b889b77490f26943ee5": [
+      "d798927d1380669f67a12a8d137d149ab39ecf9937dc8f0db65edcd43ad6cac8"
+    ],
+    "7f256a02f04110215bc2d4b900b85c4b20f2cc1b6e0a02d172b030b82249d80b": [
+      "17e7e70b5f2fd1d716c8db6df8708439a43be470f51c2b4b6b34a41fb049e855"
+    ],
+    "f91cc6ac42d568a16ee78e7515ead740499825ee47931f925aaccb5f465e7e7d": [
+      "17e7e70b5f2fd1d716c8db6df8708439a43be470f51c2b4b6b34a41fb049e855"
+    ],
+    "f5bcf4c458371295db397f95000b06b4fc909fd2306f9706a326eab4bd8f5982": [
+      "7a3ead7efd6b8de74e67dfa7bd700d663a5ca960536e46980478ffa01ab8e421"
+    ],
+    "74229312c6499cd0e803cab85de71d97d5d9afb79c52e297b211d06e9853d79c": [
+      "7a3ead7efd6b8de74e67dfa7bd700d663a5ca960536e46980478ffa01ab8e421"
+    ],
+    "84fc5883ed37320b0cffe36c4c3e7cfdcdbcbd3a673c6b8bba474ca92b93550c": [
+      "7a3ead7efd6b8de74e67dfa7bd700d663a5ca960536e46980478ffa01ab8e421"
+    ],
+    "5ac5537a37b9c427cb0c1ab09eb746d18e138b8eb1acb3550f8eac8d5ef6bd99": [
+      "7a3ead7efd6b8de74e67dfa7bd700d663a5ca960536e46980478ffa01ab8e421"
+    ],
+    "6ff1d2341c6d9f2b06936aad4fe9f19aa4b43379d5defae195907cf5bbe83394": [
+      "7a3ead7efd6b8de74e67dfa7bd700d663a5ca960536e46980478ffa01ab8e421"
+    ],
+    "243cdde929570ab3c1c3f5d67f11c321af4ed06dbf8694e8fe2739976e609504": [
+      "60f0bb6e7dffcf0bc137a1cd9e7d0c69aaeaeec4309b5c95d34d773182741673"
+    ],
+    "3d17d19360aef43aac949beea6dc19da8323c92a7ced5990b82013fd7e80f19b": [
+      "60f0bb6e7dffcf0bc137a1cd9e7d0c69aaeaeec4309b5c95d34d773182741673"
+    ],
+    "115452d2534cf34f3197232b45fbcaa23e2952a340d89a56884996e7a3608cc2": [
+      "60f0bb6e7dffcf0bc137a1cd9e7d0c69aaeaeec4309b5c95d34d773182741673"
+    ],
+    "78baddfd88ce63452b0dc53cfd6954ad2985409dee7bf415a61ac5e5b61d3518": [
+      "aa53caa2cdd2564143c18e37be6372b03b618babd9f6bd5399f9a9441b442dab"
+    ],
+    "67bbfcd32fffa41725a90654012b1ce626a24152b5e3b785041d360f71178be4": [
+      "aa53caa2cdd2564143c18e37be6372b03b618babd9f6bd5399f9a9441b442dab"
+    ],
+    "883aa192dca1a37b28966be9b201e7ba5726e6c626a1820ff0c55a80f49615ec": [
+      "aa53caa2cdd2564143c18e37be6372b03b618babd9f6bd5399f9a9441b442dab"
+    ],
+    "a9ef54cc9aa2ca2b08aeee1714240d14ceeadd22dceed5b883f92c67df327928": [
+      "d798927d1380669f67a12a8d137d149ab39ecf9937dc8f0db65edcd43ad6cac8"
+    ],
+    "58a552f32f664b19f0146905dc5d0d5096cb66a4a64409c96942d7de2a722413": [
+      "d798927d1380669f67a12a8d137d149ab39ecf9937dc8f0db65edcd43ad6cac8"
+    ],
+    "e1153e108ca588cc95e4eeef3fefcd3f7ee26b296ba3a36293266800b3298f5d": [
+      "d798927d1380669f67a12a8d137d149ab39ecf9937dc8f0db65edcd43ad6cac8"
+    ],
+    "1f64b5c90ac06aaa0e258abad346923cfa1f4861b422769af8fda35cd8628f06": [
+      "00a8aa5c2623f345a0ebe1ddfcbc322e269b5383f8ca8f92fac024ad7f275e52"
+    ],
+    "f21c2635c419992403b5812a2e82ccf833513b9faa26335c4074b33884cfa359": [
+      "00a8aa5c2623f345a0ebe1ddfcbc322e269b5383f8ca8f92fac024ad7f275e52"
+    ],
+    "b694f1756c14a5dd8ce8a2843a795f316acca39dcfb8509ad659e1294449318d": [
+      "00a8aa5c2623f345a0ebe1ddfcbc322e269b5383f8ca8f92fac024ad7f275e52"
+    ],
+    "b2202c95616a344b388bd3ebbcf1db41d24056b259ea9b75231f47b56a1a0840": [
+      "5e5cf38318153815bee8a18451fbd18b8fdd59e846393a9e5b88a23969eb3681"
+    ],
+    "a10ebb417d85ca061b3a758b5446a87b7d8ad89664d2914ae21aabb3ff888eec": [
+      "5e5cf38318153815bee8a18451fbd18b8fdd59e846393a9e5b88a23969eb3681"
+    ],
+    "767fdc138c6a12ac0519408273edbef8d063e462bbba8ec5402748883def054b": [
+      "17e7e70b5f2fd1d716c8db6df8708439a43be470f51c2b4b6b34a41fb049e855"
+    ],
+    "3ef7d1f88d887237c876518e8daa99a88342c6e7e0ae514f32f5ac89740a2565": [
+      "17e7e70b5f2fd1d716c8db6df8708439a43be470f51c2b4b6b34a41fb049e855"
+    ],
+    "c42c5fddcb341227bda0ab5a0f0e5a0061080f13554a4705b0deba3776949654": [
+      "17e7e70b5f2fd1d716c8db6df8708439a43be470f51c2b4b6b34a41fb049e855"
+    ],
+    "163e52111400b4afccff52272dfea4d3d147207c15268cd33d641dcb1e8b12cc": [
+      "5e5cf38318153815bee8a18451fbd18b8fdd59e846393a9e5b88a23969eb3681"
+    ]
+  },
+  "sent_events": {
+    "5edfaa47364bbd38525a1a9accd815ef959f8e748ccef5bb4aca5c7f97ea5914": {
+      "date": "2026-12-03",
+      "status": "skipped_no_telegram"
+    },
+    "b5a4f26919ae51d48185ff02ead83af3301109c4655aabf3bad6c061bf414259": {
+      "date": "2026-12-03",
+      "status": "skipped_no_telegram"
+    },
+    "1790ea9db8e1fa7685f916c8fe31b18e99e99ac90298fcfe01e7ddbc8833dd0b": {
+      "date": "2026-12-03",
+      "status": "sent"
+    },
+    "9e7b31a2ac6a8f741a191a73e2d2f8107d48db515fa4a302b781918092256a13": {
+      "date": "2026-12-03",
+      "status": "sent"
+    },
+    "0bc2adaa52b9f7ca41bbfb03218b6c564dd7e3c81598ed7ab47edddc06ec4d3b": {
+      "date": "2026-12-03",
+      "status": "skipped_no_telegram"
+    },
+    "afd17eb10396afd28c1455296ead2fad455e740d0be885862613333d8952ace7": {
+      "date": "2026-12-03",
+      "status": "skipped_no_telegram"
+    },
+    "15d23abf2c72700aa5d6b94dce0f2e45f1e4f12eee409c6b647f07d3fc19fe69": {
+      "date": "2026-12-03",
+      "status": "skipped_no_telegram"
+    },
+    "ca1cd5b4e206a6edf6a6552929ae725f3393f1613233366d01a66bd24cf328fe": {
+      "date": "2026-12-03",
+      "status": "sent"
+    },
+    "22b467fe4244b3b01386f6d71d919e8bf3cb259c990d144c1140aadec72aba21": {
+      "date": "2026-12-03",
+      "status": "sent"
+    },
+    "6c92713d7cb48cb3fab69371a0bd40e2b6980470fbb2226e1a66882e3a83b63f": {
+      "date": "2026-12-03",
+      "status": "sent"
+    },
+    "4ebcc48c5f4094546c93c1ec5eccc9c10054ecadd35af17f2421bfb180355e52": {
+      "date": "2026-12-03",
+      "status": "sent"
+    },
+    "33a602ec63f07da843b376aad27a642cefc7c9ccd303611979f27e450e33cabc": {
+      "date": "2026-12-03",
+      "status": "sent"
+    },
+    "e62573310b5598c4dabf9f1539ed8d2a51f7b1c463673b3025a8d35c930bd84d": {
+      "date": "2026-12-03",
+      "status": "sent"
+    },
+    "1d09b7eeb52740747352f9887bd1f1ea9282632214f3d55441ed24f69630fbb6": {
+      "date": "2026-12-03",
+      "status": "sent"
+    },
+    "3088da78e7805807c1650568e5ee998f6ead7cd1305984ee562e7cce920389de": {
+      "date": "2026-12-03",
+      "status": "sent"
+    },
+    "960353267d5de9763d47410b706ea90ca3f5774f1136755b342f84e58f95a274": {
+      "date": "2026-12-03",
+      "status": "sent"
+    },
+    "56bf0cbccb351daa5450e765fc242adc147b148e0935d764871881ef5cb008b0": {
+      "date": "2026-12-03",
+      "status": "sent"
+    },
+    "ee0ee2a28a930ba4ba0350b614f922c5d5423182822b824bdcc22a534d51985d": {
+      "date": "2026-12-03",
+      "status": "sent"
+    },
+    "3d092d883a5bb83b1048ffcd3b4e00c096d5234a13c774e5e2e01130efb744b2": {
+      "date": "2026-12-03",
+      "status": "sent"
+    },
+    "d3ac8f222f2c37292869ef9f16be05cf95a08f4e1afe3e127049474dab243379": {
+      "date": "2026-12-03",
+      "status": "sent"
+    },
+    "d7fa00a92a17dd6f52ddf7c93544796e6e85d1236336666083a6cd0276c25970": {
+      "date": "2026-12-03",
+      "status": "sent"
+    },
+    "66965e2425c298099ea516276314a56076cd23b05cdad159664570fcde4f794b": {
+      "date": "2026-12-03",
+      "status": "sent"
+    },
+    "df64f6e8eed295adb8eae6be193408e37e80073e7af2acbaa375a05af995b6db": {
+      "date": "2026-12-03",
+      "status": "sent"
+    },
+    "e2ab38a4da4ad2fe552fb95a36f763e33064613280a57065cb7d913f3a81decd": {
+      "date": "2026-12-03",
+      "status": "sent"
+    },
+    "d389f6e510c478f3e609ef680749ea321983a05118dae0aa1b2521bf36d59d1e": {
+      "date": "2026-12-03",
+      "status": "sent"
+    },
+    "76945861eefe0c3902e1add96fb04b215cce92fd27b2be6f86a4cb0f5e6deaaa": {
+      "date": "2026-12-03",
+      "status": "sent"
+    },
+    "5adc24e921c01dd7d66b0feb240526be2fc47aa07ce67cce93b1db305aa08f02": {
+      "date": "2026-12-03",
+      "status": "sent"
+    },
+    "ce0f98f438099f32bf9b92a637b5f73b94dfa332940de643d96dc717a60efdf3": {
+      "date": "2026-12-03",
+      "status": "sent"
+    },
+    "0015497a722cd1214bf006dde69626316d4a49357d55884631d2eb6cf35c6fad": {
+      "date": "2026-12-03",
+      "status": "sent"
+    },
+    "106fe54fb7a7b97c9e266d1484825e8b087c213284b9a5d0b6caee1185ab8eab": {
+      "date": "2026-12-05",
+      "status": "skipped_no_telegram"
+    },
+    "9977e54f072000e13daae37e847e61665a69ccc3315bd4f5a31ab0736a2eca96": {
+      "date": "2026-12-05",
+      "status": "skipped_no_telegram"
+    },
+    "fbe59f12f6253b6423bdfe890cffaf7227844c7bbb318252ca89cd1355a8de4a": {
+      "date": "2026-12-05",
+      "status": "skipped_no_telegram"
+    },
+    "a25ac1c2acf67833e8c5cc3def1ecae867041fada788add5a0e6b971a0288c0b": {
+      "date": "2026-12-05",
+      "status": "sent"
+    },
+    "f2afd9667e1920fd2c34e665d04c633ea6166886ae200ab0fd11181e6dcf27df": {
+      "date": "2026-12-05",
+      "status": "sent"
+    },
+    "d1a016afcbd555e8659a02aca4dfcba71cf49dcb5b7d1a27374cc044ed267d13": {
+      "date": "2026-12-05",
+      "status": "sent"
+    },
+    "4ebfeb664c5094084c89da59544b7fbd6a677a701e36ba920c0ddc9c9461d238": {
+      "date": "2026-12-05",
+      "status": "sent"
+    },
+    "6e9cbdcab07094056759617d6f1b6b846f202437c84452aebd505d08be17a90b": {
+      "date": "2026-12-05",
+      "status": "sent"
+    },
+    "a9be16d6a4f7548905a6ebba0c1a68ab1215e194901c0cd98d26a2e71c5dcfb1": {
+      "date": "2026-12-05",
+      "status": "sent"
+    },
+    "31bed2009be89a8d2a767d87d33163978ffd0edb8deba5885dc58701298f617a": {
+      "date": "2026-12-05",
+      "status": "sent"
+    },
+    "568ec04dc316442a09ce53861a08fe8a68171ec3781e347e3cdf87db5cdfc170": {
+      "date": "2026-12-06",
+      "status": "skipped_no_telegram"
+    },
+    "97947a2bf741a8d9becd0be679e87678c9a475e574310b1b43ab8883ea564b43": {
+      "date": "2026-12-06",
+      "status": "skipped_no_telegram"
+    },
+    "90936b904f0ce8a2f00621a4365b562f18cbd9b7385713cf012f8ec721712d7e": {
+      "date": "2026-12-06",
+      "status": "skipped_no_telegram"
+    },
+    "4bd45d05900ddfa5e2da91626e9ee1e85e8b62d762c4aed7682f1c142df53811": {
+      "date": "2026-12-06",
+      "status": "pending_review",
+      "digest_id": "61a5ef5f0cef9b034ffffc33a96219440944dd41c953404702515dc9fbaf82c6"
+    },
+    "afe6ead3c4af9e9f6ba9ce21f530ee136b9111cfc8f52ae0833a5ab4b0af9493": {
+      "date": "2026-12-06",
+      "status": "pending_review",
+      "digest_id": "61a5ef5f0cef9b034ffffc33a96219440944dd41c953404702515dc9fbaf82c6"
+    },
+    "57ad0ec2aa3b1306dc898b4a621fd32e04d7267da0ebda568aabe35abcdc20ec": {
+      "date": "2026-12-06",
+      "status": "pending_review",
+      "digest_id": "9c18363ef1b63678097133ac975398fe3e222a64480980f4d4c117d361d7e6f9"
+    },
+    "24cccb11e1167209a06c997b356f86ce4fe41aabb7a293bff89191c7168946f4": {
+      "date": "2026-12-06",
+      "status": "pending_review",
+      "digest_id": "047aed7cb32235a89b221a2d375ee80c90f4ea3c02c67959a38d66d905be7545"
+    },
+    "bc7a200cbcc82c244aeb11c77e19a3bb23e5152e38a4ad93e488377a35d6a118": {
+      "date": "2026-12-06",
+      "status": "pending_review",
+      "digest_id": "047aed7cb32235a89b221a2d375ee80c90f4ea3c02c67959a38d66d905be7545"
+    },
+    "96eec38c936d542daee4f1a45a25248cbb5927a1b6a7db262ede98fca2d1627f": {
+      "date": "2026-12-06",
+      "status": "pending_review",
+      "digest_id": "047aed7cb32235a89b221a2d375ee80c90f4ea3c02c67959a38d66d905be7545"
+    },
+    "4e46dc7bbf82e4a8564fbd35ff60d80cc1a0bf33e0020bc27fdd5c2e3c0cddf6": {
+      "date": "2026-12-06",
+      "status": "pending_review",
+      "digest_id": "2f2444816ddbba54206a0a4b65c6b5202dd0f26fd7402912d1090e9c4564ff8e"
+    },
+    "3c1957eaec6c0a231042b7bfe296b7dd21d714ae8c2caf3815fd90fa3231bec3": {
+      "date": "2026-12-06",
+      "status": "pending_review",
+      "digest_id": "2f2444816ddbba54206a0a4b65c6b5202dd0f26fd7402912d1090e9c4564ff8e"
+    },
+    "36759938342c5b4709e807762267f48e6b9c781cac076a4873c52a8f7228c201": {
+      "date": "2026-12-06",
+      "status": "pending_review",
+      "digest_id": "493fcf424b10103600c6bc8715f707e9045d11278287669de5b73122735a6c4f"
+    },
+    "361e24dfb9f77b8b0f91762be97cc02128a17d15e17b98ee6ba102952147556f": {
+      "date": "2026-12-06",
+      "status": "pending_review",
+      "digest_id": "4ccfe387c2718c658c36250a95ac5b28728314c62b0b1e81720d5ab285283ad2"
+    },
+    "bd690244afbcb56a2297a56689f01697ce4ca52cfc3db94eb321587a6ae632e6": {
+      "date": "2026-12-06",
+      "status": "pending_review",
+      "digest_id": "4ccfe387c2718c658c36250a95ac5b28728314c62b0b1e81720d5ab285283ad2"
+    },
+    "965c3848baa4326ae7e42bf8f587f769f5a551a9e50bce5b73cc2d52ae4f2cab": {
+      "date": "2026-12-06",
+      "status": "pending_review",
+      "digest_id": "4ccfe387c2718c658c36250a95ac5b28728314c62b0b1e81720d5ab285283ad2"
+    },
+    "3784d6836b05ae16087c31f4b4e7c019731ede33a2a14943f988db7d584b87e4": {
+      "date": "2026-12-07",
+      "status": "skipped_no_telegram"
+    },
+    "64fbf6d1f194428b1351ce9eff6f19f4b6ddaddb72c14283680a403dde14d267": {
+      "date": "2026-12-07",
+      "status": "pending_review",
+      "digest_id": "b9b85a3d9ad6b918181b0f0b69ba00a30315ca1342f216ca12e11c7a697f7815"
+    },
+    "a4f0dfdd138e12ed665063f2ead755d37364bbef941d4197e40642e7b8a43a44": {
+      "date": "2026-12-07",
+      "status": "pending_review",
+      "digest_id": "ed1b3db6668e8f56de2cc86a771ac8f2214306cfa95fd74da0274d1286f70fa3"
+    },
+    "ced0d60a67465dd47086837abc5a55fa82ced2e51afc23c1c520b4e696e835d5": {
+      "date": "2026-12-07",
+      "status": "pending_review",
+      "digest_id": "b20ab10331c62c2d268239524c8f907c614a691eb99a4d49842f411b914e8b7a"
+    },
+    "2ad790d40b2c3ee793991100c98989a7d1e42e456324133038b466e0b63011ac": {
+      "date": "2026-12-07",
+      "status": "pending_review",
+      "digest_id": "b20ab10331c62c2d268239524c8f907c614a691eb99a4d49842f411b914e8b7a"
+    },
+    "2fbb7c0eccda2cd65be9eabb3b49e3221c94937520b43357ec67ffb8d279583a": {
+      "date": "2026-12-07",
+      "status": "pending_review",
+      "digest_id": "b20ab10331c62c2d268239524c8f907c614a691eb99a4d49842f411b914e8b7a"
+    },
+    "bbe9d17c10210000ae4f7b592d0f761a9bf0d1a43de40b8c2a1bddb2c9c9761c": {
+      "date": "2026-12-07",
+      "status": "pending_review",
+      "digest_id": "d9c16da45e92bccb48ffa09d3b94b237c9c96da3dc943408fc9ab4ff3026b6de"
+    },
+    "9b2d4b8141294bfd00af2fad453f484588e1801501fdcbac095331933c5ee6eb": {
+      "date": "2026-12-07",
+      "status": "pending_review",
+      "digest_id": "d9c16da45e92bccb48ffa09d3b94b237c9c96da3dc943408fc9ab4ff3026b6de"
+    },
+    "2a6908ae6fcd75a48966a0ef9ba400afa275660d19b41c32daeb5f535a9ecaae": {
+      "date": "2026-12-07",
+      "status": "pending_review",
+      "digest_id": "72be487b36f70452c6b21b7a1f53fc64c610d42cf02ec1a257a5fe975de28012"
+    },
+    "ad568d0af8566b0bf6f419a594a7e771867e250231e5731a7418cd7ca9fa9fb8": {
+      "date": "2026-12-07",
+      "status": "pending_review",
+      "digest_id": "f21596f285c17b2436621fbff79cebd657f6726d509e26bca2b094c3c81bb768"
+    },
+    "98ea07f899de83f2b9a831829c584c3eab9a0ecaa1ac138895f72bbc4b2c17e8": {
+      "date": "2026-12-07",
+      "status": "pending_review",
+      "digest_id": "f21596f285c17b2436621fbff79cebd657f6726d509e26bca2b094c3c81bb768"
+    },
+    "ccc5968d6f8be91e53e0f4ead54fc428c7f0a345f9acf102960944a85684a114": {
+      "date": "2026-12-08",
+      "status": "skipped_no_telegram"
+    },
+    "a71431c14c509844536a2b66fb3d3527e0e83e269fc51596bd42ca5b02343025": {
+      "date": "2026-12-08",
+      "status": "pending_review",
+      "digest_id": "16baa33e57b3ec69dbe6439e5442000b99c8616e2edde0eb1a5968f0811f314e"
+    },
+    "43529af086b5e8189050917e0418d915491161e79ca7f6b8f5db1488a87513f8": {
+      "date": "2026-12-08",
+      "status": "pending_review",
+      "digest_id": "16baa33e57b3ec69dbe6439e5442000b99c8616e2edde0eb1a5968f0811f314e"
+    },
+    "def6890f7e647a7024fc3c7130900d1c4bdd245f9434090668d29aeda9273cb8": {
+      "date": "2026-12-08",
+      "status": "pending_review",
+      "digest_id": "71106a0791fc08ddad9d69c1cc97527d1c44f163cd6ef6833c2cc9c730e9c5eb"
+    },
+    "a8b9bc61c7d5995b47ecd7ce72e893ed1b12f85114df41a1b9ceb9a671a94d1a": {
+      "date": "2026-12-08",
+      "status": "pending_review",
+      "digest_id": "7304d90b4cea805057359f5da9d5ccd3d2152dcc8877130d9cb5943ca1f0742b"
+    },
+    "cd3942b6a5c81d5be3361d5b3a3cd7c2d19e0f8cc1b165ad4ac93d14edf30597": {
+      "date": "2026-12-08",
+      "status": "pending_review",
+      "digest_id": "eccf006d9df4b8d789f395fe024dd17291177a262bccfa25d7da2f15349bcd8b"
+    },
+    "f34fefd42f6bd1627a1b4703af4f7a6db66351de5835f7fc9083adccc9490739": {
+      "date": "2026-12-08",
+      "status": "pending_review",
+      "digest_id": "d7807b9da371b8f704ece7818d8e83e79ed915fc37446c5e2b4c3eaeeb5f6372"
+    },
+    "3475b0c571789c1cd84168e840a8e70e8852371b9009f1dcdd37991cc0b30d94": {
+      "date": "2026-12-08",
+      "status": "pending_review",
+      "digest_id": "912a66ddb6c585c091f145c6a8f7190a866d75d3189c63960d12d1555187f1ac"
+    },
+    "dc3577149235062f64868f982b756bd3634ddb1929a50182fd6c296b76d99edb": {
+      "date": "2026-12-09",
+      "status": "pending_review",
+      "digest_id": "dbc8e1bb333c55bd9eb26ca9a056b11047719f9f927cea84f53cf63f9ab68291"
+    },
+    "a8e8d13723985a7ef5d63bcd17df2454f6cca3e1e3402d072bcfc32695e509f6": {
+      "date": "2026-12-09",
+      "status": "pending_review",
+      "digest_id": "1ccac87b187468cbfb8ad828bc12c37a696471ff8e3e4a859b0dbe0fe1fa5ac5"
+    },
+    "746ac9a4202b57abaca55a576df306efb51d0e1d482016c00abf2c6386c01b2d": {
+      "date": "2026-12-09",
+      "status": "pending_review",
+      "digest_id": "1ccac87b187468cbfb8ad828bc12c37a696471ff8e3e4a859b0dbe0fe1fa5ac5"
+    },
+    "c3c23d488e26e5856d2b25fd0fa98cb68f55fb98cb55cf2fb1a5eafcc65e9c6e": {
+      "date": "2026-12-09",
+      "status": "pending_review",
+      "digest_id": "722ed01507e9ac661076f19413a3c62d733bc95ebeed6ccacb185bd8ea49a5e4"
+    },
+    "0751fb89d03aec2ba8de4deaaa5e53cfb208f2ad22e09bb7c446229b5a8ee682": {
+      "date": "2026-12-09",
+      "status": "pending_review",
+      "digest_id": "722ed01507e9ac661076f19413a3c62d733bc95ebeed6ccacb185bd8ea49a5e4"
+    },
+    "50b6f4f964198ab3da7ea3a1f473040e6a679a943d8e51e02bcdac5e8ae6c296": {
+      "date": "2026-12-09",
+      "status": "pending_review",
+      "digest_id": "11d50bb9abbf86598af4412424cb72c6b6d28df9facff9b0c3a1b0755a6bd34f"
+    },
+    "6609fbdc931a9b9eec92580af50034f5e6dda230109251edc563b3484898b018": {
+      "date": "2026-12-09",
+      "status": "pending_review",
+      "digest_id": "11d50bb9abbf86598af4412424cb72c6b6d28df9facff9b0c3a1b0755a6bd34f"
+    },
+    "12047068d7b0c062bdfefe1823f09e2f2e6b36c951dd788cdfa1c10826b836cc": {
+      "date": "2026-12-09",
+      "status": "pending_review",
+      "digest_id": "11d50bb9abbf86598af4412424cb72c6b6d28df9facff9b0c3a1b0755a6bd34f"
+    },
+    "6603f9ff98e37dda5bdb737b52df489576a4eec99560ad9a7e25628f72c6ba79": {
+      "date": "2026-12-09",
+      "status": "pending_review",
+      "digest_id": "d3123a43f974335f66ce0ff1e4b0653d1bb5146203796e0d05baedd8f01c945c"
+    },
+    "dad5f80de44084427ec0abe774ad1e0525e447b4bdf11787549a59dad306fcb1": {
+      "date": "2026-12-09",
+      "status": "pending_review",
+      "digest_id": "d3123a43f974335f66ce0ff1e4b0653d1bb5146203796e0d05baedd8f01c945c"
+    },
+    "1522e69efef67f4673a7d165a3a5a12d182e91026d928a9ca10bd2c68b7bd8ce": {
+      "date": "2026-12-09",
+      "status": "pending_review",
+      "digest_id": "4598b33657e50ad6a52e1c91da388a8a5828dc9a3051dcad394968de77357313"
+    },
+    "31185038044cfebcbe907745eb78cc7abeb65dd7dee6c992dcdb3c9a6794707c": {
+      "date": "2026-12-09",
+      "status": "pending_review",
+      "digest_id": "e836d218c87d716ca25d371f6acc9c96a0b1bf26cf64d5c31820e939bf1cf635"
+    },
+    "28664de701e5a0f281bc0c46d67b8617a2b2f2315de77244c972853029dd8a3a": {
+      "date": "2026-12-09",
+      "status": "pending_review",
+      "digest_id": "e836d218c87d716ca25d371f6acc9c96a0b1bf26cf64d5c31820e939bf1cf635"
+    },
+    "43a91ee74fc54f70d09c9f301dc0d381394d4810680467d8a880a964b8ad9d0c": {
+      "date": "2026-12-09",
+      "status": "pending_review",
+      "digest_id": "e836d218c87d716ca25d371f6acc9c96a0b1bf26cf64d5c31820e939bf1cf635"
+    },
+    "a602e2be06f1da5b8bdfae2fbb92a55e3490ff8602428e6fa8cb9819400857a5": {
+      "date": "2026-12-09",
+      "status": "pending_review",
+      "digest_id": "e836d218c87d716ca25d371f6acc9c96a0b1bf26cf64d5c31820e939bf1cf635"
+    },
+    "7206de4769da1b79301d87c6b046188e20ab54788e8e88efa090257d53d08f41": {
+      "date": "2026-12-09",
+      "status": "pending_review",
+      "digest_id": "b8bc08724fcc4da62202fd90515e0314949006b316133961f9fae102b6900dd1"
+    },
+    "27dfb220113ab144fd204a7b78af05c8f3fa143eb63495e5dc5eae5a54c9a29d": {
+      "date": "2026-12-09",
+      "status": "pending_review",
+      "digest_id": "b8bc08724fcc4da62202fd90515e0314949006b316133961f9fae102b6900dd1"
+    },
+    "5dfd8a41a68ced823ae8eb52c62f6353d3a71be6ade4bfc19e2753ba306ffd98": {
+      "date": "2026-12-10",
+      "status": "pending_review",
+      "digest_id": "3eb057d6357c8b7c764dbe1f27085ea98e547289c7f642f85855668f57e90e0f"
+    },
+    "41374be1cdd36835605826112db382d6eeafd098c01b90a0bf0848077fb6683d": {
+      "date": "2026-12-10",
+      "status": "pending_review",
+      "digest_id": "3eb057d6357c8b7c764dbe1f27085ea98e547289c7f642f85855668f57e90e0f"
+    },
+    "bc21290d9185730c7300604cb3fdce2672df152ee96239eb05923475f66c36a7": {
+      "date": "2026-12-10",
+      "status": "pending_review",
+      "digest_id": "3eb057d6357c8b7c764dbe1f27085ea98e547289c7f642f85855668f57e90e0f"
+    },
+    "cfab8ddb0ecf13c38570663a4ba5ccbff8557088f27f120f1a4f994f7ce0d7b9": {
+      "date": "2026-12-10",
+      "status": "pending_review",
+      "digest_id": "3eb057d6357c8b7c764dbe1f27085ea98e547289c7f642f85855668f57e90e0f"
+    },
+    "21aed7d49aec23c77616f62005b601104344675ccef7825abb2b5634dc29cc28": {
+      "date": "2026-12-10",
+      "status": "pending_review",
+      "digest_id": "3eb057d6357c8b7c764dbe1f27085ea98e547289c7f642f85855668f57e90e0f"
+    },
+    "f6a11be9467e153f49c8b1b80792ff88390189413a5b73e1cc8c9f8217052298": {
+      "date": "2026-12-10",
+      "status": "pending_review",
+      "digest_id": "3eb057d6357c8b7c764dbe1f27085ea98e547289c7f642f85855668f57e90e0f"
+    },
+    "d77744ce72c81c05d158a2d004a0fd45a76833aa3dd723af8476dba6465bce44": {
+      "date": "2026-12-10",
+      "status": "pending_review",
+      "digest_id": "06ebb1c9d7c313a18310ab4986f555964bb36e20d1975fe00fe16035f4a52f39"
+    },
+    "7a66b9cbeb11caede6baefe284bf1a22d6653482dc42e3bb3ad4439d6fc043aa": {
+      "date": "2026-12-10",
+      "status": "pending_review",
+      "digest_id": "06ebb1c9d7c313a18310ab4986f555964bb36e20d1975fe00fe16035f4a52f39"
+    },
+    "85ba93ed0b7412f1bdc3dd72737905c252b6decdb200dc61f91ad820e3fd611f": {
+      "date": "2026-12-10",
+      "status": "pending_review",
+      "digest_id": "06ebb1c9d7c313a18310ab4986f555964bb36e20d1975fe00fe16035f4a52f39"
+    },
+    "f63f6f2196348db2153c9c8c51a57eb6387a857b5af3bdcc65696c15e76cea2f": {
+      "date": "2026-12-10",
+      "status": "pending_review",
+      "digest_id": "83a06fb5fadaf2810c7524f40e6374511bf90cded79c7d1de4eef05e05c0ffa5"
+    },
+    "0dac1be6632b773255c071f2f56529e9920b525dc1f4b48f8890f3e69b17e155": {
+      "date": "2026-12-10",
+      "status": "pending_review",
+      "digest_id": "83a06fb5fadaf2810c7524f40e6374511bf90cded79c7d1de4eef05e05c0ffa5"
+    },
+    "cf754aa69563a5f4c6bb458cf0cbf48a87052fee66050e95f54408e09f0d7f89": {
+      "date": "2026-12-10",
+      "status": "pending_review",
+      "digest_id": "83a06fb5fadaf2810c7524f40e6374511bf90cded79c7d1de4eef05e05c0ffa5"
+    },
+    "67bf30d59f98d78f086096a0c5a3ef5f4fa7bd143a27a9e9b174c3b6c47210fa": {
+      "date": "2026-12-10",
+      "status": "pending_review",
+      "digest_id": "00fb58da6fb5b79b48ec08ed9c9f28deacd1b4565205f443a9ac593b9dcb475a"
+    },
+    "841b57cf8ce38506ad84e7340e8e769365c2ab12ccd860364534c2a972124c41": {
+      "date": "2026-12-10",
+      "status": "pending_review",
+      "digest_id": "00fb58da6fb5b79b48ec08ed9c9f28deacd1b4565205f443a9ac593b9dcb475a"
+    },
+    "712bac636dc72ee74c625a1b5828b1ae5b09c9dea227c12d9377039c6479050b": {
+      "date": "2026-12-10",
+      "status": "pending_review",
+      "digest_id": "451e0a4ff5a417d191530c6cee507ba739e94eb78732c3034e9f6dc92f28c056"
+    },
+    "80fbdd47e3064edd7a3fa9e8b9fdef12f8b5a285120aa75dee60e6a0b0dd3a5a": {
+      "date": "2026-12-10",
+      "status": "pending_review",
+      "digest_id": "451e0a4ff5a417d191530c6cee507ba739e94eb78732c3034e9f6dc92f28c056"
+    },
+    "0d5a02bd338a2e7ae107738f39542970c4ba0e1dbeec61f383c6e1409942327e": {
+      "date": "2026-12-10",
+      "status": "pending_review",
+      "digest_id": "dde653bb6b002423a91a4f85e8b102f2187dc036ba9460a6f42efdfbdc15a2f0"
+    },
+    "8b3ee5de8ec696a4a233212d13e3c005718e0d13ec4db335dcfcb7c30491aa6e": {
+      "date": "2026-12-10",
+      "status": "pending_review",
+      "digest_id": "dde653bb6b002423a91a4f85e8b102f2187dc036ba9460a6f42efdfbdc15a2f0"
+    },
+    "7bcb9a2b74c5a953d5f656692e1f0ad07e21302804a92fe10010dc0bbbe88f0f": {
+      "date": "2026-12-10",
+      "status": "pending_review",
+      "digest_id": "8c03cf63e645d25d77a01c444a2db5f6cf01e800acfdc487f0014bf83750dab8"
+    },
+    "f3d80f403455752896710d4a50e0907e67d4fdb92b9528ffce012247fcbd5072": {
+      "date": "2026-12-10",
+      "status": "pending_review",
+      "digest_id": "8c03cf63e645d25d77a01c444a2db5f6cf01e800acfdc487f0014bf83750dab8"
+    },
+    "64a05da50f3b615771167a3bf4e1181743050662f673a3c80d59e467f4351380": {
+      "date": "2026-12-10",
+      "status": "pending_review",
+      "digest_id": "a79442c1ba3ad4faee1c0168b02a38d42b1e29e2d9c141b763d780ff95937ff6"
+    },
+    "13e81da78ebe6b74263461c5008991efc8649d9b49e16e50398c06d413e7a730": {
+      "date": "2026-12-10",
+      "status": "pending_review",
+      "digest_id": "a79442c1ba3ad4faee1c0168b02a38d42b1e29e2d9c141b763d780ff95937ff6"
+    },
+    "72be2523c185787595217dee3675d3f81fe2abeca05e98b4eb7d78fac25f1ffa": {
+      "date": "2026-12-10",
+      "status": "pending_review",
+      "digest_id": "a79442c1ba3ad4faee1c0168b02a38d42b1e29e2d9c141b763d780ff95937ff6"
+    },
+    "27c94a9f20344d3742cfe2cb3e593a145fc3e53fd0ecc6eb1c2f86b993d89033": {
+      "date": "2026-12-11",
+      "status": "suppressed_excuse"
+    },
+    "f66205c02d4a480372462635ad243ea041abe3ad9274d1f623cb5f83c0c758ca": {
+      "date": "2026-12-11",
+      "status": "pending_review",
+      "digest_id": "3b7f61e7948e3c53e93165a9d14b2bdea4605928700fc71066524f68d9f02b63"
+    },
+    "9c6c26cc326118fb7321b6c35deac74e8aad76b70ebc6caab0a4b2a951302395": {
+      "date": "2026-12-11",
+      "status": "pending_review",
+      "digest_id": "f4b8bdad615da85048d2f98b2341f45220155af7519410689f048f2df6fdc872"
+    },
+    "e46339e02e561c0bdada706c2d9b7423b94d02d902851c9b8a0324ad51616c49": {
+      "date": "2026-12-11",
+      "status": "pending_review",
+      "digest_id": "efb0a2c4b71941f0b6c13a781e90fdf29e3b2546b0ce8de1c732421dde864721"
+    },
+    "92cc8d8cacd03e9f6d23dbf72750085fbeb20c30d6a1e184d10d9d213d7263bd": {
+      "date": "2026-12-11",
+      "status": "pending_review",
+      "digest_id": "824fe798824361f4994c5f6478f88722c388c2dc29a61069979c3ffb676dd7fd"
+    },
+    "b9c598a60bf15fa4b36810e4f5f078006544ce7266c66a8b59d66bb5d0539a27": {
+      "date": "2026-12-11",
+      "status": "pending_review",
+      "digest_id": "6f63de2e6d5f11da490422b2be17acfb0b29d44089cbc2cbd91a8e0311b67c74"
+    },
+    "48c3aa0b5f29ee5b6a3ed03a3561a7974cf0f70ebbb6725320522df4b127a9b4": {
+      "date": "2026-12-12",
+      "status": "pending_review",
+      "digest_id": "5825dec8c206b8865ec405c4181941e4a20bf00c38667da78bedafbd10164d1e"
+    },
+    "3d89cbad2d972d61fbb46ef69780f7f85b95912c9ea0e28c6a7f7353770503e1": {
+      "date": "2026-12-12",
+      "status": "pending_review",
+      "digest_id": "e1fcf5c201dc693ce255fec268f089d6023cfdb5e5854fc380b5ea63838dadf4"
+    },
+    "9f4cbc9d3d0ff938a00e9486b38fc3b831fd3dd9cb064c33e91794643e71a511": {
+      "date": "2026-12-12",
+      "status": "pending_review",
+      "digest_id": "e1fcf5c201dc693ce255fec268f089d6023cfdb5e5854fc380b5ea63838dadf4"
+    },
+    "57deab029baf355ca2caed8949166e9e82423a63908c5025a36e4b0a1d7a9f7a": {
+      "date": "2026-12-12",
+      "status": "pending_review",
+      "digest_id": "f67c462630d2776d02512a875a338fe29bb830a4d3f75dac9bdf13ed4628fe10"
+    },
+    "5231b2e7419910b17efb3c8f99703048520335eff799155a2683455de81febab": {
+      "date": "2026-12-12",
+      "status": "pending_review",
+      "digest_id": "bdad5aa390780ca69d6de83920a1c203320133d406268bebb15b6adfb2ae74da"
+    },
+    "322b6dac76e944f232cafe520f4924f13420ff00c2b512b5700faca03a4f540e": {
+      "date": "2026-12-12",
+      "status": "pending_review",
+      "digest_id": "315d9081a7f447d15134f1ada3e47e8e2bac2612181206512ddcf03b645c75d9"
+    },
+    "31239667a93855f85d3cc3854737ca9982af923297ed528c619816efcdda4ffb": {
+      "date": "2026-12-12",
+      "status": "pending_review",
+      "digest_id": "315d9081a7f447d15134f1ada3e47e8e2bac2612181206512ddcf03b645c75d9"
+    },
+    "a678ec6f4f00ff06489a03f73985e18ac7bb013b310e45b6dae4c8f8858bfb39": {
+      "date": "2026-12-12",
+      "status": "pending_review",
+      "digest_id": "a820b9a420485d65c87e96f6ddbb67333a7f54168324962b6b0a0d3908b216eb"
+    },
+    "9f976309d0ccfecb8025a2dc9b9046a0eec267d038c40519f0f626863b11d580": {
+      "date": "2026-12-12",
+      "status": "pending_review",
+      "digest_id": "2251e9700304611692571e10e80928ed0fababc1f2d4c713d48fcc403e07f308"
+    },
+    "7b5c47aa75947f7a797d1c0feb856d164579bb2ad4343f64d0bb5107dd304c92": {
+      "date": "2026-12-12",
+      "status": "pending_review",
+      "digest_id": "2dde8809a2f594e04bd3ac081cdc696115dcbd47e837ab6ef9fa594665a5aaaa"
+    },
+    "c9dca84506e3f18e17dae23b85d4c4d607b5b33647d3bcc98d228811621d3a58": {
+      "date": "2026-12-13",
+      "status": "suppressed_excuse"
+    },
+    "bd5e33909dcb755ea00496984890771b5426d0ced3d1e94bb59136fa0ef75b4b": {
+      "date": "2026-12-13",
+      "status": "suppressed_excuse"
+    },
+    "edbec7f5115e05ce4f0ae28ce9cc692023ea384e84a9d0c682b281f3d75eac5b": {
+      "date": "2026-12-13",
+      "status": "pending_review",
+      "digest_id": "a68c4c4e6ccf7ffaefb6788af17e1e2668a772b903d11f5bc555586455a11102"
+    },
+    "88e50a17b9b903d169eb473aac915e4e8633cdf841dc0cebcb6f9c49f07c6fff": {
+      "date": "2026-12-13",
+      "status": "pending_review",
+      "digest_id": "a68c4c4e6ccf7ffaefb6788af17e1e2668a772b903d11f5bc555586455a11102"
+    },
+    "ca52df34b8b19ced7ccab4fa509506ebaf15ad4affe4e284de152516cc30fcaa": {
+      "date": "2026-12-13",
+      "status": "pending_review",
+      "digest_id": "1ce890538a80a74189260d42ee6f1fd27ecc0351a33b0b860de8d695dcdcd32a"
+    },
+    "7c1545a1f332f53a3d9bbb88244ee80c21ca589959e08d9a9b5ba11fc7dd3065": {
+      "date": "2026-12-13",
+      "status": "pending_review",
+      "digest_id": "4e63187f9d3c1d336663c62acc29fc2cc44561048c8698c92377c8a9f503199e"
+    },
+    "a2c3a6a49773382f7ddfe26d9e2a3cadc0147286b254dbd7d3079a9c52e8b6d9": {
+      "date": "2026-12-13",
+      "status": "pending_review",
+      "digest_id": "ce51a54a975b8f69fad35dd66d6faf088199d43d79a9b2c00863f086ac8d48f5"
+    },
+    "e32fd5a6c01595d9691c2c303368a5e7cde18533b69b9e048daa80263f12b2d6": {
+      "date": "2026-12-13",
+      "status": "pending_review",
+      "digest_id": "ce51a54a975b8f69fad35dd66d6faf088199d43d79a9b2c00863f086ac8d48f5"
+    },
+    "cb59fa9fc9adacf08a3536a40ae4c587495602f4ab3012d4bdfa5c4191d9bdcb": {
+      "date": "2026-12-13",
+      "status": "pending_review",
+      "digest_id": "836d3bb10b025677dde41c0eea715a2af718c0c304670047c2ac5273c7164656"
+    },
+    "a1aa1fc2dffd9df4bd7dad53abd18654dfebae13f0ae89554eeac75703fe675e": {
+      "date": "2026-12-13",
+      "status": "pending_review",
+      "digest_id": "b1f9e743adf6ea2ca3dae01b7ea4f4711c309dec99242b1b336a92ca03200ff2"
+    },
+    "3b2b4949f5e4100f3f82ab5b8eb762cf264c1673e1155ebb34b2e94ed95ce9db": {
+      "date": "2026-12-14",
+      "status": "pending_review",
+      "digest_id": "0ba407b9e0357c266a770e16601a089ac185079ef67835521e18cece7f62e237"
+    },
+    "a91e5164199a3f19c1bebf9e38a0787213fdb6b2fd9584620e0d5d55a1d9761d": {
+      "date": "2026-12-14",
+      "status": "pending_review",
+      "digest_id": "230e667adddf76a6031dbaeedd4b466c2e9e835f85133e3a34774e6ed2f216a7"
+    },
+    "3b2652d513ab4ecba7559951318d24ddd70c6d558391e85238dbbe0b17cb2f9b": {
+      "date": "2026-12-14",
+      "status": "pending_review",
+      "digest_id": "230e667adddf76a6031dbaeedd4b466c2e9e835f85133e3a34774e6ed2f216a7"
+    },
+    "3646ee94a64e6426eb9baa4fad091b059988488bbb28b3d8313bf068b2bcb653": {
+      "date": "2026-12-14",
+      "status": "pending_review",
+      "digest_id": "230e667adddf76a6031dbaeedd4b466c2e9e835f85133e3a34774e6ed2f216a7"
+    },
+    "493eccabf317d740a57bae2c6c7c2c80a78ab5319f6d51446766a1739ea9879c": {
+      "date": "2026-12-14",
+      "status": "pending_review",
+      "digest_id": "db3ac45b81dae2f3132e43507c8613d1c5dcb969fd40d0e8f9dcab59afbeb8f3"
+    },
+    "6b2c4eefa7bab90ce5ec00513adf761c42ce9e7c6e36d73696c5d372ba212a0a": {
+      "date": "2026-12-14",
+      "status": "pending_review",
+      "digest_id": "49e3694bf12fd84455adb8f40290fb9a6347506f37a9dcd8e273121d9a872979"
+    },
+    "f4c46ff99354c758e02df8d2f02c3f18179879424a291e4f29a512ccec2b77d6": {
+      "date": "2026-12-14",
+      "status": "pending_review",
+      "digest_id": "49e3694bf12fd84455adb8f40290fb9a6347506f37a9dcd8e273121d9a872979"
+    },
+    "5a69ff35dd9588783761c604779a7ca835a6f9f27c8ed595b11810cc166907e1": {
+      "date": "2026-12-14",
+      "status": "pending_review",
+      "digest_id": "982c93c90e2e21d70f41db957cc12a6a6fb49d050410bb274ceaedfcd5bd948c"
+    },
+    "6007bf8cb2b79b43213c5e29331398241e4eb202abf453c8ab48d97ff371836e": {
+      "date": "2026-12-14",
+      "status": "pending_review",
+      "digest_id": "982c93c90e2e21d70f41db957cc12a6a6fb49d050410bb274ceaedfcd5bd948c"
+    },
+    "a6593d037f630da2d82d40156a14e51beaef69c980949c7d7c8108378ee78868": {
+      "date": "2026-12-14",
+      "status": "pending_review",
+      "digest_id": "982c93c90e2e21d70f41db957cc12a6a6fb49d050410bb274ceaedfcd5bd948c"
+    },
+    "545552e0ec98486b87d5c2aeb3d0d88b1765c2b8d83f2e9924535e083ac545b0": {
+      "date": "2026-12-14",
+      "status": "pending_review",
+      "digest_id": "e5fa10597fc1a7243063a85bd827c0fc271e829b76bae4e69bba30800606e07c"
+    },
+    "d14d6044884f6b608a4bc86886ba8d418bd0cb25efa3ed5d6ff2ba87d66712f2": {
+      "date": "2026-12-14",
+      "status": "pending_review",
+      "digest_id": "21ba84e4d740e7f2c486e6631d3e6e0878583400a394aa12a99f11ce08b94ec3"
+    },
+    "58a56effc05a4e9e17a6288ba3d740d4f04805402387809ae5931c51b4d12d1f": {
+      "date": "2026-12-14",
+      "status": "pending_review",
+      "digest_id": "7833e2b1ebc831fec95256aca4f09fce17e76f60ac65ffa01f437edf259a27af"
+    },
+    "4b934e71cdd5b7eac299ae0fef406759576b3bf1256f32785a796ed6671fd627": {
+      "date": "2026-12-15",
+      "status": "pending_review",
+      "digest_id": "a0e2e271bf87715d69cd2f6344f17c26d06501362c58412c8ab00c3c32227c25"
+    },
+    "4e83b16b19555b67b5ddf44420086915a57f7cdfa60f95ca9e27d70bd056792b": {
+      "date": "2026-12-15",
+      "status": "pending_review",
+      "digest_id": "b258703289867410fca4fdcbb30ba9f88ec0db89b3aa6ffb41629dec20a69336"
+    },
+    "aa61cc4bdf1c4153da15a4c7cd060f0bb81c97dc5a3719004a9b36c38e83aba2": {
+      "date": "2026-12-15",
+      "status": "pending_review",
+      "digest_id": "5c7a673437174a7378d7eaa8e6cf14ef15f6d4a78a39d7b07c2e814225fc4e48"
+    },
+    "c04455b277121454e189477fcbcedd9b9b023acf7a02fe34d6e19fc9a5e4f4ff": {
+      "date": "2026-12-15",
+      "status": "pending_review",
+      "digest_id": "5c7a673437174a7378d7eaa8e6cf14ef15f6d4a78a39d7b07c2e814225fc4e48"
+    },
+    "78025cdc102fe62bae0b32d51a7e92e3debaad6b7b208cdbed80f9a70370c987": {
+      "date": "2026-12-15",
+      "status": "pending_review",
+      "digest_id": "43831a8cee2c7580fd1f2d31752eb606c8989c678e78934624cdd0b03db47eec"
+    },
+    "9584cba26d9de4e96a596d25f9dd221839e6331f113d205eaf33ac9bd2a3c02e": {
+      "date": "2026-12-15",
+      "status": "pending_review",
+      "digest_id": "43831a8cee2c7580fd1f2d31752eb606c8989c678e78934624cdd0b03db47eec"
+    },
+    "91f68d97cbab6fa2aa6251d132c95685fb96ba82350515ccbf40fdc0cd7b5638": {
+      "date": "2026-12-15",
+      "status": "pending_review",
+      "digest_id": "dff9e006a34f9c0d10c84bb7393b5fdf8cf7395bd833286053367bd3b0bd5f7c"
+    },
+    "5d37d34465ffc5e66c459d4e072f8fb9891eb1ca0c78d447b4596e8535bf9615": {
+      "date": "2026-12-15",
+      "status": "pending_review",
+      "digest_id": "dff9e006a34f9c0d10c84bb7393b5fdf8cf7395bd833286053367bd3b0bd5f7c"
+    },
+    "bb466d7e421d73adbb89e2913ba59dbb785201aa27859b4c9166ea4a151a27e0": {
+      "date": "2026-12-15",
+      "status": "pending_review",
+      "digest_id": "b7a1dd8fe769358f5620a36db0a842aea35d736ea11fab0e4e959ca283a0f9ae"
+    },
+    "86ffe8806fea0f34b05c8981a7e4649f51ce4f8c4831de7d97ac65f005fe6d5a": {
+      "date": "2026-12-15",
+      "status": "pending_review",
+      "digest_id": "dc7a764377b0c4b80c7f75ae5a078dede42cd3848e3b4999920c8e66f81eda60"
+    },
+    "79af7913de455162dcfb434e0edfe9f37ed472e2843760e8845620726861a9d7": {
+      "date": "2026-12-15",
+      "status": "pending_review",
+      "digest_id": "72c49ec0b33cd3e83bcbabc7c80bbff6a0d3445e291d97188997e396909f0bde"
+    },
+    "3aedf41fdbc00a6d10c2954632ec86506a9648dcf0766ad36bee2cd3e8657d47": {
+      "date": "2026-12-16",
+      "status": "pending_review",
+      "digest_id": "31fae7b383f0b211eacdab8769da11408f7eccafb8cc62cad59b323f0a3da864"
+    },
+    "30c4396f2699fe2ac7905e556153b2e2921b7de9dbf1506a777564bf1568c297": {
+      "date": "2026-12-16",
+      "status": "pending_review",
+      "digest_id": "934da0d527ffae95c815736abb2de0e904a30e8b5d394de4e87882ada494925b"
+    },
+    "e44f013b6774bc6659af8f2d6b0764bca34cf985bf17259e35b98970398a0e7a": {
+      "date": "2026-12-16",
+      "status": "pending_review",
+      "digest_id": "b3a8f2105cba3614a6a79a4e3fe6cc198eae6d7e25fca600b0c75611395a76e2"
+    },
+    "929aaa0938a6845cc438db278c4550602166b4221aba701f4b26a2cc51622238": {
+      "date": "2026-12-16",
+      "status": "pending_review",
+      "digest_id": "9026ef69b4e7e4589a53f4ca50dff2f99c31f7888b6fec9ca45fc512d2ccf4e1"
+    },
+    "b5b03856048d74bf635a50cbc0c1344146b1ac6adc15d378d3fc25d3e3322b77": {
+      "date": "2026-12-16",
+      "status": "pending_review",
+      "digest_id": "eabc5ab0ca9274ab9567dc72b77c330732559eaa6e57efad0e5bb57f9cd4b31b"
+    },
+    "ba938e95111949820e54053e4df73f89b4ae1aa3363bd051575b572d44648d1b": {
+      "date": "2026-12-16",
+      "status": "pending_review",
+      "digest_id": "757460665bbe0cc5583fbe6f503c8edac2a8f4143fea3a192e3953ecb072a076"
+    },
+    "f493eae0308697bf75d76a708fdc24dce9b5b3fb2e1a46a4a854a8e4eb40284f": {
+      "date": "2026-12-16",
+      "status": "pending_review",
+      "digest_id": "13008cc5c3902e21322f42c8a2436500b1cf8cfbbaf0221f1fb6bd42492adfc1"
+    },
+    "d954335a439888bea1dc0aaa65dd1af7779becc4a4b509e1751886f1f8787fb0": {
+      "date": "2026-12-16",
+      "status": "pending_review",
+      "digest_id": "3c05c147907dcd8d1d7918d581e0f23cb4ca13ed5545767795f551d65de1a5d2"
+    },
+    "6dd752a798e15414e125c3a76460cb6b710f44c70217727a8cdfbd9b469897df": {
+      "date": "2026-12-17",
+      "status": "suppressed_excuse"
+    },
+    "dc13ee406e584a570d11d034a3e25915dcc81c9f8bfb1a58ea4988356cf06cf7": {
+      "date": "2026-12-17",
+      "status": "pending_review",
+      "digest_id": "fca641f9adc6463462b6fc073a80db784ef567cd7508e9de22d6a248352a79c1"
+    },
+    "b9ac89bbb6ce2fecb03a4aadf92da477bc4f0a4e37a7cb6ff8918eeaebf75cff": {
+      "date": "2026-12-17",
+      "status": "pending_review",
+      "digest_id": "ddb6f43d08dc007ef1fd76ab027a898515d12159b32c69c2342b029dafbe7c4f"
+    },
+    "6ea38a8986bdf655bfda38ec07d975c638a4ba59a3ebf2617c7b2a801cdaf05d": {
+      "date": "2026-12-17",
+      "status": "pending_review",
+      "digest_id": "83e3259c919b46015d3b09d2e2d870d9afeaebc36250bc38d659944bf721c627"
+    },
+    "a7d72baf1b3f7cd7eea3e371a819089ca53e5fe9968ef0429cd03dbb64b29f40": {
+      "date": "2026-12-17",
+      "status": "pending_review",
+      "digest_id": "c99d7878b7dc7a175bef4d7f3029f5659f11b59f9369457392f4080653334564"
+    },
+    "c05f1048dec25b52d62e4415e607ff5ecafb0cd3fbf7ce58752ff098997e6a9a": {
+      "date": "2026-12-17",
+      "status": "pending_review",
+      "digest_id": "0da6aaf862abc0e0747fa4b9a53c07871681eab6767fb98b3e07b5650a0f53ed"
+    },
+    "0b7d9aa16550e1def6380c0f8b1d2fc7cb11bb5529bcc8ef991d291aebd7f28c": {
+      "date": "2026-12-17",
+      "status": "pending_review",
+      "digest_id": "0da6aaf862abc0e0747fa4b9a53c07871681eab6767fb98b3e07b5650a0f53ed"
+    },
+    "22f4ac6dc52e39125f4fff0060755ba682855590eb08aa1903280c50f48516d7": {
+      "date": "2026-12-17",
+      "status": "pending_review",
+      "digest_id": "8859f2ea5e09f62af423af2a157be8281e8a249198338eb63f918881e968bd47"
+    },
+    "eb05ccae51427799add644ddb469a5e1f427aff13e774149901f11cd57bda0dc": {
+      "date": "2026-12-17",
+      "status": "pending_review",
+      "digest_id": "afbf2ab9d8589b7cd3ce7d13fcd6a9a17d2b6c355e230ee937539f8e171b017a"
+    },
+    "1b0a2a5bf6f0c57c5bee4a89db3a6a7ac60729c1dc06837394f86ba388faf09d": {
+      "date": "2026-12-18",
+      "status": "pending_review",
+      "digest_id": "b5e40e2bea0e6f68422b7a94049665321eff9351a00ef4ecb0cb7f578c59d027"
+    },
+    "87197ad21128a280ead98a9a942b10177df7a13a4b136d081edb1904c9c4487b": {
+      "date": "2026-12-18",
+      "status": "pending_review",
+      "digest_id": "c991655f2cc9ab50931656344d465be445fcf23c5ab8f7774cc30b18f6d4fa7a"
+    },
+    "9228ea31bf0be88ef706a3ca5062093d9266b554b1e90826ac55a7b9bb04b3ff": {
+      "date": "2026-12-18",
+      "status": "pending_review",
+      "digest_id": "00efa1cc41c204c907ee449f6adec81f1b3596fbdd8a00c32051482395e7739a"
+    },
+    "8560e35bfe2e236389a8ee80af191a532c64c5605217f54042f62e170ed9894a": {
+      "date": "2026-12-18",
+      "status": "pending_review",
+      "digest_id": "c29e57a9ff003f906f962c31eba107614fcf96eaddc7efc13d8ddb5894e1e5b8"
+    },
+    "ae1cd0c08a1be2d9403dc656737cc90fadbeb72355fec7e9a6fb9cd767afcb71": {
+      "date": "2026-12-18",
+      "status": "pending_review",
+      "digest_id": "964ed52ec4f0f4d68ffb2ebb2792d740c25a0b296fe38caf7dd74d822cb72690"
+    },
+    "3d698a307655d327c44746b520ff6626ef8abc7c7293091436aa19cf000a1f9a": {
+      "date": "2026-12-18",
+      "status": "pending_review",
+      "digest_id": "7241ee76e94f94ea40754cff17962ed43325386754db34f342509f23c01136c6"
+    },
+    "4324e1c9c8bc0852f72cfb336f0b9d5f9e0afb81da249fcb8aa11e7460ecfb0d": {
+      "date": "2026-12-18",
+      "status": "pending_review",
+      "digest_id": "5eb0e1c9d54d444ac638bf0f1c97634e6cc8d9e49bebda8067e1286f6497348f"
+    },
+    "8bad45c17366fd26ec61774df47d61fa06832db4d14ded84f3228c9aad8b1643": {
+      "date": "2026-12-19",
+      "status": "pending_review",
+      "digest_id": "74f23b1da8c977e729c4955d57be111ac448c0ca414722c9ac01ee460cc8e71d"
+    },
+    "a9a3411f26b03bca36806cd70321aa7a5664766fef5b26b73ac6b0c8cff863e0": {
+      "date": "2026-12-19",
+      "status": "pending_review",
+      "digest_id": "49e3c66ecfa3eaf28c3b3ac6158c352d307868e329d949be8323b9df4d368f62"
+    },
+    "f21dd0885038222142e8b21b8ad4e0c7eb8547690ec6f924305a8a49ced9296f": {
+      "date": "2026-12-19",
+      "status": "pending_review",
+      "digest_id": "34aa63b578e2c1006150e7764ef0ff3cf14ea4aa4b107ed4fecd6ad82b6cab66"
+    },
+    "960815994ee715db2aed6580a75a24b14a65116cdb3b7bff7fc8efb047b89f50": {
+      "date": "2026-12-19",
+      "status": "pending_review",
+      "digest_id": "2360d95e66197c517caf4fb207346f573cfca5b8a6416f5e5319641989d2b837"
+    },
+    "70d2728eb4eb851cf3c7fce2df24a68f0815b3e9c5060b0a5c9bd5e5c605f338": {
+      "date": "2026-12-19",
+      "status": "pending_review",
+      "digest_id": "3207cf9939c5f341edddba9260090cf66b2811b1394fcbd5a2252f6b4dabe884"
+    },
+    "137accea6b2927f6f23f8ec73af36aa946782d25818e296076e4a5c22852b21a": {
+      "date": "2026-12-19",
+      "status": "pending_review",
+      "digest_id": "af12885b5a401dc084e0c8bce40ad66f8f3a2180b0a2a0fef2972c1030ed4ccb"
+    },
+    "6490f45f4f370d8ebf7f8cbeec762f01d8a72ca2c4e1d06e19f3c727ab88b07e": {
+      "date": "2026-12-19",
+      "status": "pending_review",
+      "digest_id": "994c009bcea3b4885806fd324645bdd1e35246c84d702798ca9e4cb971e5310a"
+    },
+    "84807ec3b06a67efc2e1a0aeba3ed03f0a07099dd8a30a6fc33f1229418895f7": {
+      "date": "2026-12-19",
+      "status": "pending_review",
+      "digest_id": "161bafbc96181aa639de624a218efb23dd0526aa5f7beca41396b00c2665b013"
+    },
+    "f868d8866bebfa45a0dfe189f501840b94ad4262888352df9cef82d930e5bf3e": {
+      "date": "2026-12-20",
+      "status": "pending_review",
+      "digest_id": "8d79b088aee47920cf2e917aafbc138f51e2af988e4f996d87c17cfa8c9b5ffe"
+    },
+    "fc8c87ecf82bb5fa189f1f81796e23c4af347c9d8e39b7134647d62e5492a702": {
+      "date": "2026-12-20",
+      "status": "pending_review",
+      "digest_id": "0f49b298538bb4b9c54d13c98345a187ffbd4ff0e8417874766989cd6087c0a7"
+    },
+    "660c6285be7d0667b8528cb90dbf156afee49d5400efca40a80abb24cde1a78c": {
+      "date": "2026-12-20",
+      "status": "pending_review",
+      "digest_id": "d118d4751aabedc7f4ed30cfa6c93816a58eb7572de91890daa1233c4afe3dc6"
+    },
+    "17f68ab92ee1caf5b361cca682e145df562d5940cf963da4397f9499bd09ada0": {
+      "date": "2026-12-20",
+      "status": "pending_review",
+      "digest_id": "b8a6fb0094c0117465499d415545335eea5e6250b92a5be1de952a4ea25d9aa4"
+    },
+    "c687759d4f00f415c98334748c5a0458b4c87f0990924b2eaab3642097aabd37": {
+      "date": "2026-12-20",
+      "status": "pending_review",
+      "digest_id": "8fe6cb2b065147a72c739d9678e84e7e8f579a832d9e0e7879082ea9db30f267"
+    },
+    "9f4f3d447513818f8d078cb910b9232f65bea903147e60651f1fd09cf87b8b1e": {
+      "date": "2026-12-21",
+      "status": "pending_review",
+      "digest_id": "23a9c4efce55bb383b7a78f22cf634ef10d16fc2790141c3bb8be759fea59efa"
+    },
+    "b7d723ab4bbf6931905819c40ccdffc05dc3d9e73e9132e05d7fcb1d8ed2535b": {
+      "date": "2026-12-21",
+      "status": "pending_review",
+      "digest_id": "776e98a650ca7b5e1b0088d6d9c336c7e50e5c1521ac03073231fee243db99fe"
+    },
+    "e1d0c3e87a2dd6595b215a4d11ab66c28565640de98f048a5a60621658cd38ed": {
+      "date": "2026-12-21",
+      "status": "pending_review",
+      "digest_id": "11ae26bab9f8d1c6ca2de36aa9c3d31b546c454d83e3b1bc40ac86ec76caed26"
+    },
+    "810c9437d65c1ad3a01e0dd402d602b5b2a78af903eb7ca84e0276d729834454": {
+      "date": "2026-12-21",
+      "status": "pending_review",
+      "digest_id": "27b991a33872a8f2f199f186450a7e7bbbf1f45a68d11d6b6b4eb4a62479ba18"
+    },
+    "faaa689f470c7d5f969b9ba12f61a0c4399674c16b776fb5bb8a9de118bc4bc9": {
+      "date": "2026-12-21",
+      "status": "pending_review",
+      "digest_id": "e3103b4fa998b1418c622203663e9ad6ce04cf0054157d246ac8e9fff1d59bb6"
+    },
+    "b56a4818eba5a2236925d48a18bf7f9d3626d2043cc58cd8ea4a916da570b9d8": {
+      "date": "2026-12-21",
+      "status": "pending_review",
+      "digest_id": "8d9bc1935a1ef33ed3c93c18519e3f128384f615cf70f3c7973c4556381cada1"
+    },
+    "9c12bc0ce37f513143955b7ab0cb427fdbab262fbf892bfc2ee2f49fb059aa48": {
+      "date": "2026-12-21",
+      "status": "pending_review",
+      "digest_id": "41f235aa7e188eea909f7f6c23279e9fdc562a48b33277fb6da9ea8de912a553"
+    },
+    "dc627f1d0a68ef3feaea85cc40ec7e9082c59c45e61d67d6940e8f167aa38bb6": {
+      "date": "2026-12-22",
+      "status": "pending_review",
+      "digest_id": "25627744299d50667966e04f3e8e9b959e218a6ceec83a9193cb44593321e5af"
+    },
+    "d82d8679a64f787a3201916017eb8ec4e7c09883a823ed3b330cfc2ae671f46d": {
+      "date": "2026-12-22",
+      "status": "pending_review",
+      "digest_id": "25627744299d50667966e04f3e8e9b959e218a6ceec83a9193cb44593321e5af"
+    },
+    "ecb8afbcec5db644cd92305f7068a6417428c524917550e375c0b86a785fb293": {
+      "date": "2026-12-22",
+      "status": "pending_review",
+      "digest_id": "b9504e1729aba9d303af3b29c86e1212c6df94780a8b88250a04c925d6abc110"
+    },
+    "70de21baa2f4a2ee28723bcf24cc0a13d21ec3b234ab4ed6b5de9d7eb4973c1f": {
+      "date": "2026-12-22",
+      "status": "pending_review",
+      "digest_id": "4332aa87792ef3a8d84bf9e56467285f09b2c5e5028d0d627b30aea1727c7565"
+    },
+    "a97683437a577067f583df9176222157de6de9f27435d3d48081bd426da3073b": {
+      "date": "2026-12-22",
+      "status": "pending_review",
+      "digest_id": "625897c227ab951fbe1f14a08f1019971ebc159bde939601e0219eeb36ecbe85"
+    },
+    "d63adc1d1e327870f228e2ad5c7c9d2d802656f8051e93974ab8c7fd1bd38d47": {
+      "date": "2026-12-22",
+      "status": "pending_review",
+      "digest_id": "96b925438ebeb120c4e375749274f6e75edd71130f27e53a7ae15ee06ac2170d"
+    },
+    "df4a5b06a65295e6ccdcfc8293480fd2a3fbaba3e5d3348f531a530aefa4804b": {
+      "date": "2026-12-22",
+      "status": "pending_review",
+      "digest_id": "4c6d424d2fe0b61938f116464a71e638aee0809793bbf34f9f60e4c742a32910"
+    },
+    "bd09816bb64d48c60411ea0e18318796dc1d5b8cbc94b19fa03b9d44bd0a56f4": {
+      "date": "2026-12-23",
+      "status": "pending_review",
+      "digest_id": "797d5291263c1f6e23702deef425956ed1e3076ac9c8fd7934d04cd655139452"
+    },
+    "a34c7f82db35bea8add63c5d6709529313a6a8bfaeade692d14f7ebf7c22f298": {
+      "date": "2026-12-23",
+      "status": "pending_review",
+      "digest_id": "797d5291263c1f6e23702deef425956ed1e3076ac9c8fd7934d04cd655139452"
+    },
+    "a50284a8272df1bffdc1056a9bf0ee9be23431c09023bedf9ede431e80c574ed": {
+      "date": "2026-12-23",
+      "status": "pending_review",
+      "digest_id": "c57dd6088b1073a8944c764156611b7b716644f3d07a62625ed6e5de48d9bead"
+    },
+    "a7db6ea81152fda23961e66028801a99b075d7321d68fef0f4ec53897ce5dc06": {
+      "date": "2026-12-23",
+      "status": "pending_review",
+      "digest_id": "14b450f16dfed183d4ff2a828aeafc68ea3087fa1e57e431763a4cfe8bb6245f"
+    },
+    "e9217e7d7e61b6f8a2b3ea8a120d5e1bbeb51be9da64d6e35e88e0157f8cce57": {
+      "date": "2026-12-23",
+      "status": "pending_review",
+      "digest_id": "bc0a56097aad1576889b75e53b303ed9f4272208f9847ea8c3362e31bad1f411"
+    },
+    "5d80fd7815f1bfc7a6f7f57ffba96cd98efd6ec005a7fe6d018949669c07dea4": {
+      "date": "2026-12-23",
+      "status": "pending_review",
+      "digest_id": "b90049c76044d4835f069571992d5c607708193b89b21769d8c1e004bcce3fc0"
+    },
+    "19c69ea1c55364a792c9913de35816e1410ec22d52d31f9571512279f497fa5c": {
+      "date": "2026-12-23",
+      "status": "pending_review",
+      "digest_id": "dd1c00e5a509ebf309d36e78850e3b729adf4a517caba00b5e120431f4c5ca39"
+    },
+    "7de2704d72be5eabd7741d1e5a85f9ec93cb4de6c48b4984f412d6beae21bb57": {
+      "date": "2026-12-24",
+      "status": "pending_review",
+      "digest_id": "d366c3433dfd84947fcabcf4f688c22f577845719c7af02da18fbb9748ffaf60"
+    },
+    "23aa6b6d523dcd1ec2fc89e161adc7413b52b10cd32b47ae6529d728c5452510": {
+      "date": "2026-12-24",
+      "status": "pending_review",
+      "digest_id": "fe664cfd08b8f20b9fd74cde756bbc7982601057be17342c699d65426e26f22b"
+    },
+    "5ca8cf912edc7181f8dd34c095e1af824be930abad3c80c7cf7660ebb63baa88": {
+      "date": "2026-12-24",
+      "status": "pending_review",
+      "digest_id": "642b470e536777e33de20efc6a1a9941397a192e6fd85a042e875b9afe761d6c"
+    },
+    "deb79064595abed7b4795c46f3947518d24c4e4984318a9c48cad2302a783fd3": {
+      "date": "2026-12-24",
+      "status": "pending_review",
+      "digest_id": "762afc324fc9acb86245e91d8f063c3909320120dc2ff850a1544a2dd28fd4c7"
+    },
+    "6e86637d8329137eb0c67e3e845747d995b33fd2b526dc0628d6d7dd7be0258d": {
+      "date": "2026-12-24",
+      "status": "pending_review",
+      "digest_id": "ed16155f9582dd72a26436744b0e2a6bdb2fd30a180daebed04649aac399a1f7"
+    },
+    "34a22652ad043c5fbf3929e64505dd50401c1150408d49716ba0ef924745c0df": {
+      "date": "2026-12-24",
+      "status": "pending_review",
+      "digest_id": "f2cb8225f3767843c62d0a2241ea6013462855e4c2d29e9aaff93a2d2b9613c7"
+    },
+    "86149130ffe60a12bb0402285eab96e9bdd7ce4b496601373041290cb1c75799": {
+      "date": "2026-12-25",
+      "status": "pending_review",
+      "digest_id": "6eb01997ea9a523e2350db3a34ac9266838bc56bfca408679f3dbca83b2c2033"
+    },
+    "2cae60a89c6fbb65cf11704063e3739cc038df7175c9a78d41d028f82b444a96": {
+      "date": "2026-12-25",
+      "status": "pending_review",
+      "digest_id": "6eb01997ea9a523e2350db3a34ac9266838bc56bfca408679f3dbca83b2c2033"
+    },
+    "dc35f8c6cc311a37c9e8e3b52c4466ff71359f43721af551392ed6fc81d032da": {
+      "date": "2026-12-25",
+      "status": "pending_review",
+      "digest_id": "338123c80fc7c3d37762b46eb0043927a90121c700bf9fb6aca458a95969cb2a"
+    },
+    "627f2ca12de222eab3b184691c783ea3b584baec8fa436e2463420d25b8767ab": {
+      "date": "2026-12-25",
+      "status": "pending_review",
+      "digest_id": "3c6f593f49a89bff93270534c80f6ef3d25007e48c627b4eab5c22ddff0e1dab"
+    },
+    "9558b9bfb66e8a89415abb653627f7978501cb89a73cba4fd79ffaae5b8a7ce0": {
+      "date": "2026-12-25",
+      "status": "pending_review",
+      "digest_id": "bcb2246ee0da475d385c425e0d9b5877ccf3b1fb735fedbb19f545870740063a"
+    },
+    "386e4ebcc9bf98138d3e738438ba964478df80a2e08a58d52425ac382dfff59a": {
+      "date": "2026-12-25",
+      "status": "pending_review",
+      "digest_id": "bcb2246ee0da475d385c425e0d9b5877ccf3b1fb735fedbb19f545870740063a"
+    },
+    "0f02e72bee8679c14d4d0e25d4ee43c88886df5baa19a069fd9f9bef6a4d64ae": {
+      "date": "2026-12-25",
+      "status": "pending_review",
+      "digest_id": "75c1bca8e6643c00443910bcadd13a44bae5fd3d14d1cc9ba93bc581763717c8"
+    },
+    "8ccf7d84f716f1017fad93bafb510f58adb87a0e69c6a3113e30cf7cc98437ec": {
+      "date": "2026-12-25",
+      "status": "pending_review",
+      "digest_id": "044a20b82abd11133aac6bfd595c0513d457e4e13317e2fb9fc4cd8a46b91d19"
+    },
+    "aecfb00653f858508fa47bbaa2efa11deb36bac75e217bb1c3968049e49b3a2c": {
+      "date": "2026-12-25",
+      "status": "pending_review",
+      "digest_id": "0d4590e058a0021dce2e96fccc6edfec89bf8f38af5e14205ab50025474e5980"
+    },
+    "64b959731aeb83853fc68893c0fc95e5dffe3d7674bb4acf0bdfe556c5cedcab": {
+      "date": "2026-12-25",
+      "status": "pending_review",
+      "digest_id": "75824d1208d6e006cfbc91312226bf2e8e62cd381e54634a7bdbece905baa77a"
+    },
+    "c1c3d36772e8e320e16ac9af04107121990bac409ba68944de060532169d28e3": {
+      "date": "2026-12-25",
+      "status": "pending_review",
+      "digest_id": "c8fa748a788db0a321700772efd291db7676ca497201ddb9a061c28756f4f192"
+    },
+    "01fb40822bcd1c1fa835eea3315bfa5536e93539116e5d0dfb38a9f018e48a32": {
+      "date": "2026-12-26",
+      "status": "pending_review",
+      "digest_id": "4f720524e808a589e5119d6f02974d7ffa237e132a92285d1697d9f891f3d16f"
+    },
+    "a540457ccc0cf12a8bca1f43570959fa05ffcef3b39b5e1620ba61c8b7deff8d": {
+      "date": "2026-12-26",
+      "status": "pending_review",
+      "digest_id": "d41b5e9f2a24368902b61875f3fe2b38de75f1679a8b714ec318427657696d56"
+    },
+    "dfef42817d45d567e5e62c1fb22ca3939238cd55d5ab7136ad843f1a3b502014": {
+      "date": "2026-12-26",
+      "status": "pending_review",
+      "digest_id": "7d43af9944a6b1f2f8502732f2e573655fda2f46b4899135b5825f48652862ed"
+    },
+    "4b19a87f69b2562b03e68956bb0b212e180b1adfb8d8b0370977ef02dbe535f4": {
+      "date": "2026-12-26",
+      "status": "pending_review",
+      "digest_id": "120e25a1b6f5de5f04e4d81438f950fcb4dc49a4116d2c0337ca0cae6a77977e"
+    },
+    "626f5ce533d3dd62a7e8d0fb3b907bac1a9a2df267e260870d4276eebeb7704e": {
+      "date": "2026-12-26",
+      "status": "pending_review",
+      "digest_id": "60eed07a8b3682a9ef712f29ab2887bfc9597f40a75c7e56831b168050073c30"
+    },
+    "c521d5c402ca4c1d8686de17c997160428b792211ba04f8e7aa24d6ad3b85f21": {
+      "date": "2026-12-26",
+      "status": "pending_review",
+      "digest_id": "60eed07a8b3682a9ef712f29ab2887bfc9597f40a75c7e56831b168050073c30"
+    },
+    "a9c24e3872e38bdb9068aacc61e831e96fb003b2a4acd2cd5015a16c3b03bb22": {
+      "date": "2026-12-26",
+      "status": "pending_review",
+      "digest_id": "547b269b8f152333a92fd99f36110c4f86dcb39a1b6d13da5ffa706b77658c3a"
+    },
+    "318003e9f52f30bd7047ea019ec01a9821f99c941d4fd4dae9407dfd11ddc078": {
+      "date": "2026-12-26",
+      "status": "pending_review",
+      "digest_id": "f5f729b6d61f4ceb8aac29a3f18acc80cf218c31075bc894886ec4b630dadfbe"
+    },
+    "9507a25ad6e19ff24ef571d0fa53b67cbff78afbf3ba6c544a79145939f21fe0": {
+      "date": "2026-12-26",
+      "status": "pending_review",
+      "digest_id": "3ce084f6b8bed4a015b36d421b7c46cef3a1fdb29e17aa2d2111ad33e0b40623"
+    },
+    "32d53a0f74da27d457e96a8f4cb67600a990fb47e2705edc487a42c740b168b7": {
+      "date": "2026-12-27",
+      "status": "pending_review",
+      "digest_id": "3a97c99b14f072cb71f59c7d7418cece54f988002c64ea3659a0439f41d4dd19"
+    },
+    "23065f135d187f633060a228b76b4e2973e2175282c2ff2d192f96a2c567c16b": {
+      "date": "2026-12-27",
+      "status": "pending_review",
+      "digest_id": "3769778f3dc1cd18170c0df3004693b73c9e33eea447e34dfa25743437e7dddc"
+    },
+    "9a6b42d8092223c37042352a81888e4cdd27764cd549bbbeaeedc4c4d18c0071": {
+      "date": "2026-12-27",
+      "status": "pending_review",
+      "digest_id": "44ff6eb29c69472729912c6373e3ad1247ff249918670ca172f8a6c40a6e5acd"
+    },
+    "7045359c6759008a54f45c833053f283c7a18ad3dc0fdb08d535870475e0dc58": {
+      "date": "2026-12-27",
+      "status": "pending_review",
+      "digest_id": "a6b744f82fb2d09b65e0f90fb2566eba463980d7ed5a20af01e1d9514d8235c9"
+    },
+    "ee4ae016a3cb5f0344425adf311816fb79c7bd0679138408e3aa6807aba0e817": {
+      "date": "2026-12-27",
+      "status": "pending_review",
+      "digest_id": "04a2a839c37ebfee163d95ad6f491e4b942bb938e8cdaf76cafe0eab8b09f45d"
+    },
+    "616b3d8e25f790f8d59dcb7107bf29b1f7381b09059366f293e3aa857ab2910d": {
+      "date": "2026-12-27",
+      "status": "pending_review",
+      "digest_id": "d062a45be6bf345d495988c27e9035ede3d4858102735352b6e4dce02df24331"
+    },
+    "57c15d7900835b77bd3992e32c7593d620310085ca73b220e34671defbefbc31": {
+      "date": "2026-12-27",
+      "status": "pending_review",
+      "digest_id": "9aa0574368f6b69f5c4478c5f3b8850a8bbefe377659a9aeeaebc5888f6c8de8"
+    }
+  },
+  "coach_report_dates": [
+    "2026-12-03",
+    "2026-12-04",
+    "2026-12-05",
+    "2026-12-06",
+    "2026-12-07",
+    "2026-12-08",
+    "2026-12-09",
+    "2026-12-10",
+    "2026-12-11",
+    "2026-12-12",
+    "2026-12-13",
+    "2026-12-14",
+    "2026-12-15",
+    "2026-12-16",
+    "2026-12-17",
+    "2026-12-18",
+    "2026-12-19",
+    "2026-12-20",
+    "2026-12-21",
+    "2026-12-22",
+    "2026-12-23",
+    "2026-12-24",
+    "2026-12-25",
+    "2026-12-26",
+    "2026-12-27"
+  ],
+  "task_overdue": {
+    "46dd7eed6c2e2802e194792d267af43df6c00b14769c4269a266ee1963b7e83b": true,
+    "68e7b8eaed4b7751a8c218ab10ac89848051086f370fdbd95989aa2fd9f5a0de": false,
+    "bb053a5306ff8ce85c48e1f186bbd185891bdef30599d23e61f32509348c9424": true,
+    "326eb48006033698a788457ce62558a79048062a6aa2b116f7ece99e123c65aa": false,
+    "492ef922fb8a1cdf2d1b8ab625a377e0b2a8072d6021ca6e223532ae79fbe287": false,
+    "72fac2524a3b418a2ff48ca7dea42a7ac44d97d5a7cb15c8600d1582f45ffe0c": false,
+    "8a7ad5458b63cdb3bb98ee34e0e3c9a7bf315b5bdb025ddb4ece1d3ecca87037": false,
+    "2cdb27621604d1b12fe1874529014ac91c1601856b4070d9cef865e3ef555cb1": false,
+    "1871d15a60eaece49cea8549aee57fd53fbf6effd2b4a3fd6c69a322d0cd316a": false,
+    "0207eb4d1022e5391a5db7f2813b08ede6fe02531afba90dc2f2e90f0c6cdb2c": false,
+    "f359437bc88da3e6f03e9d922dbd823c06e00862eb7844b99af6e026647c48e7": false,
+    "9e49c8f42ca23afc2107712617cbe218d405f4026a30cf59546f437935c7fc8c": false,
+    "76b7f3161a84a75087b7b65a134de29261e2cda9c576e013747015f94fb81f4e": false,
+    "0524e6df07bf3463053ce7d9986dc50bf7ab4320122e0a210d9f436e226d9a21": false,
+    "806199e7c0493b80eedeaa062eecd2e8a3c7a09c8867518e5b2de3e7dc324016": false,
+    "db123bb4a7c1fd1ded519bb2f519fff3bddb962e57480592f0020ecfb2b486e9": false,
+    "ef30d2e842099fb54896b9aa2164282d62d7d683a24ee4a0eb46e83d00d31705": false,
+    "2c3df0b8f06bcf62be7afa1b307502d28b631d968527ffb59c0676b28832527e": false,
+    "3d6e30a64e2c000523d534683aa9395be8957009bbaf2fcfcaa867a30b38e2a5": false,
+    "c076cd5db0512e8986941a95c6a5d1024439285843ff40a8ad21ab11bcf6e14d": false,
+    "d5f01a5da762092cb6c109afd49a98284bed9d9c457aeee3d15236e313ff3410": false,
+    "8e7b7021010ad54f65953bcf481e0964c7a44ba41de535230c18d41d5c8b62ec": false,
+    "0a5358a73684ff1e055141e3f5c15e0a6035132400bb868bf1754ec0d825df45": false,
+    "33aef528e9e128d6fdb65134ccb9702a9ff8988e2dc7b10c59e518dbed3c2587": false,
+    "4d26cb5c5fc5245890f21d767a0f45feb36dfaad5cbad4f94016339843dd7645": false,
+    "159f482b864646e905fc332f9e9e3312706bbfdebf95db9c9af4029027eff6c6": false,
+    "d4f7298bd2c32395b179e4350bdd6afc4f6f6282121ccf9d53966404c2626feb": false,
+    "dfa7a16b30dcfbd11e6535fe0c90ec95804563c11daa2a17bac49221f77bbbac": false,
+    "5953dc42931481fada30c981cd472a43fa8db213aa84e16453c4ad36884547b2": false,
+    "46b0d760438574f5b48f277dda47ed158248540b5aa90241813b44d749899b1b": false,
+    "88dcc13cf0e37613abd2efb24437a4c39daf102dc26c9da75452307bb79ac567": false,
+    "4e2532b58aa28fc24e0e749040b8d0183e9ae6261bcd249030577715f4513a15": false,
+    "b1b38b97ddd77281073089138345d522b4bb441b62b1b5b9265081c93cf22d2c": false,
+    "5390e2931a0a45efd6a106a2b022e17f94a15851f43a4269fd671aa02b707104": false,
+    "74f8fd1a66647d1fe999708d6562939d627a6e95210fabf7388d42f6e732fba9": false,
+    "1428d17883be3f7f8f3df849a8d7af5db4a0f8d3a8cf72b95090c3f50433ec60": false,
+    "7e3a896545f10f15ae31f9120e37491e2a1876f01a5625d06bd18fa9ad64ead8": false,
+    "1ce4661a307ae3f8098dc42a9cd10a6a4cdc4be396e2e000447c4e26037ddc9b": true,
+    "e9d2a000eaeb894e1bbeab73f94e5bbcda7026eb6c9e00e0537c17c0ee01cf50": false,
+    "ab824acb7604a4f5a8c12d5030a1379307bf200b82f5f3c03bcb886c96ea0093": false,
+    "d9d8ee21ba7cfc9dfe8da24c703b6fd0f981ec495953f895d648ba4bc734abea": false,
+    "60ab525cedf0c86989e798cb724b5bcdf74a8decc821030b0cb1a387f29135cd": true,
+    "7e138beb56565ddcc146122b53541721cbec22423d5359052f4f29eb590abfde": false,
+    "af40a8d3ec1553e7f97e32a0c7231afb7dab49a9d2d692d9c3d8bfcbc95b3411": false,
+    "e7b25a57627cdad13d16f8dae41805037845c591fa950176f7928daceac20d9d": false,
+    "8c1d39e24b4adf5be22e9c30511e3317da8d1a72c73a509cbe436013849ef73d": false,
+    "7e5d8d09740e5a04b289de5cc4773890f669dd1904a277d9e8fdead76043c6db": false,
+    "9beec92d16ece695cd32138ff851e87dc9c7888737a323b8d2c9cb8c23d2f09d": false,
+    "54a7162e7c694cd0e602f59bc0712aea6fbf0b461d12602c4e73611162589bd7": false,
+    "69807047f7dbe73d7ddb0b23c86034bf659818e45e509d3e58ab07733ce58c05": false,
+    "b56f34ae987db2199acb69540cea49f104925dea549f1064d83469ee2bf4328c": false,
+    "5d503e1494b7866efbb087db7fdc54e4740ede5f957df7c6e186d074ee908531": false,
+    "c7585d0371e2bf921c86f8683fd235bdd4cc9ccad01c759e81162d747ecb1549": false,
+    "62bb12878af97449b933100182236f4d953f02bcbd76887651bff3038604ffb5": false,
+    "c14e1668beab5c489b910cdb771bdbdf8abd837250a4908905b657fd8b6af903": false,
+    "723ee3526ded3f8285159e9d58911be1768bc6d12bb48d75228e33879145ffe6": true,
+    "e69da82e95e091ede9d1802585e68285e43b97db3a5661d37a7a8780a788c00c": false,
+    "4b886e30d8fab127c4dee92e2a1c6927ff5f46ea9e1f606efe0ea61dbc31c7b3": false,
+    "41fbaf3c564b17459aea1b68b050502934e2e1b22bc6e2b4dd894c33e373c0c7": false,
+    "bebb139d7c0e7845f6e367b39729ef896d74785e26d35ec747547da1ebac0ea5": true
+  }
+}
