@@ -1,0 +1,21 @@
+.vercel
+.env*
+
+.env.local
+
+# Local build artifacts and machine-specific files
+android/local.properties
+.vercel_python_packages/
+__pycache__/
+*.py[cod]
+public/
+
+# Private local data and safe configuration template
+!.env.example
+data.json
+
+# Android generated build outputs
+/android/app/build/
+
+# Android local Gradle cache
+/android/.gradle/

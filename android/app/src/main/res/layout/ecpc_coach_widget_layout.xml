@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/coach_widget_root" android:layout_width="match_parent"
+    android:layout_height="match_parent" android:orientation="vertical"
+    android:padding="12dp" android:background="#101827">
+    <TextView android:id="@+id/coach_widget_heading" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:text="ECPC Coach"
+        android:textSize="15sp" android:textStyle="bold" android:paddingBottom="2dp"
+        android:textColor="#F3F4F6"/>
+    <TextView android:id="@+id/coach_widget_status" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:text="جارٍ تحميل بيانات الفريق..."
+        android:textSize="10sp" android:textColor="#AAB5C5" android:paddingBottom="8dp"/>
+    <LinearLayout android:id="@+id/coach_widget_metrics" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:orientation="vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:weightSum="3">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:orientation="vertical">
+                <TextView android:id="@+id/coach_widget_total" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:text="0" android:textSize="21sp"
+                    android:textStyle="bold" android:textColor="#F3F4F6"/>
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="المتدربون" android:textSize="10sp" android:textColor="#AAB5C5"/>
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:orientation="vertical">
+                <TextView android:id="@+id/coach_widget_solved" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:text="0" android:textSize="21sp"
+                    android:textStyle="bold" android:textColor="#F3F4F6"/>
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="حلّوا اليوم" android:textSize="10sp" android:textColor="#AAB5C5"/>
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:orientation="vertical">
+                <TextView android:id="@+id/coach_widget_attention_count" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:text="0" android:textSize="21sp"
+                    android:textStyle="bold" android:textColor="#D6A83B"/>
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="يحتاجون متابعة" android:textSize="10sp" android:textColor="#AAB5C5"/>
+            </LinearLayout>
+        </LinearLayout>
+        <TextView android:id="@+id/coach_widget_overdue" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="متأخرة: 0" android:textSize="11sp"
+            android:textColor="#D6A83B" android:paddingTop="6dp"/>
+        <TextView android:id="@+id/coach_widget_team_tasks" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="مهام الفريق المفتوحة: 0"
+            android:textSize="11sp" android:textColor="#AAB5C5"/>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/coach_widget_attention" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="8dp">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="يحتاجون انتباهك" android:textSize="11sp" android:textStyle="bold"
+            android:textColor="#D6A83B" android:paddingBottom="3dp"/>
+        <TextView android:id="@+id/coach_widget_alert_1" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:textSize="10sp" android:textColor="#F3F4F6"
+            android:maxLines="1" android:ellipsize="end" android:paddingBottom="3dp"/>
+        <TextView android:id="@+id/coach_widget_alert_2" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:textSize="10sp" android:textColor="#F3F4F6"
+            android:maxLines="1" android:ellipsize="end"/>
+    </LinearLayout>
+</LinearLayout>

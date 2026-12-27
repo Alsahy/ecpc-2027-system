@@ -397,54 +397,6 @@
       container.innerHTML = `<div class="groups-grid">${html}</div>`;
     }
 
-    async function loadTeamLinks(teamName) {
-      const container = document.getElementById("pinned-links-container");
-      try {
-        const res = await fetch(`${APPS_SCRIPT_URL}?team=${encodeURIComponent(teamName)}`);
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error);
-        currentTeamLinks = data.links || [];
-        renderPinnedLinks();
-      } catch (err) {
-        if (container) container.innerHTML = `<div class="empty-tasks">تعذر تحميل الروابط حالياً.</div>`;
-      }
-    }
-
-    async function submitNewLink(e) {
-      e.preventDefault();
-      const btn = document.getElementById("save-link-btn");
-      const name = document.getElementById("link-name").value.trim();
-      const url = document.getElementById("link-url").value.trim();
-      const group = document.getElementById("link-group").value.trim() || "عام";
-      const added_by = document.getElementById("link-by").value.trim();
-
-      btn.disabled = true;
-      btn.textContent = "جاري الحفظ...";
-
-      try {
-        const res = await fetch(APPS_SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "add_link",
-            name, url, group, added_by,
-            team: currentTeamName
-          })
-        });
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error || "Failed");
-
-        currentTeamLinks.push({ id: data.id, name, url, group, added_by });
-        renderPinnedLinks();
-        closeLinkModal();
-      } catch (err) {
-        alert("تعذر حفظ الرابط في Notion. تأكد من الرابط وإعدادات Apps Script.");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "حفظ الرابط";
-      }
-    }
-
     function renderTaskItem(task, isDone) {
       const hasUrl = task.url && task.url.trim() !== "";
       const titleHTML = hasUrl
@@ -514,96 +466,371 @@
       `;
     }
 
-    function renderTeamSelector(allMembers) {
-      const teamNames = Array.from(new Set(allMembers.map((m) => (m.team || "").trim()).filter(Boolean)))
-        .sort((a, b) => a.localeCompare(b, "ar"));
-      document.getElementById("app").innerHTML = `
-        <div class="team-selector-box">
-          <h2>اختر الفريق</h2>
-          <p>افتح مساحة فريقك من القائمة أو استخدم الرابط المباشر (?team=TeamName).</p>
-          <div class="team-links-grid">
-            ${teamNames.length > 0 ? teamNames.map((name) => `<a class="team-pick-btn" href="team.html?team=${encodeURIComponent(name)}">${escapeHTML(name)}</a>`).join("") : `<div class="empty-tasks">لا توجد فرق مسجلة في data.json بعد.</div>`}
-          </div>
-        </div>
-      `;
-    }
 
-    function renderTeamPage(teamMembers) {
-      const todayCairo = getCairoTodayISO();
-      currentTeamName = teamMembers[0].team || "الفريق";
-      const plan = teamMembers[0].plan || "غير محدد";
-      const lastUpdated = teamMembers.find((m) => m.last_updated)?.last_updated || "";
-      const solvedTodayCount = teamMembers.filter((m) => m.solved_today).length;
-      let totalDone = 0, totalAll = 0, totalOverdue = 0;
-
-      teamMembers.forEach((m) => {
-        const pending = (m.tasks || []).filter((t) => !t.check && t.deadline && t.deadline.trim() !== "");
-        const done = (m.completed_tasks || []).length;
-        totalDone += done;
-        totalAll += done + pending.length;
-        totalOverdue += pending.filter((t) => t.deadline.slice(0, 10) < todayCairo).length;
-      });
-
-      const teamRate = totalAll > 0 ? Math.round((totalDone / totalAll) * 100) : 100;
-      document.title = `${currentTeamName} | ECPC 2027`;
-
-      document.getElementById("app").innerHTML = `
-        <header class="team-hero">
-          <div>
-            <div class="team-title-row">
-              <h1 class="team-name">فريق ${escapeHTML(currentTeamName)}</h1>
-              <span class="plan-badge">الخطة: ${escapeHTML(plan)}</span>
-            </div>
-            <p class="team-sub">${lastUpdated ? `آخر تحديث: ${escapeHTML(lastUpdated)}` : "لوحة متابعة الفريق المشتركة"}</p>
-          </div>
-          <div class="hero-stats">
-            <div class="hero-pill"><span class="hero-pill-label">حلّوا اليوم</span><span class="hero-pill-val ${solvedTodayCount === teamMembers.length ? "ok" : ""}">${solvedTodayCount} / ${teamMembers.length}</span></div>
-            <div class="hero-pill"><span class="hero-pill-label">إنجاز الفريق</span><span class="hero-pill-val ok">${teamRate}%</span></div>
-            <div class="hero-pill"><span class="hero-pill-label">متأخرات</span><span class="hero-pill-val ${totalOverdue > 0 ? "warn" : "ok"}">${totalOverdue}</span></div>
-          </div>
-        </header>
-
-        <section class="pinned-section">
-          <div class="pinned-header">
-            <h2 class="pinned-title">📌 روابط الفريق المثبتة</h2>
-            <button type="button" class="add-btn" onclick="openLinkModal()">+ إضافة رابط</button>
-          </div>
-          <div id="pinned-links-container">
-            <div class="empty-tasks">جاري تحميل روابط الفريق...</div>
-          </div>
-        </section>
-
-        <main class="members-grid">
-          ${teamMembers.map((m) => renderMemberCard(m, todayCairo)).join("")}
-        </main>
-      `;
-
-      loadTeamLinks(currentTeamName);
-    }
-
-    async function initTeamPage() {
-      const params = new URLSearchParams(window.location.search);
-      const requestedTeam = (params.get("team") || "").trim().toLowerCase();
-      try {
-        const res = await fetch(`data.json?t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const payload = await res.json();
-        const allMembers = Array.isArray(payload) ? payload : [payload];
-
-        if (!requestedTeam) { renderTeamSelector(allMembers); return; }
-
-        const matched = allMembers.filter((m) => (m.team || "").trim().toLowerCase() === requestedTeam);
-        if (matched.length === 0) {
-          document.getElementById("app").innerHTML = `<div class="state-box">لم يتم العثور على فريق بهذا الاسم. تأكد من الرابط (?team=TeamName).</div>`;
-          return;
-        }
-        renderTeamPage(matched);
-      } catch (err) {
-        document.getElementById("app").innerHTML = `<div class="state-box">تعذر تحميل data.json. تأكد من تشغيل الـ Workflow وتوفر الملف.</div>`;
-      }
-    }
 
     initTeamPage();
-  </script>
+
+
+async function ensureAuthenticated(requiredRole) {
+  const gateId = "ecpc-auth-gate";
+  const showGate = async (message, allowLogin) => {
+    let gate = document.getElementById(gateId);
+    if (!gate) {
+      gate = document.createElement("div");
+      gate.id = gateId;
+      gate.style.cssText = [
+        "position:fixed","inset:0","z-index:99999",
+        "display:flex","align-items:center","justify-content:center",
+        "padding:24px","background:#101827","color:#fff",
+        "font-family:Cairo,sans-serif","text-align:center"
+      ].join(";");
+      document.body.appendChild(gate);
+    }
+    gate.innerHTML = `
+      <div style="max-width:420px;width:100%;padding:30px;border:1px solid #39465c;border-radius:18px;background:#1a2639">
+        <h2 style="margin:0 0 12px">ECPC 2027</h2>
+        <p id="ecpc-auth-message">${message}</p>
+        <div id="ecpc-google-button" style="display:flex;justify-content:center;margin:20px 0"></div>
+        <button id="ecpc-auth-logout" type="button"
+          style="padding:10px 18px;border:1px solid #8793a8;border-radius:9px;background:transparent;color:white;cursor:pointer">
+          تسجيل الخروج
+        </button>
+      </div>`;
+    document.getElementById("ecpc-auth-logout").onclick = async () => {
+      await fetch("/api/auth/logout", {
+        method: "POST",
+        credentials: "same-origin"
+      });
+      location.reload();
+    };
+    if (!allowLogin) return;
+
+    const loadGoogle = () => new Promise((resolve, reject) => {
+      if (window.google?.accounts?.id) return resolve();
+      const existing = document.querySelector('script[src="https://accounts.google.com/gsi/client"]');
+      if (existing) {
+        existing.addEventListener("load", resolve, { once: true });
+        existing.addEventListener("error", reject, { once: true });
+        return;
+      }
+      const script = document.createElement("script");
+      script.src = "https://accounts.google.com/gsi/client";
+      script.async = true;
+      script.defer = true;
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.appendChild(script);
+    });
+
+    try {
+      const configResponse = await fetch("/api/auth/config", {
+        cache: "no-store",
+        credentials: "same-origin"
+      });
+      const config = await configResponse.json();
+      if (!configResponse.ok || !config.client_id) {
+        throw new Error("Google sign-in configuration unavailable");
+      }
+
+      await loadGoogle();
+      google.accounts.id.initialize({
+        client_id: config.client_id,
+        callback: async (response) => {
+          try {
+            const loginResponse = await fetch("/api/auth/google", {
+              method: "POST",
+              credentials: "same-origin",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ credential: response.credential })
+            });
+            const result = await loginResponse.json();
+            if (!loginResponse.ok || !result.ok) {
+              throw new Error(result.error || "Authentication failed");
+            }
+            location.reload();
+          } catch (error) {
+            const messageEl = document.getElementById("ecpc-auth-message");
+            if (messageEl) messageEl.textContent = "تعذر تسجيل الدخول. تأكد من صلاحية حساب Google.";
+          }
+        }
+      });
+      google.accounts.id.renderButton(
+        document.getElementById("ecpc-google-button"),
+        { theme: "outline", size: "large", shape: "rectangular", text: "signin_with" }
+      );
+    } catch (error) {
+      const messageEl = document.getElementById("ecpc-auth-message");
+      if (messageEl) messageEl.textContent = "تعذر تحميل خدمة تسجيل الدخول. أعد المحاولة بعد قليل.";
+    }
+  };
+
+  try {
+    const response = await fetch("/api/auth/session", {
+      cache: "no-store",
+      credentials: "same-origin"
+    });
+    const session = await response.json();
+
+    if (response.ok && session.authenticated) {
+      if (requiredRole && session.user?.role !== requiredRole) {
+        showGate("هذا الحساب لا يمتلك صلاحية الوصول إلى هذه الصفحة.", false);
+        return false;
+      }
+      document.getElementById(gateId)?.remove();
+      return true;
+    }
+
+    showGate("سجّل الدخول بحساب Google للمتابعة.", true);
+    return false;
+  } catch (error) {
+    showGate("تعذر التحقق من جلسة الدخول. تحقق من الاتصال وحاول مجددًا.", false);
+    return false;
+  }
+}
+
+let currentTeamId = "";
+let currentTeamTasks = [];
+
+function normalizeApiTask(task) {
+  return {
+    ...task,
+    category: Array.isArray(task.category) ? task.category.join("، ") : task.category,
+    url: task.urls?.[0] || ""
+  };
+}
+
+function renderTeamSelector(teams) {
+  const sortedTeams = [...teams].sort((a, b) =>
+    (a.name || "").localeCompare(b.name || "", "ar")
+  );
+
+  document.getElementById("app").innerHTML = `
+    <div class="team-selector-box">
+      <h2>اختر الفريق</h2>
+      <p>افتح مساحة الفريق من القائمة.</p>
+      <div class="team-links-grid">
+        ${
+          sortedTeams.length
+            ? sortedTeams.map((team) => `
+                <a class="team-pick-btn"
+                   href="team.html?team=${encodeURIComponent(team.name)}">
+                  ${escapeHTML(team.name)}
+                </a>
+              `).join("")
+            : `<div class="empty-tasks">لا توجد فرق متاحة لهذا الحساب.</div>`
+        }
+      </div>
+    </div>
+  `;
+}
+
+function renderTeamPage(teamMembers, team, sharedTasks) {
+  const todayCairo = getCairoTodayISO();
+  currentTeamName = team.name || "الفريق";
+  currentTeamId = team.id;
+  currentTeamTasks = sharedTasks || [];
+
+  const plan = team.plan || "غير محدد";
+  const solvedTodayCount = teamMembers.filter((member) => member.solved_today).length;
+
+  let totalDone = 0;
+  let totalAll = 0;
+  let totalOverdue = 0;
+
+  teamMembers.forEach((member) => {
+    const pending = member.tasks || [];
+    const done = member.completed_tasks || [];
+    totalDone += done.length;
+    totalAll += done.length + pending.length;
+    totalOverdue += pending.filter((task) => task.isOverdue).length;
+  });
+
+  const sharedPending = currentTeamTasks.filter((task) => !task.check);
+  const sharedDone = currentTeamTasks.filter((task) => task.check);
+  totalDone += sharedDone.length;
+  totalAll += currentTeamTasks.length;
+  totalOverdue += sharedPending.filter(
+    (task) => task.deadline && task.deadline.slice(0, 10) < todayCairo
+  ).length;
+
+  const teamRate = totalAll > 0 ? Math.round((totalDone / totalAll) * 100) : 100;
+  document.title = `${currentTeamName} | ECPC 2027`;
+
+  document.getElementById("app").innerHTML = `
+    <header class="team-hero">
+      <div>
+        <div class="team-title-row">
+          <h1 class="team-name">فريق ${escapeHTML(currentTeamName)}</h1>
+          <span class="plan-badge">الخطة: ${escapeHTML(plan)}</span>
+        </div>
+        <p class="team-sub">متابعة مباشرة ومحميّة من Notion</p>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-pill"><span class="hero-pill-label">حلّوا اليوم</span><span class="hero-pill-val ${solvedTodayCount === teamMembers.length ? "ok" : ""}">${solvedTodayCount} / ${teamMembers.length}</span></div>
+        <div class="hero-pill"><span class="hero-pill-label">إنجاز الفريق</span><span class="hero-pill-val ok">${teamRate}%</span></div>
+        <div class="hero-pill"><span class="hero-pill-label">متأخرات</span><span class="hero-pill-val ${totalOverdue > 0 ? "warn" : "ok"}">${totalOverdue}</span></div>
+      </div>
+    </header>
+
+    <section class="pinned-section">
+      <div class="pinned-header">
+        <h2 class="pinned-title">📌 روابط الفريق المثبتة</h2>
+        <button type="button" class="add-btn" onclick="openLinkModal()">+ إضافة رابط</button>
+      </div>
+      <div id="pinned-links-container">
+        <div class="empty-tasks">جاري تحميل روابط الفريق...</div>
+      </div>
+    </section>
+
+    <section class="pinned-section">
+      <div class="pinned-header">
+        <h2 class="pinned-title">📋 مهام الفريق المشتركة</h2>
+        <span>${currentTeamTasks.length}</span>
+      </div>
+      <div class="tasks-list">
+        ${
+          currentTeamTasks.length
+            ? currentTeamTasks.map((task) =>
+                renderTaskItem(
+                  {
+                    ...task,
+                    isOverdue: Boolean(
+                      !task.check && task.deadline &&
+                      task.deadline.slice(0, 10) < todayCairo
+                    )
+                  },
+                  Boolean(task.check)
+                )
+              ).join("")
+            : `<div class="empty-tasks">لا توجد مهام مشتركة لهذا الفريق.</div>`
+        }
+      </div>
+    </section>
+
+    <main class="members-grid">
+      ${teamMembers.map((member) => renderMemberCard(member, todayCairo)).join("")}
+    </main>
+  `;
+
+  loadTeamLinks(currentTeamId);
+}
+
+async function loadTeamLinks(teamId) {
+  const container = document.getElementById("pinned-links-container");
+  try {
+    const response = await fetch(
+      `/api/data/team_links?team_id=${encodeURIComponent(teamId)}`,
+      { cache: "no-store", credentials: "same-origin" }
+    );
+    const data = await response.json();
+    if (!response.ok || !data.ok) throw new Error(data.error || "Links unavailable");
+    currentTeamLinks = data.links || [];
+    renderPinnedLinks();
+  } catch (error) {
+    if (container) {
+      container.innerHTML = `<div class="empty-tasks">تعذر تحميل روابط الفريق حالياً.</div>`;
+    }
+  }
+}
+
+async function submitNewLink(event) {
+  event.preventDefault();
+
+  const button = document.getElementById("save-link-btn");
+  const name = document.getElementById("link-name").value.trim();
+  const url = document.getElementById("link-url").value.trim();
+  const group = document.getElementById("link-group").value.trim() || "عام";
+
+  button.disabled = true;
+  button.textContent = "جاري الحفظ...";
+
+  try {
+    const response = await fetch("/api/data/team_links", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name,
+        url,
+        group,
+        team_id: currentTeamId
+      })
+    });
+    const data = await response.json();
+    if (!response.ok || !data.ok) {
+      throw new Error(data.error || "Link creation failed");
+    }
+
+    if (data.link) currentTeamLinks.push(data.link);
+    renderPinnedLinks();
+    closeLinkModal();
+  } catch (error) {
+    alert("تعذر حفظ الرابط. تأكد من صلاحيات الحساب وصحة الرابط.");
+  } finally {
+    button.disabled = false;
+    button.textContent = "حفظ الرابط";
+  }
+}
+
+async function initTeamPage() {
+  if (!(await ensureAuthenticated(null))) return;
+
+  const params = new URLSearchParams(window.location.search);
+  const requestedTeam = (params.get("team") || "").trim().toLowerCase();
+
+  try {
+    const response = await fetch("/api/data/team", {
+      cache: "no-store",
+      credentials: "same-origin"
+    });
+    const payload = await response.json();
+    if (!response.ok || !payload.ok) {
+      throw new Error(payload.error || "Unable to load team data");
+    }
+
+    const teams = payload.teams || [];
+    const members = (payload.members || []).map((member) => {
+      const tasks = (member.tasks || []).map(normalizeApiTask);
+      return {
+        ...member,
+        team: member.team_name || "بدون فريق",
+        tasks: tasks.filter((task) => !task.check),
+        completed_tasks: tasks.filter((task) => task.check)
+      };
+    });
+
+    if (!requestedTeam) {
+      renderTeamSelector(teams);
+      return;
+    }
+
+    const selectedTeam = teams.find(
+      (team) => (team.name || "").trim().toLowerCase() === requestedTeam
+    );
+
+    if (!selectedTeam) {
+      document.getElementById("app").innerHTML = `
+        <div class="state-box">الفريق غير متاح لهذا الحساب أو لم يتم العثور عليه.</div>
+      `;
+      return;
+    }
+
+    const teamMembers = members.filter(
+      (member) => member.team_id === selectedTeam.id
+    );
+
+    const sharedTasks = (payload.team_tasks || [])
+      .filter((task) => task.team_id === selectedTeam.id)
+      .map(normalizeApiTask);
+
+    renderTeamPage(teamMembers, selectedTeam, sharedTasks);
+  } catch (error) {
+    document.getElementById("app").innerHTML = `
+      <div class="state-box">تعذر تحميل بيانات الفريق من الخدمة المحمية. حاول تحديث الصفحة.</div>
+    `;
+  }
+}
+
+</script>
 </body>
 </html>

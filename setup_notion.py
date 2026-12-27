@@ -1,11 +1,12 @@
 import json
 import sys
+import os
 import requests
 
 # ==========================================
 # الإعدادات الأساسية (ضع بياناتك هنا)
 # ==========================================
-NOTION_TOKEN = "[REDACTED_NOTION_TOKEN]"
+NOTION_TOKEN = os.getenv("NOTION_TOKEN", "").strip()
 PARENT_PAGE_ID = "4269f76abfb38016ac8fe1a72f37fd3b"
 
 NOTION_VERSION = "2022-06-28"

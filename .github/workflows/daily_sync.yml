@@ -16,7 +16,7 @@ on:
           - 'true'
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   sync-and-notify:
@@ -29,10 +29,10 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v6
         with:
-          python-version: '3.11'
+          python-version: '3.12'
 
       - name: Install dependencies
-        run: pip install requests
+        run: pip install requests tzdata
 
       - name: Run automation script
         env:
@@ -42,10 +42,3 @@ jobs:
           # يرسل التنبيهات تلقائياً في موعد الـ schedule، أو حسب اختيارك في التشغيل اليدوي
           SEND_REMINDERS: ${{ github.event_name == 'schedule' && 'true' || inputs.send_reminders }}
         run: python automation.py
-
-      - name: Commit and push updated data.json
-        run: |
-          git config --local user.email "github-actions[bot]@users.noreply.github.com"
-          git config --local user.name "github-actions[bot]"
-          git add data.json
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update data.json" && git push)

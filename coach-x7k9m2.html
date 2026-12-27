@@ -615,43 +615,6 @@
       return `https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`;
     }
 
-    async function toggleTask(pageId, checkboxEl) {
-      if (!pageId) {
-        checkboxEl.checked = !checkboxEl.checked;
-        alert("معرّف المهمة غير موجود في data.json.");
-        return;
-      }
-
-      const nextChecked = checkboxEl.checked;
-      checkboxEl.disabled = true;
-
-      try {
-        const res = await fetch(APPS_SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ page_id: pageId, checked: nextChecked })
-        });
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error || "Update failed");
-
-        allMembers.forEach((m) => {
-          m.tasks = m.tasks || [];
-          m.completed_tasks = m.completed_tasks || [];
-          const tInOpen = m.tasks.find((t) => String(t.id) === String(pageId));
-          if (tInOpen) tInOpen.check = nextChecked;
-          const tInDone = m.completed_tasks.find((t) => String(t.id) === String(pageId));
-          if (tInDone) tInDone.check = nextChecked;
-        });
-
-        renderGallery();
-      } catch (err) {
-        checkboxEl.checked = !nextChecked;
-        alert("تعذر تحديث حالة المهمة في Notion.");
-      } finally {
-        checkboxEl.disabled = false;
-      }
-    }
-
     function getMemberPendingTasks(member, todayCairo) {
       const tasks = (member.tasks || []).filter(
         (t) => !t.check && t.deadline && t.deadline.trim() !== ""
@@ -741,27 +704,6 @@
           </div>
         </article>
       `;
-    }
-
-    function renderSummary(todayCairo) {
-      const teamSet = new Set(allMembers.map((m) => m.team || "بدون فريق"));
-      const solvedCount = allMembers.filter((m) => m.solved_today).length;
-      let totalOverdue = 0;
-
-      allMembers.forEach((m) => {
-        totalOverdue += getMemberPendingTasks(m, todayCairo).filter((t) => t.isOverdue).length;
-      });
-
-      document.getElementById("summary-pills").innerHTML = `
-        <div class="summary-pill">الفرق: <span class="num">${teamSet.size}</span></div>
-        <div class="summary-pill">حلّوا اليوم: <span class="num">${solvedCount} / ${allMembers.length}</span></div>
-        <div class="summary-pill ${totalOverdue > 0 ? "danger" : ""}">متأخرات: <span class="num">${totalOverdue}</span></div>
-      `;
-
-      const lastUpdated = allMembers.find((m) => m.last_updated)?.last_updated;
-      document.getElementById("last-updated-bar").textContent = lastUpdated
-        ? `آخر تحديث للبيانات: ${lastUpdated}`
-        : "عرض حي من data.json";
     }
 
     function renderGallery() {
@@ -856,23 +798,214 @@
       galleryEl.innerHTML = teamsHTML;
     }
 
-    async function initCoachDashboard() {
-      try {
-        const res = await fetch(`data.json?t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const payload = await res.json();
-        allMembers = Array.isArray(payload) ? payload : [payload];
-        const todayCairo = getCairoTodayISO();
-        renderSummary(todayCairo);
-        renderGallery();
-      } catch (err) {
-        document.getElementById("gallery").innerHTML = `
-          <div class="state-box">تعذر تحميل data.json. تأكد من تشغيل الـ Workflow ووجود الملف.</div>
-        `;
-      }
-    }
+
 
     initCoachDashboard();
-  </script>
+
+
+async function ensureAuthenticated(requiredRole) {
+  const gateId = "ecpc-auth-gate";
+  const showGate = async (message, allowLogin) => {
+    let gate = document.getElementById(gateId);
+    if (!gate) {
+      gate = document.createElement("div");
+      gate.id = gateId;
+      gate.style.cssText = [
+        "position:fixed","inset:0","z-index:99999",
+        "display:flex","align-items:center","justify-content:center",
+        "padding:24px","background:#101827","color:#fff",
+        "font-family:Cairo,sans-serif","text-align:center"
+      ].join(";");
+      document.body.appendChild(gate);
+    }
+    gate.innerHTML = `
+      <div style="max-width:420px;width:100%;padding:30px;border:1px solid #39465c;border-radius:18px;background:#1a2639">
+        <h2 style="margin:0 0 12px">ECPC 2027</h2>
+        <p id="ecpc-auth-message">${message}</p>
+        <div id="ecpc-google-button" style="display:flex;justify-content:center;margin:20px 0"></div>
+        <button id="ecpc-auth-logout" type="button"
+          style="padding:10px 18px;border:1px solid #8793a8;border-radius:9px;background:transparent;color:white;cursor:pointer">
+          تسجيل الخروج
+        </button>
+      </div>`;
+    document.getElementById("ecpc-auth-logout").onclick = async () => {
+      await fetch("/api/auth/logout", {
+        method: "POST",
+        credentials: "same-origin"
+      });
+      location.reload();
+    };
+    if (!allowLogin) return;
+
+    const loadGoogle = () => new Promise((resolve, reject) => {
+      if (window.google?.accounts?.id) return resolve();
+      const existing = document.querySelector('script[src="https://accounts.google.com/gsi/client"]');
+      if (existing) {
+        existing.addEventListener("load", resolve, { once: true });
+        existing.addEventListener("error", reject, { once: true });
+        return;
+      }
+      const script = document.createElement("script");
+      script.src = "https://accounts.google.com/gsi/client";
+      script.async = true;
+      script.defer = true;
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.appendChild(script);
+    });
+
+    try {
+      const configResponse = await fetch("/api/auth/config", {
+        cache: "no-store",
+        credentials: "same-origin"
+      });
+      const config = await configResponse.json();
+      if (!configResponse.ok || !config.client_id) {
+        throw new Error("Google sign-in configuration unavailable");
+      }
+
+      await loadGoogle();
+      google.accounts.id.initialize({
+        client_id: config.client_id,
+        callback: async (response) => {
+          try {
+            const loginResponse = await fetch("/api/auth/google", {
+              method: "POST",
+              credentials: "same-origin",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ credential: response.credential })
+            });
+            const result = await loginResponse.json();
+            if (!loginResponse.ok || !result.ok) {
+              throw new Error(result.error || "Authentication failed");
+            }
+            location.reload();
+          } catch (error) {
+            const messageEl = document.getElementById("ecpc-auth-message");
+            if (messageEl) messageEl.textContent = "تعذر تسجيل الدخول. تأكد من صلاحية حساب Google.";
+          }
+        }
+      });
+      google.accounts.id.renderButton(
+        document.getElementById("ecpc-google-button"),
+        { theme: "outline", size: "large", shape: "rectangular", text: "signin_with" }
+      );
+    } catch (error) {
+      const messageEl = document.getElementById("ecpc-auth-message");
+      if (messageEl) messageEl.textContent = "تعذر تحميل خدمة تسجيل الدخول. أعد المحاولة بعد قليل.";
+    }
+  };
+
+  try {
+    const response = await fetch("/api/auth/session", {
+      cache: "no-store",
+      credentials: "same-origin"
+    });
+    const session = await response.json();
+
+    if (response.ok && session.authenticated) {
+      if (requiredRole && session.user?.role !== requiredRole) {
+        showGate("هذا الحساب لا يمتلك صلاحية الوصول إلى هذه الصفحة.", false);
+        return false;
+      }
+      document.getElementById(gateId)?.remove();
+      return true;
+    }
+
+    showGate("سجّل الدخول بحساب Google للمتابعة.", true);
+    return false;
+  } catch (error) {
+    showGate("تعذر التحقق من جلسة الدخول. تحقق من الاتصال وحاول مجددًا.", false);
+    return false;
+  }
+}
+
+async function toggleTask(taskId, checkboxEl) {
+  if (!taskId) {
+    checkboxEl.checked = !checkboxEl.checked;
+    alert("معرّف المهمة غير موجود.");
+    return;
+  }
+
+  const nextChecked = checkboxEl.checked;
+  checkboxEl.disabled = true;
+
+  try {
+    const response = await fetch("/api/tasks/update", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ task_id: taskId, check: nextChecked })
+    });
+    const result = await response.json();
+    if (!response.ok || !result.ok) {
+      throw new Error(result.error || "Task update failed");
+    }
+
+    allMembers.forEach((member) => {
+      for (const task of [...(member.tasks || []), ...(member.completed_tasks || [])]) {
+        if (String(task.id) === String(taskId)) task.check = nextChecked;
+      }
+    });
+    renderGallery();
+  } catch (error) {
+    checkboxEl.checked = !nextChecked;
+    alert("تعذر تحديث حالة المهمة. حاول مرة أخرى.");
+  } finally {
+    checkboxEl.disabled = false;
+  }
+}
+
+function renderSummary(todayCairo) {
+  const teamSet = new Set(allMembers.map((member) => member.team || "بدون فريق"));
+  const solvedCount = allMembers.filter((member) => member.solved_today).length;
+  const totalOverdue = allMembers.reduce(
+    (sum, member) =>
+      sum + getMemberPendingTasks(member, todayCairo).filter((task) => task.isOverdue).length,
+    0
+  );
+
+  document.getElementById("summary-pills").innerHTML = `
+    <div class="summary-pill">الفرق: <span class="num">${teamSet.size}</span></div>
+    <div class="summary-pill">حلّوا اليوم: <span class="num">${solvedCount} / ${allMembers.length}</span></div>
+    <div class="summary-pill ${totalOverdue > 0 ? "danger" : ""}">متأخرات: <span class="num">${totalOverdue}</span></div>
+  `;
+  document.getElementById("last-updated-bar").textContent = "عرض مباشر ومحمي من Notion";
+}
+
+async function initCoachDashboard() {
+  if (!(await ensureAuthenticated("coach"))) return;
+
+  try {
+    const response = await fetch("/api/data/team", {
+      cache: "no-store",
+      credentials: "same-origin"
+    });
+    const payload = await response.json();
+    if (!response.ok || !payload.ok) {
+      throw new Error(payload.error || "Unable to load team data");
+    }
+
+    allMembers = (payload.members || []).map((member) => ({
+      ...member,
+      team: member.team_name || "بدون فريق",
+      tasks: (member.tasks || []).map((task) => ({
+        ...task,
+        category: Array.isArray(task.category) ? task.category.join("، ") : task.category,
+        url: task.urls?.[0] || ""
+      }))
+    }));
+
+    const todayCairo = getCairoTodayISO();
+    renderSummary(todayCairo);
+    renderGallery();
+  } catch (error) {
+    document.getElementById("gallery").innerHTML = `
+      <div class="state-box">تعذر تحميل بيانات الفرق من الخدمة المحمية. حاول تحديث الصفحة.</div>
+    `;
+  }
+}
+
+</script>
 </body>
 </html>
