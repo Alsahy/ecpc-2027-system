@@ -1405,6 +1405,41 @@
       "date": "2026-12-27",
       "status": "pending_review",
       "digest_id": "9aa0574368f6b69f5c4478c5f3b8850a8bbefe377659a9aeeaebc5888f6c8de8"
+    },
+    "1a6aa948e538db52b4abcadf6083031be535d6198c6e9250c51f23c558a5df69": {
+      "date": "2026-12-28",
+      "status": "pending_review",
+      "digest_id": "95c08fe23bfd23dfef26790448324debc7ba22799ed81f3f22a5047a63a6d5f5"
+    },
+    "a3d7e123e578c9f4c51b8829d0699cdc8c7bd4e59d204e7f10d0e76f756f94e7": {
+      "date": "2026-12-28",
+      "status": "pending_review",
+      "digest_id": "d261cb4b7d0d1a730fabb0afcd07d9de1692fb9ebe6ca52d6163011ee555bf56"
+    },
+    "67bdcbede484673c97a81045e27c96f2ee96d69298a0970c31a8422e90bf405a": {
+      "date": "2026-12-28",
+      "status": "pending_review",
+      "digest_id": "5cced96a097067b7a8ad7e53def04fd2a2fb4ba9bc2c40389c9068f3efda8597"
+    },
+    "dd3e602c3630168ab144dfa0aeff526de465f51fe8c3b7144bcdff3d3f8fae3e": {
+      "date": "2026-12-28",
+      "status": "pending_review",
+      "digest_id": "1c77ae3abfd046382b417cc76a1ad6f60e0a5e1c6299ce20bdd2c66e8ed5b77b"
+    },
+    "74b6cf123aac1c50c77d8b9334822cbc549e943be97c406fe742cddec17c4711": {
+      "date": "2026-12-28",
+      "status": "pending_review",
+      "digest_id": "7aee1da545ffd0f15fc6a3404c8b763fb1bcf636ff183275193ceb2481b99ac1"
+    },
+    "d1276d8d7b7813b874b7b3a8726ea358acc70128da531926660df626166c4d3e": {
+      "date": "2026-12-28",
+      "status": "pending_review",
+      "digest_id": "1437c11c180725b9d6afebcc16c3980ce7e2c0630a47c6ec78882f596af1a444"
+    },
+    "fe08d94eb91ef7e53e8c1f0d4e6e562bce32a4c79686c0e1da0f59df4fa42615": {
+      "date": "2026-12-28",
+      "status": "pending_review",
+      "digest_id": "6dd979fb6efbf55258f47dff4f30d39a4f610dd6139cf4580a06325b1d5e2faf"
     }
   },
   "coach_report_dates": [
@@ -1432,7 +1467,8 @@
     "2026-12-24",
     "2026-12-25",
     "2026-12-26",
-    "2026-12-27"
+    "2026-12-27",
+    "2026-12-28"
   ],
   "task_overdue": {
     "46dd7eed6c2e2802e194792d267af43df6c00b14769c4269a266ee1963b7e83b": true,
